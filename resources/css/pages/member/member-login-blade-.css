@@ -1,0 +1,473 @@
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --gold:       #c9a84c;
+            --gold-light: #e8c97a;
+            --gold-dim:   rgba(201,168,76,0.12);
+            --gold-glow:  rgba(201,168,76,0.25);
+            --ink:        #ffffff;        /* was #0b0f1a */
+            --ink2:       #ffffff;        /* was #111827 */
+            --ink3:       #f3f1ea;        /* was #1a2235 */
+            --surface:    rgba(0,0,0,0.03);   /* was rgba(255,255,255,0.04) */
+            --surface2:   rgba(0,0,0,0.05);   /* was rgba(255,255,255,0.07) */
+            --border:     rgba(0,0,0,0.10);   /* was rgba(255,255,255,0.08) */
+            --border-gold:rgba(201,168,76,0.35);
+            --text:       #0b0f1a;        /* was #f0ece0 */
+            --text2:      rgba(11,15,26,0.6);   /* was rgba(240,236,224,0.55) */
+            --text3:      rgba(11,15,26,0.35);  /* was rgba(240,236,224,0.3) */
+            --red:        #ef4444;
+            --red-dim:    rgba(239,68,68,0.08);
+            --green:      #34d399;
+            --green-dim:  rgba(52,211,153,0.08);
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: var(--ink);
+            min-height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* ── Left Panel ── */
+        .left-panel {
+            flex: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 48px;
+            overflow: hidden;
+        }
+
+        .left-panel::before {
+            background:
+                radial-gradient(ellipse 80% 60% at 30% 20%, rgba(201,168,76,0.10) 0%, transparent 70%),
+                radial-gradient(ellipse 60% 80% at 70% 80%, rgba(79,100,200,0.06) 0%, transparent 70%),
+                linear-gradient(160deg, #faf8f3 0%, #ffffff 100%);   /* was dark navy gradient */
+        }
+
+        .left-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* Decorative circles */
+        .deco-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(201,168,76,0.1);
+        }
+        .deco-ring-1 { width: 500px; height: 500px; top: -120px; right: -120px; }
+        .deco-ring-2 { width: 320px; height: 320px; top: -20px; right: -20px; border-color: rgba(201,168,76,0.06); }
+
+        .left-content { position: relative; z-index: 2; }
+
+        .brand-mark {
+            width: 64px; height: 64px;
+            background: linear-gradient(145deg, var(--gold), #a07830);
+            border-radius: 18px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 8px 32px rgba(201,168,76,0.3), inset 0 1px 0 rgba(255,255,255,0.2);
+            margin-bottom: 28px;
+        }
+
+        .left-content h1 {
+            font-size: 38px;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.15;
+            letter-spacing: -0.5px;
+            margin-bottom: 16px;
+        }
+
+        .left-content h1 span {
+            color: var(--gold);
+        }
+
+        .left-content p {
+            font-size: 15px;
+            color: var(--text2);
+            line-height: 1.7;
+            max-width: 340px;
+            margin-bottom: 40px;
+        }
+
+        .feature-pills {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            width: fit-content;
+        }
+
+        .pill-icon {
+            width: 32px; height: 32px;
+            background: var(--gold-dim);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .pill-text strong {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .pill-text span {
+            font-size: 11px;
+            color: var(--text2);
+        }
+
+        /* ── Right Panel (login form) ── */
+        .right-panel {
+            width: 460px;
+            flex-shrink: 0;
+            background: var(--ink2);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 48px 44px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .right-panel::before {
+            content: '';
+            position: absolute;
+            top: -100px; right: -100px;
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .form-header { margin-bottom: 36px; }
+
+        .form-header .eyebrow {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-header .eyebrow::before {
+            content: '';
+            display: block;
+            width: 20px; height: 1px;
+            background: var(--gold);
+        }
+
+        .form-header h2 {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.3px;
+            margin-bottom: 8px;
+        }
+
+        .form-header p {
+            font-size: 13px;
+            color: var(--text2);
+            line-height: 1.5;
+        }
+
+        /* Alerts */
+        .alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 13px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            margin-bottom: 24px;
+        }
+        .alert-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+        .alert-error   { background: var(--red-dim);   border: 1px solid rgba(239,68,68,0.2);  color: #fca5a5; }
+        .alert-success { background: var(--green-dim); border: 1px solid rgba(52,211,153,0.2); color: #a7f3d0; }
+
+        /* Form */
+        .form-group { margin-bottom: 22px; }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text2);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .input-wrap { position: relative; }
+
+        .input-icon {
+            position: absolute;
+            left: 14px; top: 50%;
+            transform: translateY(-50%);
+            color: var(--text3);
+            font-size: 15px;
+            pointer-events: none;
+            transition: color 0.2s;
+        }
+
+        .form-group input {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 13px 14px 13px 44px;
+            color: var(--text);
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+        }
+
+        .form-group input::placeholder { color: var(--text3); }
+
+        .form-group input:focus {
+            border-color: var(--gold);
+            background: var(--surface2);
+            box-shadow: 0 0 0 3px var(--gold-glow);
+        }
+
+        .form-group input:focus + .input-icon,
+        .input-wrap:focus-within .input-icon { color: var(--gold); }
+
+        /* Flip icon order so :focus-within works */
+        .form-group input { order: 2; }
+
+        .input-wrap { display: flex; align-items: center; }
+        .input-wrap input { flex: 1; }
+        .input-wrap .input-icon { position: absolute; }
+
+        .form-group input.is-invalid { border-color: rgba(239,68,68,0.5); }
+        .invalid-feedback { color: #fca5a5; font-size: 11px; margin-top: 6px; padding-left: 4px; }
+
+        /* Toggle password */
+        .toggle-pass {
+            position: absolute;
+            right: 14px; top: 50%;
+            transform: translateY(-50%);
+            background: none; border: none;
+            color: var(--text3); cursor: pointer;
+            font-size: 15px; padding: 2px;
+            transition: color 0.15s;
+        }
+        .toggle-pass:hover { color: var(--text2); }
+
+        /* Bottom row */
+        .bottom-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+        }
+
+        .remember-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .custom-check {
+            width: 16px; height: 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 4px;
+            background: var(--surface);
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            transition: all 0.15s;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .custom-check:checked {
+            background: var(--gold);
+            border-color: var(--gold);
+        }
+
+        .custom-check:checked::after {
+            border-color: #ffffff;   /* was #0b0f1a, since checked bg is gold and needs light checkmark on it now? actually gold bg still dark checkmark looks fine — keep #0b0f1a if you like */
+        }
+
+        .remember-wrap label {
+            font-size: 12px;
+            color: var(--text2);
+            cursor: pointer;
+            user-select: none;
+            text-transform: none;
+            letter-spacing: 0;
+            font-weight: 400;
+        }
+
+        .forgot-link {
+            font-size: 12px;
+            color: var(--gold);
+            text-decoration: none;
+            opacity: 0.8;
+            transition: opacity 0.15s;
+        }
+        .forgot-link:hover { opacity: 1; }
+
+        /* Submit button */
+        .btn-login {
+            width: 100%;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold), #a07830);
+            color: #0b0f1a;
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 24px rgba(201,168,76,0.35);
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-login::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .btn-login:hover { transform: translateY(-1px); box-shadow: 0 6px 32px rgba(201,168,76,0.45); }
+        .btn-login:hover::after { opacity: 1; }
+        .btn-login:active { transform: translateY(0); }
+
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 28px 0;
+            color: var(--text3);
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* Footer links */
+        .form-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .register-cta {
+            font-size: 13px;
+            color: var(--text2);
+        }
+
+        .register-cta a {
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 4px;
+        }
+
+        .admin-cta a {
+            font-size: 12px;
+            color: var(--text3);
+            text-decoration: none;
+            border: 1px solid var(--border);
+            padding: 7px 16px;
+            border-radius: 8px;
+            transition: all 0.15s;
+        }
+        .admin-cta a:hover { color: var(--text2); border-color: var(--border); background: var(--surface); }
+
+        /* Copyright */
+        .copyright {
+            position: absolute;
+            bottom: 20px; left: 0; right: 0;
+            text-align: center;
+            font-size: 11px;
+            color: var(--text3);
+        }
+
+        /* ── Mobile brand strip (hidden on desktop) ── */
+        .mobile-brand {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+        .mobile-brand .brand-mark-sm {
+            width: 44px; height: 44px;
+            background: linear-gradient(145deg, var(--gold), #a07830);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 16px rgba(201,168,76,0.3);
+            flex-shrink: 0;
+        }
+        .mobile-brand .brand-text strong {
+            display: block;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.2;
+        }
+        .mobile-brand .brand-text span {
+            font-size: 12px;
+            color: var(--text2);
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 1000px) {
+            .left-panel { display: none; }
+            .right-panel { width: 100%; border-left: none; }
+            .mobile-brand { display: flex; }
+        }
+
+        @media (max-width: 480px) {
+            body { align-items: flex-start; overflow: auto; }
+            .right-panel { padding: 32px 22px 40px; min-height: 100vh; }
+        }
+
+        /* Loading state */
+        .btn-login.loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }

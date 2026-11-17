@@ -1,0 +1,66 @@
+.loan-card {
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 14px;
+            transition: border-color 0.15s;
+        }
+        .loan-card:hover { border-color: var(--border2); }
+
+        .loan-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .loan-amount {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--blue);
+            line-height: 1;
+        }
+        .loan-id {
+            font-size: 11px;
+            color: var(--text2);
+            margin-top: 4px;
+        }
+
+        .loan-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .loan-meta-item .meta-lbl { font-size: 11px; color: var(--text2); margin-bottom: 3px; }
+        .loan-meta-item .meta-val { font-size: 13px; font-weight: 600; color: var(--text); }
+
+        .progress-bar {
+            height: 6px; background: var(--border);
+            border-radius: 3px; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--blue), #818cf8);
+            border-radius: 3px; transition: width 0.6s;
+        }
+        .progress-labels {
+            display: flex; justify-content: space-between;
+            font-size: 11px; color: var(--text2); margin-top: 4px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text2);
+        }
+        .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+        .empty-state .empty-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+        .empty-state .empty-sub   { font-size: 13px; }
+
+        @media (max-width: 480px) {
+            .loan-meta-grid { grid-template-columns: 1fr 1fr; }
+        }

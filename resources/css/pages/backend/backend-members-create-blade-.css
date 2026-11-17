@@ -1,0 +1,49 @@
+.f-row{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+            .f-col{flex:1;min-width:140px}
+            .f-col.full{flex:1 1 100%;min-width:100%}
+            .f-label{display:block;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:5px;letter-spacing:.02em}
+            .f-label .req{color:var(--red)}
+            .f-input{
+                width:100%;padding:9px 11px;
+                border:1px solid var(--border);border-radius:var(--r);
+                font-size:14px;color:var(--text);
+                background:var(--bg3);outline:none;
+                transition:border-color .15s,background .15s,box-shadow .15s;
+                font-family:var(--font);box-sizing:border-box;
+                -webkit-appearance:none;appearance:none;
+            }
+            .f-input:focus{
+                border-color:var(--blue);background:var(--bg2);
+                box-shadow:0 0 0 3px rgba(47,129,247,.15);
+            }
+            .f-input::placeholder{color:var(--text3);font-size:12px}
+            .f-textarea{resize:none;line-height:1.5}
+            .upload-area{
+                border:1.5px dashed var(--border2);border-radius:var(--r);
+                padding:16px;text-align:center;background:var(--bg3);
+                cursor:pointer;transition:all .15s;display:block;
+            }
+            .upload-area:hover{border-color:var(--blue);background:var(--blue-bg)}
+            .upload-area i{font-size:20px;color:var(--text3);display:block;margin-bottom:5px}
+            .upload-area:hover i{color:var(--blue)}
+            .upload-area p{font-size:12px;color:var(--text2);margin:0 0 2px}
+            .upload-area span{font-size:11px;color:var(--text3)}
+            .section-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:14px}
+            .section-head{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--border);background:var(--bg3)}
+            .section-head i{font-size:13px;color:var(--blue)}
+            .section-head span{font-size:13px;font-weight:700;color:var(--text)}
+            .section-body{padding:14px}
+            .page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+            .prog-steps{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin-top:8px}
+            .step-item{display:flex;align-items:center;gap:4px}
+            .step-num{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+            .step-label{font-size:11px;white-space:nowrap}
+            .step-line{width:20px;height:1px;background:var(--border2);flex-shrink:0}
+            .btn-cancel{padding:9px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);font-size:13px;font-weight:600;color:var(--text2);text-decoration:none;font-family:var(--font);transition:all .15s;display:inline-block}
+            .btn-submit{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;background:var(--blue);border:none;border-radius:var(--r);font-size:13px;font-weight:600;color:#fff;cursor:pointer;font-family:var(--font);transition:all .15s;width:100%}
+            @media(min-width:480px){.btn-submit{width:auto}}
+            .action-row{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-top:4px;flex-wrap:wrap}
+            @media(max-width:479px){
+                .action-row{flex-direction:column-reverse}
+                .btn-cancel{width:100%;text-align:center}
+            }

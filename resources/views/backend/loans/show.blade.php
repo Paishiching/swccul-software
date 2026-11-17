@@ -1,0 +1,656 @@
+@extends('backend.master')
+
+@section('title', 'ঋণ বিবরণ — ' . ($loan->loan_id ?? '#' . $loan->id))
+
+@section('content')
+    <div class="content">
+
+            <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-loans-show-blade-.css') }}">
+
+        {{-- ═══════════════════════════════════════════════
+             PAGE HEADER
+        ════════════════════════════════════════════════ --}}
+        <div class="page-header">
+            <div class="header-left">
+                <a href="{{ route('backend.loans.index') }}" class="btn btn-back">
+                    <i class="fas fa-arrow-left" style="font-size:11px"></i>
+                    <span data-bn="ফিরে যান" data-en="Go Back">ফিরে যান</span>
+                </a>
+                <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                        <h2 style="font-size:15px;font-weight:700;color:var(--text)">
+                            {{ $loan->loan_id ?? 'ঋণ #' . $loan->id }}
+                        </h2>
+                        @php
+                            $st = $loan->status ?? 'pending';
+                            $badgeClass = match($st) {
+                                'active'   => 'badge-active',
+                                'approved' => 'badge-approved',
+                                'overdue'  => 'badge-overdue',
+                                'rejected' => 'badge-rejected',
+                                'closed'   => 'badge-closed',
+                                default    => 'badge-pending',
+                            };
+                            $badgeLabel = match($st) {
+                                'active'   => 'সক্রিয়',
+                                'approved' => 'অনুমোদিত',
+                                'overdue'  => 'মেয়াদোত্তীর্ণ',
+                                'rejected' => 'বাতিল',
+                                'closed'   => 'পরিশোধিত',
+                                default    => 'অপেক্ষমাণ',
+                            };
+                        @endphp
+                        <span class="badge {{ $badgeClass }}">
+                    <i class="fas fa-circle"></i> {{ $badgeLabel }}
+                </span>
+                    </div>
+                    <p style="font-size:11px;color:var(--text3);margin-top:2px">
+                        {{ $loan->borrower_type === 'external' ? ($loan->external_name ?? '—') : optional($loan->member)->name ?? '—' }}
+                        &nbsp;·&nbsp;
+                        <span data-bn="আবেদন:" data-en="Applied:">আবেদন:</span>
+                        {{ \Carbon\Carbon::parse($loan->created_at)->format('d M Y') }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                @if($loan->status === 'pending')
+                    <a href="{{ route('backend.loans.edit', $loan->id) }}" class="btn btn-edit">
+                        <i class="fas fa-pen" style="font-size:11px"></i>
+                        <span data-bn="সম্পাদনা" data-en="Edit">সম্পাদনা</span>
+                    </a>
+                    <form method="POST" action="{{ route('backend.loans.approve', $loan->id) }}" style="display:inline">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="btn btn-approve"
+                                onclick="return confirm('এই ঋণ অনুমোদন করবেন?')">
+                            <i class="fas fa-check" style="font-size:11px"></i>
+                            <span data-bn="অনুমোদন" data-en="Approve">অনুমোদন</span>
+                        </button>
+                    </form>
+
+                    <button type="button" class="btn btn-reject" onclick="openRejectModal()">
+                        <i class="fas fa-times" style="font-size:11px"></i>
+                        <span data-bn="প্রত্যাখ্যান" data-en="Reject">প্রত্যাখ্যান</span>
+                    </button>
+                @elseif(in_array($loan->status, ['active','overdue']))
+                    <button type="button" class="btn btn-approve" onclick="openPayModal()">
+                        <i class="fas fa-money-bill-wave" style="font-size:11px"></i>
+                        <span data-bn="কিস্তি জমা দিন" data-en="Pay Installment">কিস্তি জমা দিন</span>
+                    </button>
+                    <a href="{{ route('backend.loans.edit', $loan->id) }}" class="btn btn-edit">
+                        <i class="fas fa-pen" style="font-size:11px"></i>
+                        <span data-bn="সম্পাদনা" data-en="Edit">সম্পাদনা</span>
+                    </a>
+                @endif
+            </div>
+        </div>
+
+        {{-- ═══════════════════════════════════════════════
+             SUMMARY STAT BOXES
+        ════════════════════════════════════════════════ --}}
+        @php
+            $principal  = $loan->principal_amount ?? 0;
+            $totalPay   = $loan->total_payable ?? 0;
+            $paid       = $loan->paid_amount ?? 0;
+            $remaining  = $loan->remaining_amount ?? $totalPay;
+            $paidPct    = $totalPay > 0 ? min(100, round(($paid / $totalPay) * 100)) : 0;
+            $progColor  = $paidPct >= 100 ? 'var(--green)' : ($loan->status === 'overdue' ? 'var(--red)' : 'var(--blue)');
+        @endphp
+
+        <div class="stat-grid">
+            <div class="stat-box">
+                <div class="stat-label" data-bn="মূল ঋণ" data-en="Principal">মূল ঋণ</div>
+                <div class="stat-value" style="color:var(--text)">৳{{ number_format($principal) }}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label" data-bn="মোট পরিশোধযোগ্য" data-en="Total Payable">মোট পরিশোধযোগ্য</div>
+                <div class="stat-value" style="color:var(--blue)">৳{{ number_format($totalPay) }}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label" data-bn="পরিশোধিত" data-en="Paid">পরিশোধিত</div>
+                <div class="stat-value" style="color:var(--green)">৳{{ number_format($paid) }}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label" data-bn="বাকি আছে" data-en="Remaining">বাকি আছে</div>
+                <div class="stat-value" style="color:{{ $loan->status === 'overdue' ? 'var(--red)' : 'var(--yellow)' }}">৳{{ number_format($remaining) }}</div>
+                <div class="stat-sub">{{ $paidPct }}% পরিশোধিত</div>
+            </div>
+        </div>
+
+        {{-- Repayment Progress --}}
+        <div class="section-card">
+            <div class="section-body" style="padding-bottom:16px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+                    <span style="font-size:12px;font-weight:700;color:var(--text)" data-bn="পরিশোধের অগ্রগতি" data-en="Repayment Progress">পরিশোধের অগ্রগতি</span>
+                    <span style="font-size:12px;font-weight:700;color:{{ $progColor }}">{{ $paidPct }}%</span>
+                </div>
+                <div class="prog-track">
+                    <div class="prog-fill" style="width:{{ $paidPct }}%;background:{{ $progColor }}"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:6px">
+                    <span>৳{{ number_format($paid) }} পরিশোধিত</span>
+                    <span>৳{{ number_format($remaining) }} বাকি</span>
+                </div>
+            </div>
+        </div>
+
+        {{-- ═══════════════════════════════════════════════
+             TWO-COLUMN INFO SECTIONS
+        ════════════════════════════════════════════════ --}}
+        <div class="two-col">
+
+            {{-- Borrower Info --}}
+            <div class="section-card" style="margin-bottom:0">
+                <div class="section-head">
+                    <i class="fas fa-user"></i>
+                    <span data-bn="ঋণগ্রহীতার তথ্য" data-en="Borrower Info">ঋণগ্রহীতার তথ্য</span>
+                </div>
+                <div class="section-body">
+                    <div class="info-list">
+                        @if($loan->borrower_type === 'member' && $loan->member)
+                            <div class="info-row">
+                                <span class="info-key">সদস্য আইডি</span>
+                                <span class="info-val">
+                            <a href="{{ route('backend.members.show', $loan->member->id) }}"
+                               style="color:var(--blue);text-decoration:none;font-weight:600">
+                                {{ $loan->member->member_id }}
+                            </a>
+                        </span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-key">নাম</span>
+                                <span class="info-val">{{ $loan->member->name }}</span>
+                            </div>
+                            @if($loan->member->name_bn)
+                                <div class="info-row">
+                                    <span class="info-key">বাংলা নাম</span>
+                                    <span class="info-val">{{ $loan->member->name_bn }}</span>
+                                </div>
+                            @endif
+                            @if($loan->member->phone)
+                                <div class="info-row">
+                                    <span class="info-key">ফোন</span>
+                                    <span class="info-val">{{ $loan->member->phone }}</span>
+                                </div>
+                            @endif
+                            <div class="info-row">
+                                <span class="info-key">ধরন</span>
+                                <span class="info-val">
+                            <span class="badge badge-active" style="font-size:10px;padding:2px 8px">
+                                <i class="fas fa-id-card" style="font-size:8px"></i> সদস্য
+                            </span>
+                        </span>
+                            </div>
+                        @else
+                            <div class="info-row">
+                                <span class="info-key">নাম</span>
+                                <span class="info-val">{{ $loan->external_name ?? '—' }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-key">ফোন</span>
+                                <span class="info-val">{{ $loan->external_phone ?? '—' }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-key">NID</span>
+                                <span class="info-val">{{ $loan->external_nid ?? '—' }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-key">ঠিকানা</span>
+                                <span class="info-val">{{ $loan->external_address ?? '—' }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-key">ধরন</span>
+                                <span class="info-val">
+                            <span class="badge badge-pending" style="font-size:10px;padding:2px 8px">
+                                <i class="fas fa-user-alt" style="font-size:8px"></i> বহিরাগত
+                            </span>
+                        </span>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            {{-- Loan Details --}}
+            <div class="section-card" style="margin-bottom:0">
+                <div class="section-head">
+                    <i class="fas fa-hand-holding-usd"></i>
+                    <span data-bn="ঋণের বিবরণ" data-en="Loan Details">ঋণের বিবরণ</span>
+                </div>
+                <div class="section-body">
+                    <div class="info-list">
+                        <div class="info-row">
+                            <span class="info-key">সুদের হার</span>
+                            <span class="info-val">{{ $loan->interest_rate ?? '—' }}% (বার্ষিক)</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-key">মেয়াদ</span>
+                            <span class="info-val">{{ $loan->duration_months ?? '—' }} মাস</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-key">মাসিক কিস্তি</span>
+                            <span class="info-val" style="color:var(--blue);font-weight:700">
+                        ৳{{ number_format($loan->monthly_installment ?? 0) }}
+                    </span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-key">বিতরণের তারিখ</span>
+                            <span class="info-val">
+                        {{ $loan->disburse_date ? \Carbon\Carbon::parse($loan->disburse_date)->format('d M Y') : '—' }}
+                    </span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-key">শেষ তারিখ</span>
+                            <span class="info-val" style="{{ $loan->status === 'overdue' ? 'color:var(--red);font-weight:700' : '' }}">
+                        {{ $loan->due_date ? \Carbon\Carbon::parse($loan->due_date)->format('d M Y') : '—' }}
+                    </span>
+                        </div>
+                        @if($loan->purpose)
+                            <div class="info-row">
+                                <span class="info-key">উদ্দেশ্য</span>
+                                <span class="info-val">{{ $loan->purpose }}</span>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div style="height:10px"></div>
+
+        {{-- ═══════════════════════════════════════════════
+             GUARANTOR + APPROVAL  (two-col)
+        ════════════════════════════════════════════════ --}}
+        <div class="two-col">
+
+            {{-- Guarantor --}}
+            <div class="section-card" style="margin-bottom:0">
+                <div class="section-head">
+                    <i class="fas fa-user-shield"></i>
+                    <span data-bn="জামানতকারী" data-en="Guarantor">জামানতকারী</span>
+                </div>
+                <div class="section-body">
+                    @if($loan->guarantor_name)
+                        <div class="info-list">
+                            <div class="info-row">
+                                <span class="info-key">নাম</span>
+                                <span class="info-val">{{ $loan->guarantor_name }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-key">ফোন</span>
+                                <span class="info-val">{{ $loan->guarantor_phone ?? '—' }}</span>
+                            </div>
+                        </div>
+                    @else
+                        <div class="empty-state" style="padding:20px">
+                            <i class="fas fa-user-slash"></i>
+                            <p>কোনো জামানতকারী নেই</p>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            {{-- Approval Info --}}
+            <div class="section-card" style="margin-bottom:0">
+                <div class="section-head">
+                    <i class="fas fa-clipboard-check"></i>
+                    <span data-bn="অনুমোদনের তথ্য" data-en="Approval Info">অনুমোদনের তথ্য</span>
+                </div>
+                <div class="section-body">
+                    <div class="info-list">
+                        <div class="info-row">
+                            <span class="info-key">অবস্থা</span>
+                            <span class="info-val">
+                        <span class="badge {{ $badgeClass }}">
+                            <i class="fas fa-circle"></i> {{ $badgeLabel }}
+                        </span>
+                    </span>
+                        </div>
+                        @if($loan->approved_date)
+                            <div class="info-row">
+                                <span class="info-key">অনুমোদনের তারিখ</span>
+                                <span class="info-val">{{ \Carbon\Carbon::parse($loan->approved_date)->format('d M Y') }}</span>
+                            </div>
+                        @endif
+                        @if($loan->approvedBy)
+                            <div class="info-row">
+                                <span class="info-key">অনুমোদনকারী</span>
+                                <span class="info-val">{{ $loan->approvedBy->name }}</span>
+                            </div>
+                        @endif
+                        @if($loan->penalty_rate)
+                            <div class="info-row">
+                                <span class="info-key">জরিমানার হার</span>
+                                <span class="info-val">{{ $loan->penalty_rate }}% / দিন</span>
+                            </div>
+                        @endif
+                        @if($loan->remarks)
+                            <div class="info-row">
+                                <span class="info-key">মন্তব্য</span>
+                                <span class="info-val" style="color:var(--text2)">{{ $loan->remarks }}</span>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div style="height:10px"></div>
+
+
+        {{-- ═══════════════════════════════════════════════
+     INSTALLMENT SCHEDULE
+════════════════════════════════════════════════ --}}
+        @if($loan->installments->count() > 0)
+            <div class="section-card">
+                <div class="section-head" style="justify-content:space-between">
+                    <div style="display:flex;align-items:center;gap:8px">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span data-bn="কিস্তির সময়সূচি" data-en="Installment Schedule">কিস্তির সময়সূচি</span>
+                    </div>
+                    <span style="font-size:11px;color:var(--text3);font-weight:600">
+            মোট {{ $loan->installments->count() }} টি কিস্তি
+        </span>
+                </div>
+                <div class="section-body" style="padding:0">
+                    <div class="table-wrap">
+                        <table class="inst-table">
+                            <thead>
+                            <tr>
+                                <th data-bn="নং" data-en="No.">নং</th>
+                                <th data-bn="শেষ তারিখ" data-en="Due Date">শেষ তারিখ</th>
+                                <th data-bn="পরিমাণ" data-en="Amount">পরিমাণ</th>
+                                <th data-bn="পরিশোধিত" data-en="Paid">পরিশোধিত</th>
+                                <th data-bn="বাকি" data-en="Remaining">বাকি</th>
+                                <th data-bn="অবস্থা" data-en="Status">অবস্থা</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach($loan->installments as $inst)
+                                @php
+                                    $iBadge = match($inst->status) {
+                                        'paid'    => 'badge-approved',
+                                        'partial' => 'badge-pending',
+                                        'overdue' => 'badge-overdue',
+                                        default   => 'badge-closed',
+                                    };
+                                    $iLabel = match($inst->status) {
+                                        'paid'    => 'পরিশোধিত',
+                                        'partial' => 'আংশিক',
+                                        'overdue' => 'মেয়াদোত্তীর্ণ',
+                                        default   => 'বাকি',
+                                    };
+                                @endphp
+                                <tr>
+                                    <td style="font-family:var(--mono);color:var(--text3);font-size:12px">{{ $inst->installment_no }}</td>
+                                    <td style="white-space:nowrap;font-size:12px;color:{{ $inst->status === 'overdue' ? 'var(--red)' : 'var(--text2)' }}">
+                                        {{ $inst->due_date->format('d M Y') }}
+                                    </td>
+                                    <td style="font-weight:600;font-family:var(--mono)">৳{{ number_format($inst->amount, 0) }}</td>
+                                    <td style="font-family:var(--mono);color:var(--green)">৳{{ number_format($inst->paid_amount, 0) }}</td>
+                                    <td style="font-family:var(--mono);color:var(--yellow)">৳{{ number_format($inst->remaining, 0) }}</td>
+                                    <td><span class="badge {{ $iBadge }}" style="font-size:10px;padding:2px 7px">{{ $iLabel }}</span></td>
+                                </tr>
+                            @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        {{-- ═══════════════════════════════════════════════
+             INSTALLMENT HISTORY
+        ════════════════════════════════════════════════ --}}
+        <div class="section-card">
+            <div class="section-head" style="justify-content:space-between">
+                <div style="display:flex;align-items:center;gap:8px">
+                    <i class="fas fa-history"></i>
+                    <span data-bn="কিস্তির ইতিহাস" data-en="Installment History">কিস্তির ইতিহাস</span>
+                </div>
+                <span style="font-size:11px;color:var(--text3);font-weight:600">
+         সর্বশেষ {{ $transactions->count() }} টি লেনদেন
+           </span>
+            </div>
+            <div class="section-body" style="padding:0">
+                @if($transactions->count() > 0)
+                    <div class="table-wrap">
+                        <table class="inst-table">
+                            <thead>
+                            <tr>
+                                <th data-bn="তারিখ" data-en="Date">তারিখ</th>
+                                <th data-bn="পরিমাণ" data-en="Amount">পরিমাণ</th>
+                                <th data-bn="পদ্ধতি" data-en="Method">পদ্ধতি</th>
+                                <th data-bn="অবস্থা" data-en="Status">অবস্থা</th>
+                                <th data-bn="নোট" data-en="Note">নোট</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach($transactions as $txn)
+                                <tr>
+                                    <td style="white-space:nowrap;color:var(--text3);font-size:12px">
+                                        {{ \Carbon\Carbon::parse($txn->transaction_date)->format('d M Y') }}
+                                    </td>
+                                    <td style="font-weight:700;font-family:var(--mono);color:var(--green)">
+                                        ৳{{ number_format($txn->amount) }}
+                                    </td>
+                                    <td style="font-size:12px;color:var(--text2)">
+                                        {{ $txn->payment_method ?? '—' }}
+                                    </td>
+                                    <td>
+                                        @php
+                                            $txSt = $txn->status ?? 'paid';
+                                            $txBadge = match($txSt) {
+                                                'paid'    => 'badge-approved',
+                                                'partial' => 'badge-pending',
+                                                'late'    => 'badge-overdue',
+                                                default   => 'badge-closed',
+                                            };
+                                            $txLabel = match($txSt) {
+                                                'paid'    => 'পরিশোধিত',
+                                                'partial' => 'আংশিক',
+                                                'late'    => 'দেরি',
+                                                default   => $txSt,
+                                            };
+                                        @endphp
+                                        <span class="badge {{ $txBadge }}" style="font-size:10px;padding:2px 7px">{{ $txLabel }}</span>
+                                    </td>
+                                    <td style="font-size:12px;color:var(--text3);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+                                        {{ $txn->note ?? '—' }}
+                                    </td>
+                                </tr>
+                            @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @else
+                    <div class="empty-state">
+                        <i class="fas fa-receipt"></i>
+                        <p data-bn="এখনো কোনো কিস্তি পরিশোধ হয়নি" data-en="No installments paid yet">এখনো কোনো কিস্তি পরিশোধ হয়নি</p>
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        {{-- ═══════════════════════════════════════════════
+             TIMELINE / ACTIVITY
+        ════════════════════════════════════════════════ --}}
+        <div class="section-card">
+            <div class="section-head">
+                <i class="fas fa-stream"></i>
+                <span data-bn="কার্যক্রমের সারসংক্ষেপ" data-en="Activity Timeline">কার্যক্রমের সারসংক্ষেপ</span>
+            </div>
+            <div class="section-body">
+                <div class="timeline">
+                    {{-- Application --}}
+                    <div class="tl-item">
+                        <div class="tl-dot" style="background:var(--blue-bg);color:var(--blue)">
+                            <i class="fas fa-file-alt" style="font-size:11px"></i>
+                        </div>
+                        <div class="tl-body">
+                            <div class="tl-title">ঋণ আবেদন জমা দেওয়া হয়েছে</div>
+                            <div class="tl-meta">{{ \Carbon\Carbon::parse($loan->created_at)->format('d M Y, h:i A') }}</div>
+                        </div>
+                    </div>
+
+                    @if($loan->approved_date)
+                        <div class="tl-item">
+                            <div class="tl-dot" style="background:var(--green-bg);color:var(--green)">
+                                <i class="fas fa-check" style="font-size:11px"></i>
+                            </div>
+                            <div class="tl-body">
+                                <div class="tl-title">ঋণ অনুমোদিত ও বিতরণ হয়েছে</div>
+                                <div class="tl-meta">
+                                    {{ \Carbon\Carbon::parse($loan->approved_date)->format('d M Y') }}
+                                    @if($loan->approvedBy) · {{ $loan->approvedBy->name }}@endif
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
+                    @if($loan->status === 'rejected')
+                        <div class="tl-item">
+                            <div class="tl-dot" style="background:var(--red-bg);color:var(--red)">
+                                <i class="fas fa-times" style="font-size:11px"></i>
+                            </div>
+                            <div class="tl-body">
+                                <div class="tl-title">ঋণ আবেদন প্রত্যাখ্যান করা হয়েছে</div>
+                                @if($loan->remarks)
+                                    <div class="tl-meta">কারণ: {{ $loan->remarks }}</div>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
+
+                    @if($loan->status === 'closed')
+                        <div class="tl-item">
+                            <div class="tl-dot" style="background:var(--green-bg);color:var(--green)">
+                                <i class="fas fa-flag-checkered" style="font-size:11px"></i>
+                            </div>
+                            <div class="tl-body">
+                                <div class="tl-title">ঋণ সম্পূর্ণ পরিশোধিত হয়েছে</div>
+                                <div class="tl-meta">মোট পরিশোধ: ৳{{ number_format($paid) }}</div>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        {{-- ═══════════════════════════════════════════════
+             REJECT MODAL
+        ════════════════════════════════════════════════ --}}
+        @if($loan->status === 'pending')
+            <div class="modal-overlay" id="rejectModal">
+                <div class="modal-box">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+                        <div>
+                            <div class="modal-title">ঋণ প্রত্যাখ্যান করুন</div>
+                            <div class="modal-sub" style="margin-bottom:0">প্রত্যাখ্যানের কারণ উল্লেখ করুন। এটি রেকর্ডে সংরক্ষিত হবে।</div>
+                        </div>
+                        <button type="button" onclick="closeRejectModal()"
+                                style="background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer;padding:4px;line-height:1">
+                            &times;
+                        </button>
+                    </div>
+                    <form method="POST" action="{{ route('backend.loans.reject', $loan->id) }}">
+                        @csrf
+                        <textarea name="remarks" rows="4" required
+                                  class="modal-textarea"
+                                  placeholder="যেমন: অপর্যাপ্ত জামানত, ভুল তথ্য..."></textarea>
+                        <div class="modal-actions">
+                            <button type="button" onclick="closeRejectModal()"
+                                    class="btn btn-edit">বাতিল</button>
+                            <button type="submit" class="btn btn-reject">
+                                <i class="fas fa-times" style="font-size:11px"></i> প্রত্যাখ্যান নিশ্চিত করুন
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        @endif
+
+        {{-- ═══════════════════════════════════════════════
+             PAYMENT MODAL
+        ════════════════════════════════════════════════ --}}
+        @if(in_array($loan->status, ['active','overdue']))
+            <div class="modal-overlay" id="payModal">
+                <div class="modal-box">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+                        <div>
+                            <div class="modal-title">কিস্তি জমা নিন</div>
+                            <div class="modal-sub" style="margin-bottom:0">বর্তমান বাকি আছে: <strong>৳{{ number_format($remaining) }}</strong></div>
+                        </div>
+                        <button type="button" onclick="closePayModal()"
+                                style="background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer;padding:4px;line-height:1">
+                            &times;
+                        </button>
+                    </div>
+                    <form method="POST" action="{{ route('backend.loans.pay') }}">
+                        @csrf
+                        <input type="hidden" name="loan_id" value="{{ $loan->id }}">
+
+                        <label style="font-size:12px;font-weight:600;color:var(--text2);display:block;margin-bottom:5px">পরিমাণ (৳) <span style="color:var(--red)">*</span></label>
+                        <input type="number" name="amount" step="0.01" min="1" max="{{ $remaining }}" required
+                               class="modal-textarea" style="margin-bottom:10px" placeholder="যেমন: {{ number_format($loan->monthly_installment ?? 0) }}">
+
+                        <label style="font-size:12px;font-weight:600;color:var(--text2);display:block;margin-bottom:5px">তারিখ <span style="color:var(--red)">*</span></label>
+                        <input type="date" name="payment_date" value="{{ date('Y-m-d') }}" required
+                               class="modal-textarea" style="margin-bottom:10px">
+
+                        <label style="font-size:12px;font-weight:600;color:var(--text2);display:block;margin-bottom:5px">পদ্ধতি <span style="color:var(--red)">*</span></label>
+                        <select name="payment_method" required class="modal-textarea" style="margin-bottom:0">
+                            <option value="cash">নগদ</option>
+                            <option value="bkash">বিকাশ</option>
+                            <option value="bank">ব্যাংক</option>
+                            <option value="other">অন্যান্য</option>
+                        </select>
+
+                        <div class="modal-actions">
+                            <button type="button" onclick="closePayModal()" class="btn btn-edit">বাতিল</button>
+                            <button type="submit" class="btn btn-approve">
+                                <i class="fas fa-check" style="font-size:11px"></i> জমা নিশ্চিত করুন
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        @endif
+
+    </div>
+
+    <script>
+        function openPayModal() {
+            document.getElementById('payModal').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+        function closePayModal() {
+            document.getElementById('payModal').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+        document.getElementById('payModal')?.addEventListener('click', function(e){
+            if (e.target === this) closePayModal();
+        });
+        function openRejectModal() {
+
+            document.getElementById('rejectModal').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeRejectModal() {
+            document.getElementById('rejectModal').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+        // Close on overlay click
+        document.getElementById('rejectModal')?.addEventListener('click', function(e){
+            if (e.target === this) closeRejectModal();
+        });
+        // Close on Escape
+        document.addEventListener('keydown', function(e){
+            if (e.key === 'Escape') { closeRejectModal(); closePayModal(); }
+        });
+    </script>
+
+@endsection

@@ -1,0 +1,27 @@
+.member-card{
+                background:var(--bg2);border:1px solid var(--border);
+                border-radius:var(--rl);padding:12px 14px;
+                margin-bottom:10px;
+            }
+            .member-card-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+            .member-card-info{flex:1;min-width:0}
+            .member-card-name{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+            .member-card-id{font-size:11px;color:var(--text3);font-family:var(--mono)}
+            .member-card-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:10px;font-size:12px}
+            .member-card-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+            .act-btn{display:inline-flex;align-items:center;gap:3px;font-size:11px;padding:5px 10px;border-radius:4px;text-decoration:none;font-weight:600;cursor:pointer;font-family:var(--font);border:1px solid;transition:opacity .15s;white-space:nowrap}
+            .stat-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+            .stat-tab{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;text-decoration:none;border:1px solid;transition:all .15s;white-space:nowrap}
+            .search-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+            .search-input{flex:1;min-width:150px;padding:9px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);font-size:13px;color:var(--text);font-family:var(--font);outline:none;transition:border-color .15s;-webkit-appearance:none}
+            @media(min-width:600px){
+                .member-card-actions .act-btn{font-size:12px;padding:5px 12px}
+            }
+            @media(min-width:768px){
+                .desktop-table{display:table!important}
+                .mobile-cards{display:none!important}
+            }
+            @media(max-width:767px){
+                .desktop-table{display:none!important}
+                .mobile-cards{display:block!important}
+            }

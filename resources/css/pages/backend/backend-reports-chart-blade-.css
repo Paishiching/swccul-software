@@ -1,0 +1,73 @@
+/* ── Layout ── */
+            .f-row{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+            .f-col{flex:1;min-width:140px}
+            .f-col.full{flex:1 1 100%;min-width:100%}
+            .f-label{display:block;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:5px;letter-spacing:.02em}
+            .f-input{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:var(--r);font-size:14px;color:var(--text);background:var(--bg3);outline:none;transition:border-color .15s,background .15s,box-shadow .15s;font-family:var(--font);box-sizing:border-box;-webkit-appearance:none;appearance:none}
+            .f-input:focus{border-color:var(--blue);background:var(--bg2);box-shadow:0 0 0 3px rgba(47,129,247,.15)}
+            .f-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23848d97' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px;cursor:pointer}
+            .section-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:14px}
+            .section-head{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--border);background:var(--bg3)}
+            .section-head i{font-size:13px;color:var(--blue)}
+            .section-head span{font-size:13px;font-weight:700;color:var(--text)}
+            .section-body{padding:14px}
+            .page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+
+            /* ── Summary Cards ── */
+            .summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+            @media(max-width:600px){.summary-grid{grid-template-columns:1fr}}
+
+            .sum-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:13px 14px}
+            .sum-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;margin-bottom:8px}
+            .sum-label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+            .sum-value{font-size:20px;font-weight:700;font-family:var(--mono);line-height:1}
+            .sum-sub{font-size:10px;color:var(--text3);margin-top:4px}
+            .sum-card.green .sum-icon{background:var(--green-bg);color:var(--green)}
+            .sum-card.red .sum-icon{background:var(--red-bg);color:var(--red)}
+            .sum-card.blue .sum-icon{background:var(--blue-bg);color:var(--blue)}
+            .sum-card.green .sum-value{color:var(--green)}
+            .sum-card.red .sum-value{color:var(--red)}
+            .sum-card.blue .sum-value{color:var(--blue)}
+
+            /* ── Chart Container ── */
+            .chart-wrap{position:relative;width:100%;background:var(--bg2);border-radius:var(--r)}
+            .chart-canvas{width:100%!important;height:260px!important}
+            @media(max-width:480px){.chart-canvas{height:200px!important}}
+
+            /* ── Legend ── */
+            .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;padding:0 4px}
+            .legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);font-weight:600}
+            .legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+
+            /* ── Monthly Table ── */
+            .report-table{width:100%;border-collapse:collapse;font-size:12px}
+            .report-table th{padding:8px 10px;text-align:left;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border);background:var(--bg3);white-space:nowrap}
+            .report-table td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle}
+            .report-table tr:last-child td{border-bottom:none}
+            .report-table tr:hover td{background:var(--bg3)}
+            .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+            /* ── Mini bar (inline progress) ── */
+            .mini-bar{display:flex;align-items:center;gap:6px}
+            .mini-fill{height:4px;border-radius:4px;min-width:2px;transition:width .4s ease}
+
+            /* ── Tab buttons ── */
+            .tab-row{display:flex;gap:0;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+            .tab-btn{flex:1;padding:8px 10px;font-size:12px;font-weight:600;color:var(--text2);background:transparent;border:none;cursor:pointer;font-family:var(--font);transition:all .2s;white-space:nowrap}
+            .tab-btn.active{background:var(--blue);color:#fff}
+            .tab-btn:not(.active):hover{background:var(--bg4);color:var(--text)}
+
+            /* ── Donut ── */
+            .donut-wrap{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap;padding:10px 0}
+            .donut-canvas{width:160px!important;height:160px!important;flex-shrink:0}
+            @media(max-width:380px){.donut-canvas{width:130px!important;height:130px!important}}
+            .donut-legend{display:flex;flex-direction:column;gap:8px}
+            .donut-legend-item{display:flex;align-items:center;gap:8px;font-size:11px}
+            .donut-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+            .donut-label{color:var(--text2);font-weight:600}
+            .donut-val{color:var(--text);font-weight:700;font-family:var(--mono);margin-left:4px}
+
+            /* ── Year selector ── */
+            .year-nav{display:flex;align-items:center;gap:8px}
+            .ynav-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);color:var(--text2);text-decoration:none;font-size:11px;transition:all .15s}
+            .ynav-btn:hover{background:var(--bg3);color:var(--text)}

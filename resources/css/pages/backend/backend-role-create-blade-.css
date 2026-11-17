@@ -1,0 +1,14 @@
+.section-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:14px}
+            .section-head{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--border);background:var(--bg3)}
+            .section-head span{font-size:13px;font-weight:700;color:var(--text)}
+            .section-body{padding:14px}
+            .f-label{display:block;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:5px}
+            .f-input{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:var(--r);font-size:14px;background:var(--bg3);font-family:var(--font);box-sizing:border-box}
+            .perm-group{margin-bottom:14px;border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+            .perm-group-title{background:var(--bg3);padding:8px 12px;font-size:12px;font-weight:700;color:var(--text);text-transform:capitalize;display:flex;align-items:center;gap:8px}
+            .perm-group-title input{margin:0}
+            .perm-list{padding:10px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+            .perm-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+            .btn-submit{padding:9px 18px;background:var(--blue);border:none;border-radius:var(--r);font-size:13px;font-weight:600;color:#fff;cursor:pointer}
+            .btn-cancel{padding:9px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);font-size:13px;font-weight:600;color:var(--text2);text-decoration:none}
+            .action-row{display:flex;justify-content:flex-end;gap:10px}

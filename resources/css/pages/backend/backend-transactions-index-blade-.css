@@ -1,0 +1,91 @@
+/* ── Layout ── */
+            .page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+            .page-title{font-size:15px;font-weight:700;color:var(--text)}
+            .page-sub{font-size:11px;color:var(--text3);margin-top:2px}
+
+            /* ── Summary Cards ── */
+            .summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+            @media(max-width:600px){.summary-grid{grid-template-columns:1fr}}
+            .sum-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:12px 14px;display:flex;align-items:center;gap:12px}
+            .sum-icon{width:36px;height:36px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+            .sum-icon.green{background:var(--green-bg);color:var(--green)}
+            .sum-icon.red{background:var(--red-bg);color:var(--red)}
+            .sum-icon.orange{background:#2d1f00;color:#e8a838}
+            .sum-label{font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+            .sum-val{font-size:16px;font-weight:700;color:var(--text);font-family:var(--mono);margin-top:2px}
+
+            /* ── Filter Bar ── */
+            .filter-bar{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:12px 14px;margin-bottom:14px}
+            .filter-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+            @media(min-width:640px){.filter-grid{grid-template-columns:2fr 1fr 1fr 1fr 1fr auto}}
+            .f-input{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;color:var(--text);background:var(--bg3);outline:none;transition:border-color .15s,box-shadow .15s;font-family:var(--font);box-sizing:border-box;-webkit-appearance:none;appearance:none}
+            .f-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,129,247,.15)}
+            .f-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23848d97' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;padding-right:28px;cursor:pointer}
+            .btn-filter{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:var(--blue);border:none;border-radius:var(--r);font-size:12px;font-weight:600;color:#fff;cursor:pointer;font-family:var(--font);white-space:nowrap;width:100%}
+            @media(min-width:640px){.btn-filter{width:auto}}
+
+            /* ── Table Card ── */
+            .table-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:14px}
+            .table-head-row{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--border);background:var(--bg3);gap:8px;flex-wrap:wrap}
+            .table-title{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:7px}
+            .count-badge{font-size:10px;font-weight:700;padding:2px 7px;background:var(--bg4,var(--border));border-radius:99px;color:var(--text2)}
+
+            /* ── Responsive Table ── */
+            .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+            table{width:100%;border-collapse:collapse;min-width:600px}
+            thead tr{background:var(--bg3)}
+            th{padding:9px 12px;font-size:10px;font-weight:700;color:var(--text3);text-align:left;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;border-bottom:1px solid var(--border)}
+            td{padding:10px 12px;font-size:12px;color:var(--text2);border-bottom:1px solid var(--border);vertical-align:middle}
+            tr:last-child td{border-bottom:none}
+            tbody tr:hover{background:var(--bg3)}
+
+            /* ── Mobile Card View ── */
+            .mob-list{display:none}
+            @media(max-width:639px){
+                .tbl-wrap{display:none}
+                .mob-list{display:block}
+            }
+            .mob-item{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:6px}
+            .mob-item:last-child{border-bottom:none}
+            .mob-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+            .mob-name{font-size:13px;font-weight:700;color:var(--text)}
+            .mob-meta{font-size:11px;color:var(--text3);margin-top:2px}
+            .mob-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+            .mob-label{font-size:10px;color:var(--text3);font-weight:600}
+            .mob-val{font-size:12px;color:var(--text2);font-family:var(--mono)}
+
+            /* ── Badges ── */
+            .tx-type{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:99px;font-size:10px;font-weight:700;white-space:nowrap}
+            .tx-type.deposit{background:var(--green-bg);color:var(--green)}
+            .tx-type.withdraw{background:var(--red-bg);color:var(--red)}
+            .tx-type.loan_installment{background:var(--purple-bg,#1e0a33);color:var(--purple,#b47aff)}
+            .tx-type.monthly_savings{background:var(--teal-bg,#001e20);color:var(--teal,#2dd4bf)}
+            .tx-type.loan_disburse{background:#1a1200;color:#e8a838}
+            .status-paid{display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;background:var(--green-bg);color:var(--green)}
+            .status-pending{display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;background:#1a1200;color:#e8a838}
+            .status-overdue{display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;background:var(--red-bg);color:var(--red)}
+
+            /* ── Action Buttons ── */
+            .btn-icon{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:var(--r);border:1px solid var(--border);background:var(--bg3);color:var(--text2);text-decoration:none;transition:all .15s;cursor:pointer;font-size:11px}
+            .btn-icon:hover{background:var(--bg4,var(--border));color:var(--text)}
+            .btn-icon.danger:hover{background:var(--red-bg);color:var(--red);border-color:var(--red-dim)}
+            .btn-new{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:var(--blue);border:none;border-radius:var(--r);font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;transition:background .15s}
+            .btn-new:hover{background:#1a6fd8}
+
+            /* ── Amount color ── */
+            .amt-plus{color:var(--green);font-family:var(--mono);font-weight:700}
+            .amt-minus{color:var(--red);font-family:var(--mono);font-weight:700}
+            .amt-neutral{color:var(--text);font-family:var(--mono);font-weight:600}
+
+            /* ── Empty state ── */
+            .empty-state{padding:40px 20px;text-align:center}
+            .empty-state i{font-size:28px;color:var(--text3);margin-bottom:10px;display:block}
+            .empty-state p{font-size:13px;color:var(--text3)}
+
+            /* ── Pagination ── */
+            .pagination-wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--text3);padding:0 2px}
+            .page-links{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+            .page-links a,.page-links span{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 6px;border-radius:var(--r);border:1px solid var(--border);background:var(--bg2);color:var(--text2);text-decoration:none;font-size:12px;font-weight:600;transition:all .15s}
+            .page-links a:hover{background:var(--bg3);color:var(--text)}
+            .page-links span.active{background:var(--blue);border-color:var(--blue);color:#fff}
+            .page-links span.disabled{opacity:.4;pointer-events:none}

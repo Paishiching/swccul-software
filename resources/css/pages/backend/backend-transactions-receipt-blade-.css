@@ -1,0 +1,160 @@
+.f-row{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+            .f-col{flex:1;min-width:140px}
+            .f-col.full{flex:1 1 100%;min-width:100%}
+            .f-label{display:block;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:5px;letter-spacing:.02em}
+            .f-label .req{color:var(--red)}
+            .f-input{
+                width:100%;padding:9px 11px;
+                border:1px solid var(--border);border-radius:var(--r);
+                font-size:14px;color:var(--text);
+                background:var(--bg3);outline:none;
+                transition:border-color .15s,background .15s,box-shadow .15s;
+                font-family:var(--font);box-sizing:border-box;
+                -webkit-appearance:none;appearance:none;
+            }
+            .f-input:focus{
+                border-color:var(--blue);background:var(--bg2);
+                box-shadow:0 0 0 3px rgba(47,129,247,.15);
+            }
+            .f-input::placeholder{color:var(--text3);font-size:12px}
+            .f-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23848d97' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px;cursor:pointer}
+            .section-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:14px}
+            .section-head{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--border);background:var(--bg3)}
+            .section-head i{font-size:13px;color:var(--blue)}
+            .section-head span{font-size:13px;font-weight:700;color:var(--text)}
+            .section-body{padding:14px}
+            .page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+
+            /* Search button */
+            .btn-search{
+                display:inline-flex;align-items:center;justify-content:center;gap:7px;
+                padding:9px 18px;background:var(--blue);border:none;border-radius:var(--r);
+                font-size:13px;font-weight:600;color:#fff;cursor:pointer;
+                font-family:var(--font);transition:all .15s;white-space:nowrap;
+            }
+            .btn-search:hover{background:#1a6fd8}
+            .btn-print{
+                display:inline-flex;align-items:center;justify-content:center;gap:7px;
+                padding:9px 18px;background:var(--bg3);border:1px solid var(--border);
+                border-radius:var(--r);font-size:13px;font-weight:600;color:var(--text2);
+                cursor:pointer;font-family:var(--font);transition:all .15s;text-decoration:none;
+            }
+            .btn-print:hover{background:var(--bg2);color:var(--text)}
+            .btn-cancel{
+                padding:9px 16px;background:var(--bg2);border:1px solid var(--border);
+                border-radius:var(--r);font-size:13px;font-weight:600;color:var(--text2);
+                text-decoration:none;font-family:var(--font);transition:all .15s;display:inline-block;
+            }
+            .btn-cancel:hover{background:var(--bg3);color:var(--text)}
+
+            /* ── Receipt Card ── */
+            .receipt-wrap{
+                background:var(--bg2);border:1px solid var(--border);
+                border-radius:var(--rl);overflow:hidden;
+            }
+            .receipt-header{
+                background:var(--blue);
+                padding:20px 24px 16px;
+                color:#fff;
+                position:relative;overflow:hidden;
+            }
+            .receipt-header::before{
+                content:'';position:absolute;top:-30px;right:-30px;
+                width:130px;height:130px;border-radius:50%;
+                background:rgba(255,255,255,.06);
+            }
+            .receipt-header::after{
+                content:'';position:absolute;bottom:-40px;right:50px;
+                width:80px;height:80px;border-radius:50%;
+                background:rgba(255,255,255,.04);
+            }
+            .receipt-org{font-size:16px;font-weight:800;letter-spacing:.02em;margin-bottom:2px}
+            .receipt-org-sub{font-size:11px;opacity:.75;margin-bottom:14px}
+            .receipt-title-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+            .receipt-title{font-size:13px;font-weight:700;opacity:.9}
+            .receipt-number{font-size:12px;font-family:var(--mono);background:rgba(255,255,255,.15);padding:4px 10px;border-radius:20px;letter-spacing:.04em}
+
+            .receipt-body{padding:20px 24px}
+
+            /* Amount strip */
+            .amount-strip{
+                display:flex;align-items:center;justify-content:space-between;
+                background:var(--bg3);border:1px solid var(--border);
+                border-radius:var(--r);padding:14px 16px;
+                margin-bottom:18px;flex-wrap:wrap;gap:8px;
+            }
+            .amount-lbl{font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+            .amount-val{font-size:26px;font-weight:800;font-family:var(--mono);color:var(--blue)}
+
+            /* Detail rows */
+            .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+            @media(max-width:500px){.detail-grid{grid-template-columns:1fr}}
+            .detail-item{}
+            .detail-item .dl{font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+            .detail-item .dv{font-size:13px;font-weight:600;color:var(--text)}
+            .detail-item .dv.mono{font-family:var(--mono)}
+
+            /* Badge */
+            .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+            .badge-green{background:var(--green-bg);color:var(--green);border:1px solid rgba(63,185,80,.2)}
+            .badge-yellow{background:var(--yellow-bg);color:var(--yellow);border:1px solid rgba(210,153,34,.2)}
+            .badge-red{background:var(--red-bg);color:var(--red);border:1px solid rgba(248,81,73,.2)}
+            .badge-blue{background:rgba(47,129,247,.12);color:var(--blue);border:1px solid rgba(47,129,247,.2)}
+            .badge-purple{background:var(--purple-bg);color:var(--purple);border:1px solid #4a2580}
+            .badge-teal{background:var(--teal-bg);color:var(--teal);border:1px solid #1a4a50}
+
+            /* Divider */
+            .receipt-divider{
+                border:none;border-top:1px dashed var(--border);
+                margin:16px 0;
+            }
+
+            /* Balance after */
+            .balance-after{
+                display:flex;align-items:center;gap:8px;
+                padding:10px 12px;
+                background:var(--green-bg);border:1px solid rgba(63,185,80,.2);
+                border-radius:var(--r);margin-bottom:18px;
+            }
+            .balance-after i{color:var(--green);font-size:13px;flex-shrink:0}
+            .balance-after span{font-size:12px;color:var(--text2)}
+            .balance-after strong{font-family:var(--mono);color:var(--green);font-weight:700}
+
+            /* Note box */
+            .note-box{
+                padding:10px 12px;background:var(--bg3);border:1px solid var(--border);
+                border-radius:var(--r);font-size:12px;color:var(--text2);line-height:1.6;
+                margin-bottom:18px;
+            }
+            .note-box .nl{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+
+            /* Receipt footer */
+            .receipt-footer{
+                display:flex;align-items:center;justify-content:space-between;
+                padding:12px 24px;border-top:1px solid var(--border);
+                background:var(--bg3);flex-wrap:wrap;gap:8px;
+            }
+            .receipt-footer-text{font-size:11px;color:var(--text3)}
+
+            /* Empty / Not found */
+            .empty-receipt{text-align:center;padding:40px 20px}
+            .empty-receipt i{font-size:36px;color:var(--text3);margin-bottom:10px;display:block}
+            .empty-receipt h3{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px}
+            .empty-receipt p{font-size:12px;color:var(--text3)}
+
+            /* ── Print styles ── */
+            @media print {
+                body *{visibility:hidden}
+                #printArea, #printArea *{visibility:visible}
+                #printArea{
+                    position:fixed;inset:0;
+                    background:#fff;color:#000;
+                    padding:24px;
+                }
+                .receipt-header{background:#1a56db !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+                .no-print{display:none !important}
+                .amount-strip,.balance-after,.note-box{
+                    border:1px solid #ddd !important;
+                    background:#f8f8f8 !important;
+                }
+            }

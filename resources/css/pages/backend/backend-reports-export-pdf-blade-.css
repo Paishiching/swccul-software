@@ -1,0 +1,69 @@
+.content {
+                font-family: inherit;  /* master layout এর font রাখুন */
+                font-size: 14px;
+            }
+            /* ── Layout ── */
+            .f-row{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+            .f-col{flex:1;min-width:140px}
+            .f-col.full{flex:1 1 100%;min-width:100%}
+            .f-label{display:block;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:5px;letter-spacing:.02em}
+            .f-input{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:var(--r);font-size:14px;color:var(--text);background:var(--bg3);outline:none;transition:border-color .15s,background .15s,box-shadow .15s;font-family:var(--font);box-sizing:border-box;-webkit-appearance:none;appearance:none}
+            .f-input:focus{border-color:var(--blue);background:var(--bg2);box-shadow:0 0 0 3px rgba(47,129,247,.15)}
+            .f-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23848d97' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px;cursor:pointer}
+            .section-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:14px}
+            .section-head{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--border);background:var(--bg3)}
+            .section-head i{font-size:13px;color:var(--blue)}
+            .section-head span{font-size:13px;font-weight:700;color:var(--text)}
+            .section-body{padding:14px}
+            .page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+
+            /* ── Report Type Cards ── */
+            .rtype-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+            @media(max-width:600px){.rtype-grid{grid-template-columns:1fr}}
+
+            .rtype-card{border:2px solid var(--border);border-radius:var(--rl);padding:14px;cursor:pointer;transition:all .2s;background:var(--bg3)}
+            .rtype-card:hover{border-color:var(--blue);background:var(--blue-bg)}
+            .rtype-card.selected{border-color:var(--blue);background:var(--blue-bg)}
+            .rtype-card input[type=radio]{display:none}
+            .rtype-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:8px}
+            .rtype-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px}
+            .rtype-desc{font-size:11px;color:var(--text3);line-height:1.5}
+
+            /* ── Preview Box ── */
+            .preview-box{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:20px;min-height:200px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center}
+            .preview-box i{font-size:36px;color:var(--text3);opacity:.5}
+            .preview-box p{font-size:12px;color:var(--text3)}
+
+            /* ── Info Notice ── */
+            .info-notice{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:var(--blue-bg);border:1px solid var(--blue-dim);border-radius:var(--r);font-size:12px;color:var(--text2);line-height:1.6}
+            .info-notice i{color:var(--blue);flex-shrink:0;margin-top:1px}
+
+            /* ── Package Install Box ── */
+            .pkg-box{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;font-family:var(--mono);font-size:12px;color:var(--green);overflow-x:auto}
+
+            /* ── Submit Btn ── */
+            .btn-submit{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 20px;background:var(--red);border:none;border-radius:var(--r);font-size:13px;font-weight:700;color:#fff;cursor:pointer;font-family:var(--font);transition:all .15s}
+            .btn-submit:hover{opacity:.85}
+            .btn-submit:disabled{opacity:.5;cursor:not-allowed}
+            .btn-secondary{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);font-size:13px;font-weight:600;color:var(--text2);text-decoration:none;font-family:var(--font);transition:all .15s}
+            .btn-secondary:hover{background:var(--bg3);color:var(--text)}
+
+            /* ── Step indicator ── */
+            .steps{display:flex;gap:0;margin-bottom:16px;overflow:hidden;border-radius:var(--r);border:1px solid var(--border)}
+            .step{flex:1;padding:9px 8px;text-align:center;font-size:11px;font-weight:700;color:var(--text3);background:var(--bg3);border-right:1px solid var(--border);position:relative}
+            .step:last-child{border-right:none}
+            .step.done{background:var(--green-bg);color:var(--green)}
+            .step.active{background:var(--blue-bg);color:var(--blue)}
+            .step-num{display:block;font-size:14px;margin-bottom:2px}
+
+            /* ── Checklist ── */
+            .checklist{display:flex;flex-direction:column;gap:8px}
+            .check-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r);background:var(--bg3);border:1px solid var(--border);font-size:12px}
+            .check-item i.ok{color:var(--green)}
+            .check-item i.warn{color:var(--yellow)}
+            .check-item span{color:var(--text2)}
+
+            @media(max-width:480px){
+                .rtype-grid{grid-template-columns:1fr}
+                .btn-submit,.btn-secondary{width:100%;justify-content:center}
+            }

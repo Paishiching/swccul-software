@@ -1,0 +1,59 @@
+.notice-card {
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            transition: border-color 0.15s;
+            cursor: pointer;
+        }
+        .notice-card:hover { border-color: var(--border2); }
+        .notice-card.open  { border-color: rgba(79,142,247,0.3); }
+
+        .notice-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .notice-dot-lg {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            background: var(--blue);
+            margin-top: 4px; flex-shrink: 0;
+        }
+
+        .notice-title {
+            font-size: 14px; font-weight: 600;
+            color: var(--text); flex: 1;
+            line-height: 1.4;
+        }
+        .notice-date {
+            font-size: 11px; color: var(--text2);
+            margin-top: 4px; white-space: nowrap;
+        }
+
+        .notice-body {
+            display: none;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            font-size: 13px;
+            color: var(--text2);
+            line-height: 1.7;
+        }
+        .notice-card.open .notice-body { display: block; }
+
+        .notice-toggle {
+            font-size: 16px;
+            color: var(--text2);
+            flex-shrink: 0;
+            transition: transform 0.2s;
+        }
+        .notice-card.open .notice-toggle { transform: rotate(180deg); }
+
+        .empty-state {
+            text-align: center; padding: 60px 20px; color: var(--text2);
+        }
+        .empty-state .empty-icon  { font-size: 48px; margin-bottom: 12px; }
+        .empty-state .empty-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; }

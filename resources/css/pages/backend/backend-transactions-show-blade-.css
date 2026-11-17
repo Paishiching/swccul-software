@@ -1,0 +1,85 @@
+/* ── Layout helpers ── */
+            .f-row{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+            .f-col{flex:1;min-width:140px}
+            .f-col.full{flex:1 1 100%;min-width:100%}
+            .f-label{display:block;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:5px;letter-spacing:.02em}
+            .f-input{
+                width:100%;padding:9px 11px;
+                border:1px solid var(--border);border-radius:var(--r);
+                font-size:14px;color:var(--text);
+                background:var(--bg3);outline:none;
+                font-family:var(--font);box-sizing:border-box;
+                -webkit-appearance:none;appearance:none;
+                opacity:.85;cursor:default;
+            }
+
+            /* ── Page header ── */
+            .page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+
+            /* ── Section card ── */
+            .section-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:14px}
+            .section-head{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--border);background:var(--bg3)}
+            .section-head i{font-size:13px;color:var(--blue)}
+            .section-head span{font-size:13px;font-weight:700;color:var(--text)}
+            .section-body{padding:14px}
+
+            /* ── Meta grid (top summary) ── */
+            .meta-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+            @media(min-width:500px){.meta-grid{grid-template-columns:repeat(4,1fr)}}
+            .meta-item{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px}
+            .meta-item-label{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+            .meta-item-val{font-size:12px;font-weight:600;color:var(--text)}
+
+            /* ── Badge ── */
+            .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+            .badge-deposit{background:var(--green-bg);color:var(--green);border:1px solid var(--green-dim)}
+            .badge-withdraw{background:var(--red-bg);color:var(--red);border:1px solid var(--red-dim)}
+            .badge-loan_installment{background:var(--purple-bg,#1e0a33);color:var(--purple,#b47aff);border:1px solid #4a2580}
+            .badge-monthly_savings{background:var(--teal-bg,#001e20);color:var(--teal,#2dd4bf);border:1px solid #1a4a50}
+            .badge-other{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+
+            /* ── Status badge ── */
+            .status-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+            .status-active{background:var(--green-bg);color:var(--green);border:1px solid var(--green-dim)}
+            .status-cancelled{background:var(--red-bg);color:var(--red);border:1px solid var(--red-dim)}
+            .status-pending{background:#1a1200;color:#e8a838;border:1px solid #3d2c00}
+
+            /* ── Balance box ── */
+            .balance-box{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--green-bg);border:1px solid var(--green-dim);border-radius:var(--r);margin-top:8px}
+            .balance-box i{color:var(--green);font-size:13px;flex-shrink:0}
+            .balance-box span{font-size:12px;color:var(--text2)}
+            .balance-box strong{font-family:var(--mono);font-size:13px;color:var(--green);font-weight:700}
+
+            /* ── Amount display ── */
+            .amount-display{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--text);letter-spacing:-.01em}
+            .amount-display.deposit{color:var(--green)}
+            .amount-display.withdraw{color:var(--red)}
+
+            /* ── Info row ── */
+            .info-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)}
+            .info-row:last-child{border-bottom:none;padding-bottom:0}
+            .info-row-label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+            .info-row-val{font-size:13px;font-weight:600;color:var(--text);text-align:right;word-break:break-all}
+            .mono{font-family:var(--mono)}
+
+            /* ── Note box ── */
+            .note-box{padding:10px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);font-size:13px;color:var(--text2);line-height:1.6;min-height:38px}
+            .note-box.empty{color:var(--text3);font-style:italic;font-size:12px}
+
+            /* ── Action buttons ── */
+            .action-row{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-top:4px;flex-wrap:wrap}
+            .btn-back{padding:9px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);font-size:13px;font-weight:600;color:var(--text2);text-decoration:none;font-family:var(--font);transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+            .btn-back:hover{background:var(--bg3);color:var(--text)}
+            .btn-edit{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;background:var(--blue);border:none;border-radius:var(--r);font-size:13px;font-weight:600;color:#fff;cursor:pointer;font-family:var(--font);transition:all .15s;text-decoration:none}
+            .btn-edit:hover{background:#1a6fd8;color:#fff}
+
+            @media(max-width:479px){
+                .action-row{flex-direction:column-reverse}
+                .btn-back,.btn-edit{width:100%;justify-content:center;text-align:center}
+                .amount-display{font-size:18px}
+            }
+
+            /* ── Creator info ── */
+            .creator-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:20px}
+            .creator-chip span{font-size:11px;color:var(--text2)}
+            .creator-chip strong{font-size:12px;color:var(--text)}
