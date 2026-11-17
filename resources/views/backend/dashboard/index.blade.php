@@ -17,7 +17,7 @@
         }
     @endphp
 
-        <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-dashboard-index-blade-.css') }}">
+        <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-dashboard-index.css') }}">
 
     <div class="dash-wrap">
 

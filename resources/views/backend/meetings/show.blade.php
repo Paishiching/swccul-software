@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="content">
-            <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-meetings-show-blade-.css') }}">
+            <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-meetings-show.css') }}">
 
         <div class="page-header">
             <div style="display:flex;align-items:center;gap:10px">

@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="content">
-            <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-notifications-index-blade-.css') }}">
+            <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-notifications-index.css') }}">
 
         @if(session('success'))
             <div class="alert alert-success"><i class="fas fa-check-circle"></i> {{ session('success') }}</div>

@@ -5,7 +5,7 @@
 @section('content')
     <div class="content">
 
-            <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-transactions-index-blade-.css') }}">
+            <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-transactions-index.css') }}">
 
         {{-- Page Header --}}
         <div class="page-header">

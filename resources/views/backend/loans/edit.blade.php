@@ -6,7 +6,7 @@
 
     <div class="content">
 
-            <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-loans-edit-blade-.css') }}">
+            <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-loans-edit.css') }}">
 
         {{-- Page Header --}}
         <div class="page-header">

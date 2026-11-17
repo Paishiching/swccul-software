@@ -6,7 +6,7 @@
 
     <div class="content">
 
-            <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-members-verify-blade-.css') }}">
+            <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-members-verify.css') }}">
 
         {{-- Flash --}}
         @if(session('success'))

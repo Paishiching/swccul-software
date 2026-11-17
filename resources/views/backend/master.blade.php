@@ -7,7 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
-        <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-master-blade-.css') }}">
+        <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-master.css') }}">
 </head>
 <body>
 

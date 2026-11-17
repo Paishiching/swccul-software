@@ -6,7 +6,7 @@
 @section('page-sub',   $lang === 'en' ? 'Send a request to admin' : 'অ্যাডমিনের কাছে অনুরোধ পাঠান')
 
 @push('styles')
-        <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-request-blade-.css') }}">
+        <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-request.css') }}">
 @endpush
 
 @section('content')

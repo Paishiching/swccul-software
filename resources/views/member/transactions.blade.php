@@ -5,7 +5,7 @@
 @section('page-sub', 'আপনার সকল লেনদেনের বিবরণ')
 
 @push('styles')
-        <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-transactions-blade-.css') }}">
+        <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-transactions.css') }}">
 @endpush
 
 @section('content')

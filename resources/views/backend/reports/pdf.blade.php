@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="UTF-8">
-        <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-reports-pdf-blade-.css') }}">
+        <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-reports-pdf.css') }}">
 </head>
 <body>
 <h2>Trust Welfare Cooperative Society</h2>

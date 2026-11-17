@@ -6,7 +6,7 @@
 @section('page-sub',   $lang === 'en' ? 'Constitution & official documents' : 'সংবিধান ও অন্যান্য দাপ্তরিক নথি')
 
 @push('styles')
-        <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-documents-blade-.css') }}">
+        <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-documents.css') }}">
 @endpush
 
 @section('content')

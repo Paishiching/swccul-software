@@ -6,7 +6,7 @@
 @section('page-sub',   $lang === 'en' ? 'Important announcements' : 'গুরুত্বপূর্ণ বিজ্ঞপ্তি')
 
 @push('styles')
-        <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-notices-blade-.css') }}">
+        <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-notices.css') }}">
 @endpush
 
 @section('content')

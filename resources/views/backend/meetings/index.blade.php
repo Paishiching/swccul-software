@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="content">
-            <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-meetings-index-blade-.css') }}">
+            <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-meetings-index.css') }}">
 
         {{-- Flash Messages --}}
         @if(session('success'))

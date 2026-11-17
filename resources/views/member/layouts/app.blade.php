@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'ড্যাশবোর্ড') — Trust Welfare</title>
-        <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-layouts-app-blade-.css') }}">
+        <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-layouts-app.css') }}">
     @stack('styles')
 </head>
 

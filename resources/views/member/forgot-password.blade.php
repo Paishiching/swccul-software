@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>পাসওয়ার্ড ভুলে গেছেন — ট্রাস্ট ওয়েলফেয়ার</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-        <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-forgot-password-blade-.css') }}">
+        <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-forgot-password.css') }}">
 </head>
 <body>
 

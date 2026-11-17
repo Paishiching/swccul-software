@@ -7,7 +7,7 @@
     <title>নিবন্ধন — সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট ইউনিয়ন লিঃ</title>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-        <link rel="stylesheet" href="{{ asset('resources/css/pages/auth/auth-register-blade-.css') }}">
+        <link rel="stylesheet" href="{{ asset('resources/css/pages/auth/auth-register.css') }}">
 </head>
 <body>
 

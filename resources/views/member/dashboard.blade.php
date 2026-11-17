@@ -7,7 +7,7 @@
 @section('page-sub',  $lang === 'en' ? 'Overview of your account' : 'আপনার অ্যাকাউন্টের সার্বিক অবস্থা')
 
 @push('styles')
-        <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-dashboard-blade-.css') }}">
+        <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-dashboard.css') }}">
 @endpush
 
 @section('content')

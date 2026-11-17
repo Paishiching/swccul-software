@@ -5,7 +5,7 @@
 @section('page-sub', 'আপনার ব্যক্তিগত তথ্য')
 
 @push('styles')
-        <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-profile-blade-.css') }}">
+        <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-profile.css') }}">
 @endpush
 
 @section('content')

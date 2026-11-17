@@ -5,7 +5,7 @@
 @section('content')
     <div class="content">
 
-            <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-loans-due-list-blade-.css') }}">
+            <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-loans-due-list.css') }}">
 
         <a href="{{ route('backend.loans.index') }}" class="btn-back">
             <i class="fas fa-arrow-left" style="font-size:11px"></i> ফিরে যান

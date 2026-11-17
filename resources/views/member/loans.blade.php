@@ -6,7 +6,7 @@
 @section('page-sub',   $lang === 'en' ? 'Your loan history' : 'আপনার ঋণের তালিকা')
 
 @push('styles')
-        <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-loans-blade-.css') }}">
+        <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-loans.css') }}">
 @endpush
 
 @section('content')

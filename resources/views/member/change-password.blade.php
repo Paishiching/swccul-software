@@ -6,7 +6,7 @@
 @section('page-sub',   $lang === 'en' ? 'Update your account password' : 'আপনার অ্যাকাউন্টের পাসওয়ার্ড আপডেট করুন')
 
 @push('styles')
-        <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-change-password-blade-.css') }}">
+        <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-change-password.css') }}">
 @endpush
 
 @section('content')

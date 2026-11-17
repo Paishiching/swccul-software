@@ -5,7 +5,7 @@
 @section('content')
     <div class="content">
 
-            <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-role-create-blade-.css') }}">
+            <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-role-create.css') }}">
 
         <div style="margin-bottom:14px">
             <h2 style="font-size:15px;font-weight:700;color:var(--text)">নতুন Role তৈরি</h2>
