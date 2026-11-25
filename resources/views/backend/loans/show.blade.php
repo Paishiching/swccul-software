@@ -192,7 +192,7 @@
                                 <span class="info-val">{{ $loan->external_phone ?? '—' }}</span>
                             </div>
                             <div class="info-row">
-                                <span class="info-key">NID</span>
+                                <span class="info-key">পরিচয়পত্র নম্বর</span>
                                 <span class="info-val">{{ $loan->external_nid ?? '—' }}</span>
                             </div>
                             <div class="info-row">
@@ -208,6 +208,24 @@
                         </span>
                             </div>
                         @endif
+                        @if($loan->identity_document_path)
+                            <div class="info-row">
+                                <span class="info-key">{{ match($loan->identity_document_type) { 'nid' => 'NID', 'birth_certificate' => 'জন্ম নিবন্ধন', default => 'লোন ডকুমেন্ট' } }}</span>
+                                <span class="info-val"><a href="{{ route('backend.loans.identity-document', $loan) }}" target="_blank" rel="noopener">ছবি / ডকুমেন্ট দেখুন</a></span>
+                            </div>
+                        @endif
+                        @if($loan->applicant_photo_path)
+                            <div class="info-row">
+                                <span class="info-key">আবেদনকারীর ছবি</span>
+                                <span class="info-val"><a href="{{ route('backend.loans.applicant-photo', $loan) }}" target="_blank" rel="noopener">ছবি দেখুন</a></span>
+                            </div>
+                        @endif
+                        @if($loan->requested_disbursement_method)
+                            <div class="info-row">
+                                <span class="info-key">টাকা গ্রহণের মাধ্যম</span>
+                                <span class="info-val">{{ ['bkash' => 'bKash', 'nagad' => 'Nagad', 'bank' => 'Bank'][$loan->requested_disbursement_method] ?? $loan->requested_disbursement_method }} · {{ $loan->requested_disbursement_account }}</span>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -221,8 +239,8 @@
                 <div class="section-body">
                     <div class="info-list">
                         <div class="info-row">
-                            <span class="info-key">সুদের হার</span>
-                            <span class="info-val">{{ $loan->interest_rate ?? '—' }}% (বার্ষিক)</span>
+                            <span class="info-key">মুনাফার হার</span>
+                            <span class="info-val">{{ $loan->interest_rate ?? '—' }}% {{ $loan->profit_rate_basis === 'term' ? '(পুরো মেয়াদের)' : '(বার্ষিক)' }}</span>
                         </div>
                         <div class="info-row">
                             <span class="info-key">মেয়াদ</span>
@@ -287,6 +305,12 @@
                         <div class="empty-state" style="padding:20px">
                             <i class="fas fa-user-slash"></i>
                             <p>কোনো জামানতকারী নেই</p>
+                        </div>
+                    @endif
+                    @if($loan->referrer)
+                        <div class="info-row">
+                            <span class="info-key">রেফারেন্স সদস্য</span>
+                            <span class="info-val">{{ $loan->referrer->name_bn ?: $loan->referrer->name }}</span>
                         </div>
                     @endif
                 </div>
@@ -405,14 +429,14 @@
         {{-- ═══════════════════════════════════════════════
              INSTALLMENT HISTORY
         ════════════════════════════════════════════════ --}}
-        <div class="section-card">
+        <div class="section-card" id="installment-history">
             <div class="section-head" style="justify-content:space-between">
                 <div style="display:flex;align-items:center;gap:8px">
                     <i class="fas fa-history"></i>
                     <span data-bn="কিস্তির ইতিহাস" data-en="Installment History">কিস্তির ইতিহাস</span>
                 </div>
-                <span style="font-size:11px;color:var(--text3);font-weight:600">
-         সর্বশেষ {{ $transactions->count() }} টি লেনদেন
+                <span style="font-size:11px;color:var(--text3);font-weight:600" data-bn="মোট {{ $transactions->count() }} টি লেনদেন" data-en="{{ $transactions->count() }} total transactions">
+                    মোট {{ $transactions->count() }} টি লেনদেন
            </span>
             </div>
             <div class="section-body" style="padding:0">
@@ -426,6 +450,7 @@
                                 <th data-bn="পদ্ধতি" data-en="Method">পদ্ধতি</th>
                                 <th data-bn="অবস্থা" data-en="Status">অবস্থা</th>
                                 <th data-bn="নোট" data-en="Note">নোট</th>
+                                <th data-bn="রসিদ" data-en="Receipt">রসিদ</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -455,11 +480,26 @@
                                                 'late'    => 'দেরি',
                                                 default   => $txSt,
                                             };
+                                            $txLabelEn = match($txSt) {
+                                                'paid' => 'Paid',
+                                                'partial' => 'Partial',
+                                                'late' => 'Late',
+                                                default => ucfirst($txSt),
+                                            };
                                         @endphp
-                                        <span class="badge {{ $txBadge }}" style="font-size:10px;padding:2px 7px">{{ $txLabel }}</span>
+                                        <span class="badge {{ $txBadge }}" style="font-size:10px;padding:2px 7px" data-bn="{{ $txLabel }}" data-en="{{ $txLabelEn }}">{{ $txLabel }}</span>
                                     </td>
                                     <td style="font-size:12px;color:var(--text3);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
-                                        {{ $txn->note ?? '—' }}
+                                        {{ $txn->type === 'loan_disburse' ? 'লোন বিতরণ' : ($txn->note ?? '—') }}
+                                    </td>
+                                    <td>
+                                        @if($txn->receipt_number)
+                                            <a href="{{ route('backend.transactions.receipt', ['receipt_number' => $txn->receipt_number]) }}" class="btn-sm btn-view" title="রসিদ দেখুন" data-title-bn="রসিদ দেখুন" data-title-en="View receipt" aria-label="রসিদ দেখুন">
+                                                <i class="fas fa-receipt"></i>
+                                            </a>
+                                        @else
+                                            <span style="color:var(--text3)">—</span>
+                                        @endif
                                     </td>
                                 </tr>
                             @endforeach
@@ -592,6 +632,7 @@
                     <form method="POST" action="{{ route('backend.loans.pay') }}">
                         @csrf
                         <input type="hidden" name="loan_id" value="{{ $loan->id }}">
+                        <input type="hidden" name="collection_type" value="loan_repayment">
 
                         <label style="font-size:12px;font-weight:600;color:var(--text2);display:block;margin-bottom:5px">পরিমাণ (৳) <span style="color:var(--red)">*</span></label>
                         <input type="number" name="amount" step="0.01" min="1" max="{{ $remaining }}" required

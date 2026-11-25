@@ -1,9 +1,15 @@
+@php
+    $memberLogoPath = \App\Models\Setting::get('logo_main');
+    $memberLogo = $memberLogoPath && \Illuminate\Support\Facades\Storage::disk('public')->exists($memberLogoPath)
+        ? \Illuminate\Support\Facades\Storage::disk('public')->url($memberLogoPath)
+        : asset('assets/logo/society-receipt-logo.jpg');
+@endphp
 <!DOCTYPE html>
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>সদস্য লগইন — সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট ইউনিয়ন লিঃe</title>
+    <title>সদস্য লগইন — সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট ইউনিয়ন লিঃ</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-login.css') }}">
 </head>
@@ -16,7 +22,7 @@
     <div class="deco-ring deco-ring-2"></div>
 
     <div class="left-content">
-        <div class="brand-mark">🏦</div>
+        <div class="brand-mark"><img src="{{ $memberLogo }}" alt="সোসাইটি ওয়েলফেয়ার লোগো"></div>
 
         <h1>সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট ইউনিয়ন লিঃ<br><span>সমিতি পোর্টাল</span></h1>
         <p>আপনার সঞ্চয়, ঋণ ও লেনদেন সব কিছু এক জায়গায় — যেকোনো সময়, যেকোনো ডিভাইস থেকে।</p>
@@ -52,7 +58,7 @@
 
     <!-- Mobile only brand (shows when left panel is hidden) -->
     <div class="mobile-brand">
-        <div class="brand-mark-sm">🏦</div>
+        <div class="brand-mark-sm"><img src="{{ $memberLogo }}" alt="সোসাইটি ওয়েলফেয়ার লোগো"></div>
         <div class="brand-text">
             <strong>সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট ইউনিয়ন লিঃ</strong>
             <span>সমিতি ম্যানেজমেন্ট সিস্টেম</span>

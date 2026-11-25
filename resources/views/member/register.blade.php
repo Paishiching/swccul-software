@@ -1,9 +1,15 @@
+@php
+    $memberLogoPath = \App\Models\Setting::get('logo_main');
+    $memberLogo = $memberLogoPath && \Illuminate\Support\Facades\Storage::disk('public')->exists($memberLogoPath)
+        ? \Illuminate\Support\Facades\Storage::disk('public')->url($memberLogoPath)
+        : asset('assets/logo/society-receipt-logo.jpg');
+@endphp
 <!DOCTYPE html>
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>সদস্য নিবন্ধন — Trust Welfare</title>
+    <title>সদস্য নিবন্ধন — সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট ইউনিয়ন লিঃ</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-register.css') }}">
 </head>
@@ -16,7 +22,7 @@
     <div class="deco-ring deco-ring-2"></div>
 
     <div class="left-content">
-        <div class="brand-mark">🏦</div>
+        <div class="brand-mark"><img src="{{ $memberLogo }}" alt="সোসাইটি ওয়েলফেয়ার লোগো"></div>
 
         <h1>সদস্য হন<br><span>সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট ইউনিয়ন লিঃ-এ</span></h1>
         <p>মাত্র কয়েক মিনিটে নিবন্ধন করুন এবং আপনার আর্থিক ভবিষ্যৎ সুরক্ষিত করুন।</p>
@@ -52,7 +58,7 @@
 
     <!-- Mobile brand strip -->
     <div class="mobile-brand">
-        <div class="brand-mark-sm">🏦</div>
+        <div class="brand-mark-sm"><img src="{{ $memberLogo }}" alt="সোসাইটি ওয়েলফেয়ার লোগো"></div>
         <div class="brand-text">
             <strong>সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট ইউনিয়ন লিঃ</strong>
             <span>সমিতি ম্যানেজমেন্ট সিস্টেম</span>
@@ -204,7 +210,7 @@
         </p>
     </div>
 
-    <div class="copyright">© {{ date('Y') }} Trust Welfare Society. All rights reserved.</div>
+    <div class="copyright">© {{ date('Y') }} সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট ইউনিয়ন লিঃ</div>
 </div>
 
 <script>

@@ -4,14 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'ড্যাশবোর্ড') — Trust Welfare</title>
+    <title>@yield('title', 'ড্যাশবোর্ড') — সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট ইউনিয়ন লিঃ</title>
         <link rel="stylesheet" href="{{ asset('resources/css/pages/member/member-layouts-app.css') }}">
     @stack('styles')
 </head>
 
 @php
-    $currentTheme = session('theme', 'dark-blue');
-    $themeClass = $currentTheme === 'dark-blue' ? '' : 'theme-' . $currentTheme;
+    $currentTheme = in_array(session('theme', 'light'), ['light', 'dark'], true) ? session('theme', 'light') : 'light';
+    $themeClass = $currentTheme === 'light' ? 'theme-light' : '';
+    $logoPath = \App\Models\Setting::get('logo_main');
+    $portalLogo = $logoPath && \Illuminate\Support\Facades\Storage::disk('public')->exists($logoPath)
+        ? \Illuminate\Support\Facades\Storage::disk('public')->url($logoPath)
+        : asset('assets/logo/society-receipt-logo.jpg');
 @endphp
 
 <body id="themeBody" class="{{ $themeClass }}">
@@ -21,10 +25,10 @@
 <!-- Sidebar -->
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-logo">
-        <div class="icon">🏦</div>
+        <img class="brand-logo" src="{{ $portalLogo }}" alt="সোসাইটি ওয়েলফেয়ার লোগো">
         <div>
-            <div class="brand">Trust Welfare</div>
-            <div class="sub">{{ session('lang','bn') === 'en' ? 'Member Portal' : 'সদস্য পোর্টাল' }}</div>
+            <div class="brand">সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট<br>ইউনিয়ন লিঃ</div>
+            <div class="sub">ওয়েলফেয়ার · {{ session('lang','bn') === 'en' ? 'Member Portal' : 'সদস্য পোর্টাল' }}</div>
         </div>
     </div>
 
@@ -88,42 +92,6 @@
         </a>
     </nav>
 
-    <!-- Theme & Language -->
-    <div class="sidebar-settings">
-        <div class="settings-label">{{ $lang === 'en' ? 'Theme' : 'থিম' }}</div>
-        <div class="theme-swatches">
-            @php
-                $themes = [
-                    'dark-blue' => ['bg' => '#0f1623', 'active' => '#4f8ef7'],
-                    'green'     => ['bg' => '#0d1a14', 'active' => '#34d399'],
-                    'purple'    => ['bg' => '#13101f', 'active' => '#a78bfa'],
-                    'orange'    => ['bg' => '#1a1207', 'active' => '#fb923c'],
-                    'light'     => ['bg' => '#f8fafc', 'active' => '#3b82f6'],
-                ];
-            @endphp
-            @foreach($themes as $key => $t)
-                <a href="{{ route('member.theme', $key) }}"
-                   class="swatch {{ $currentTheme === $key ? 'active' : '' }}"
-                   style="background:{{ $t['bg'] }}; border-color:{{ $currentTheme === $key ? $t['active'] : 'transparent' }};"
-                   title="{{ ucfirst($key) }}"></a>
-            @endforeach
-        </div>
-
-        <div class="settings-label">{{ $lang === 'en' ? 'Language' : 'ভাষা' }}</div>
-        <div class="lang-btns">
-            <a href="{{ route('member.lang', 'bn') }}" class="lang-btn {{ $lang === 'bn' ? 'active' : '' }}">বাংলা</a>
-            <a href="{{ route('member.lang', 'en') }}" class="lang-btn {{ $lang === 'en' ? 'active' : '' }}">English</a>
-        </div>
-    </div>
-
-    <div class="sidebar-footer">
-        <form method="POST" action="{{ route('member.logout') }}">
-            @csrf
-            <button type="submit" class="btn-logout">
-                <span>🚪</span> {{ $lang === 'en' ? 'Logout' : 'লগআউট' }}
-            </button>
-        </form>
-    </div>
 </aside>
 
 <!-- Main -->
@@ -138,6 +106,36 @@
         </div>
         <div class="topbar-right">
             <span style="font-size:11px; color:var(--text2);">{{ now()->format('d M Y') }}</span>
+            <div class="member-menu-wrap" id="memberMenuWrap">
+                <button type="button" class="member-menu-trigger" id="memberMenuTrigger" aria-haspopup="true" aria-expanded="false" onclick="toggleMemberMenu(event)">
+                    <span class="member-menu-avatar">{{ mb_substr(Auth::guard('member')->user()->name, 0, 1) }}</span>
+                    <span class="member-menu-name">{{ Auth::guard('member')->user()->name }}</span>
+                    <span class="member-menu-chevron">⌄</span>
+                </button>
+                <div class="member-menu" id="memberMenu" role="menu">
+                    <div class="member-menu-heading">
+                        <strong>{{ Auth::guard('member')->user()->name }}</strong>
+                        <small>{{ Auth::guard('member')->user()->member_id }}</small>
+                    </div>
+                    <a class="member-menu-link" role="menuitem" href="{{ route('member.dashboard') }}">🏠 {{ $lang === 'en' ? 'Dashboard' : 'ড্যাশবোর্ড' }}</a>
+                    <a class="member-menu-link" role="menuitem" href="{{ route('member.profile') }}">👤 {{ $lang === 'en' ? 'Profile' : 'প্রোফাইল' }}</a>
+                    <div class="member-menu-section">{{ $lang === 'en' ? 'Theme' : 'থিম' }}</div>
+                    <div class="member-choice-row">
+                        <a class="member-choice {{ $currentTheme === 'light' ? 'active' : '' }}" href="{{ route('member.theme', 'light') }}">☀️ {{ $lang === 'en' ? 'White' : 'সাদা' }}</a>
+                        <a class="member-choice {{ $currentTheme === 'dark' ? 'active' : '' }}" href="{{ route('member.theme', 'dark') }}">🌙 {{ $lang === 'en' ? 'Black' : 'কালো' }}</a>
+                    </div>
+                    <div class="member-menu-section">{{ $lang === 'en' ? 'Language' : 'ভাষা' }}</div>
+                    <div class="member-choice-row">
+                        <a class="member-choice {{ $lang === 'bn' ? 'active' : '' }}" href="{{ route('member.lang', 'bn') }}">বাংলা</a>
+                        <a class="member-choice {{ $lang === 'en' ? 'active' : '' }}" href="{{ route('member.lang', 'en') }}">English</a>
+                    </div>
+                    <div class="member-menu-divider"></div>
+                    <form method="POST" action="{{ route('member.logout') }}">
+                        @csrf
+                        <button type="submit" class="member-menu-link danger">🚪 {{ $lang === 'en' ? 'Logout' : 'লগআউট' }}</button>
+                    </form>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -190,9 +188,26 @@
         document.getElementById('overlay').classList.remove('open');
         document.body.style.overflow = '';
     }
+    function toggleMemberMenu(event) {
+        event.stopPropagation();
+        const wrap = document.getElementById('memberMenuWrap');
+        const isOpen = wrap.classList.toggle('open');
+        document.getElementById('memberMenuTrigger').setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+    document.addEventListener('click', function (event) {
+        const wrap = document.getElementById('memberMenuWrap');
+        if (wrap && !wrap.contains(event.target)) {
+            wrap.classList.remove('open');
+            document.getElementById('memberMenuTrigger').setAttribute('aria-expanded', 'false');
+        }
+    });
     // Close sidebar on escape key
     document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') closeSidebar();
+        if (e.key === 'Escape') {
+            closeSidebar();
+            document.getElementById('memberMenuWrap')?.classList.remove('open');
+            document.getElementById('memberMenuTrigger')?.setAttribute('aria-expanded', 'false');
+        }
     });
 </script>
 @stack('scripts')

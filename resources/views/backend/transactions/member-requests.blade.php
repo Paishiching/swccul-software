@@ -11,7 +11,7 @@
         <div class="page-header">
             <div>
                 <h2 class="page-title" data-bn="লেনদেন অনুরোধ" data-en="Transaction Requests">লেনদেন অনুরোধ</h2>
-                <p class="page-sub" data-bn="সদস্যদের জমা / উত্তোলন অনুরোধ যাচাই করুন" data-en="Verify member deposit / withdraw requests">সদস্যদের জমা / উত্তোলন অনুরোধ যাচাই করুন</p>
+                <p class="page-sub" data-bn="জমা, লোন কিস্তি ও উত্তোলনের অনুরোধ যাচাই করুন" data-en="Verify deposits, loan payments and withdrawal requests">জমা, লোন কিস্তি ও উত্তোলনের অনুরোধ যাচাই করুন</p>
             </div>
         </div>
 
@@ -64,19 +64,29 @@
                         <tbody>
                         @foreach($requests as $txn)
                             @php
-                                $isPlus = $txn->type === 'deposit';
+                                $isPlus = $txn->type !== 'withdraw';
+                                $borrowerName = $txn->member?->name ?? $txn->loan?->external_name ?? '—';
+                                $borrowerId = $txn->member?->member_id ?? $txn->loan?->loan_id ?? '—';
+                                $requestType = [
+                                    'deposit' => 'শেয়ার জমা',
+                                    'monthly_savings' => 'সঞ্চয় জমা',
+                                    'withdraw' => 'উত্তোলন',
+                                    'loan_installment' => 'লোন কিস্তি',
+                                    'loan_penalty' => 'লোন জরিমানা',
+                                    'share_penalty' => 'শেয়ার জরিমানা',
+                                ][$txn->type] ?? $txn->type_label;
                             @endphp
                             <tr>
                                 <td>
                                     <span style="font-family:var(--mono);font-size:11px;color:var(--text3)">{{ $txn->txn_id }}</span>
                                 </td>
                                 <td>
-                                    <div style="font-size:12px;font-weight:600;color:var(--text)">{{ $txn->member->name }}</div>
-                                    <div style="font-size:10px;color:var(--text3)">{{ $txn->member->member_id }}</div>
+                                    <div style="font-size:12px;font-weight:600;color:var(--text)">{{ $borrowerName }}</div>
+                                    <div style="font-size:10px;color:var(--text3)">{{ $borrowerId }}</div>
                                 </td>
                                 <td>
                                     <span class="tx-type {{ $isPlus ? 'deposit' : 'withdraw' }}">
-                                        {{ $isPlus ? 'জমা' : 'উত্তোলন' }}
+                                        {{ $requestType }}
                                     </span>
                                 </td>
                                 <td>
@@ -135,12 +145,21 @@
                 <div class="mob-list">
                     @foreach($requests as $txn)
                         @php
-                            $isPlus = $txn->type === 'deposit';
+                            $isPlus = $txn->type !== 'withdraw';
+                            $borrowerName = $txn->member?->name ?? $txn->loan?->external_name ?? '—';
+                            $requestType = [
+                                'deposit' => 'শেয়ার জমা',
+                                'monthly_savings' => 'সঞ্চয় জমা',
+                                'withdraw' => 'উত্তোলন',
+                                'loan_installment' => 'লোন কিস্তি',
+                                'loan_penalty' => 'লোন জরিমানা',
+                                'share_penalty' => 'শেয়ার জরিমানা',
+                            ][$txn->type] ?? $txn->type_label;
                         @endphp
                         <div class="mob-item">
                             <div class="mob-top">
                                 <div>
-                                    <div class="mob-name">{{ $txn->member->name }}</div>
+                                    <div class="mob-name">{{ $borrowerName }}</div>
                                     <div class="mob-meta">
                                         {{ $txn->txn_id }} · {{ $txn->transaction_date->format('d M Y') }}
                                     </div>
@@ -152,7 +171,7 @@
                             <div class="mob-row">
                                 <div style="display:flex;align-items:center;gap:6px">
                                     <span class="tx-type {{ $isPlus ? 'deposit' : 'withdraw' }}">
-                                        {{ $isPlus ? 'জমা' : 'উত্তোলন' }}
+                                        {{ $requestType }}
                                     </span>
                                     @if($txn->status === 'paid')
                                         <span class="status-paid">পরিশোধিত</span>

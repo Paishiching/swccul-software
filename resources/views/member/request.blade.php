@@ -229,7 +229,7 @@
                 $prefix    = $isDeposit ? '+' : '-';
 
                 [$badgeClass, $badgeLabel] = match($req->status) {
-                    'completed' => ['badge-green',  $lang === 'en' ? 'Approved' : 'অনুমোদিত'],
+                    'completed', 'paid' => ['badge-green',  $lang === 'en' ? 'Approved' : 'অনুমোদিত'],
                     'rejected'  => ['badge-red',    $lang === 'en' ? 'Rejected' : 'বাতিল'],
                     default     => ['badge-yellow', $lang === 'en' ? 'Pending'  : 'অপেক্ষমাণ'],
                 };
@@ -272,6 +272,7 @@
                     <div class="req-status">
                         <span class="badge {{ $badgeClass }}">{{ $badgeLabel }}</span>
                     </div>
+                    <a class="req-edit-btn" href="{{ route('member.transactions.receipt', $req) }}">🧾 {{ $lang === 'en' ? 'Receipt' : 'রসিদ' }}</a>
 
                     @if($req->status === 'pending')
                         <button type="button" class="req-edit-btn"

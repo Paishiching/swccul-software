@@ -84,7 +84,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('backend.loans.update', $loan->id) }}">
+        <form method="POST" action="{{ route('backend.loans.update', $loan->id) }}" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
@@ -169,26 +169,61 @@
                             </div>
                         </div>
                         <div class="f-row" style="margin-bottom:0">
-                            <div class="f-col">
-                                <label class="f-label">
-                                    <span data-bn="জাতীয় পরিচয়পত্র নম্বর" data-en="National ID">জাতীয় পরিচয়পত্র নম্বর</span>
-                                </label>
-                                <input type="text" name="external_nid"
-                                       value="{{ old('external_nid', $loan->external_nid) }}"
-                                       class="f-input" inputmode="numeric"
-                                       data-placeholder-bn="NID নম্বর" data-placeholder-en="NID number"
-                                       placeholder="NID নম্বর">
-                            </div>
-                            <div class="f-col">
-                                <label class="f-label">
-                                    <span data-bn="ঠিকানা" data-en="Address">ঠিকানা</span>
-                                </label>
+                            <div class="f-col full">
+                                <label class="f-label"><span data-bn="ঠিকানা" data-en="Address">ঠিকানা</span></label>
                                 <input type="text" name="external_address"
                                        value="{{ old('external_address', $loan->external_address) }}"
                                        class="f-input"
                                        data-placeholder-bn="পূর্ণ ঠিকানা" data-placeholder-en="Full address"
                                        placeholder="পূর্ণ ঠিকানা">
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-head"><i class="fas fa-file-upload"></i><span>লোনের ডকুমেন্ট</span></div>
+                <div class="section-body">
+                    <p style="color:var(--text3);font-size:12px;margin-bottom:12px">সদস্য বা বহিরাগত—দুই ধরনের লোনের পরিচয়পত্র/কাগজ এখানে সংযুক্ত করুন।</p>
+                    @if($loan->identity_document_path)
+                        <p style="margin-bottom:10px"><a href="{{ route('backend.loans.identity-document', $loan) }}" target="_blank" rel="noopener">বর্তমান ডকুমেন্ট দেখুন / ডাউনলোড</a></p>
+                    @endif
+                    <div class="f-row">
+                        <div class="f-col">
+                            <label class="f-label">ডকুমেন্টের ধরন</label>
+                            <select name="identity_document_type" class="f-input f-select">
+                                <option value="nid" {{ old('identity_document_type', $loan->identity_document_type ?? 'nid') === 'nid' ? 'selected' : '' }}>জাতীয় পরিচয়পত্র (NID)</option>
+                                <option value="birth_certificate" {{ old('identity_document_type', $loan->identity_document_type) === 'birth_certificate' ? 'selected' : '' }}>জন্ম নিবন্ধন</option>
+                                <option value="other" {{ old('identity_document_type', $loan->identity_document_type) === 'other' ? 'selected' : '' }}>অন্যান্য ডকুমেন্ট</option>
+                            </select>
+                        </div>
+                        <div class="f-col">
+                            <label class="f-label">ছবি অথবা PDF আপলোড</label>
+                            <input type="file" name="identity_document" class="f-input" accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf">
+                            <small style="color:var(--text3)">JPG, PNG অথবা PDF; সর্বোচ্চ ১০ MB।</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-head"><i class="fas fa-user-friends"></i><span>রেফারেন্স ও বোনাস</span></div>
+                <div class="section-body">
+                    <p style="color:var(--text3);font-size:12px;margin-bottom:12px">লোন অনুমোদনের সময় মোট লাভ থেকে নির্ধারিত শতাংশ রেফারেন্স সদস্যের হিসাবে জমা হবে।</p>
+                    <div class="f-row">
+                        <div class="f-col">
+                            <label class="f-label">রেফারেন্স সদস্য</label>
+                            <select name="referrer_member_id" class="f-input f-select">
+                                <option value="">রেফারেন্স নেই</option>
+                                @foreach($referrers as $referrer)
+                                    <option value="{{ $referrer->id }}" {{ old('referrer_member_id', $loan->referrer_member_id) == $referrer->id ? 'selected' : '' }}>{{ $referrer->member_id }} — {{ $referrer->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="f-col">
+                            <label class="f-label">লাভের ওপর বোনাস (%)</label>
+                            <input type="number" name="referral_bonus_rate" value="{{ old('referral_bonus_rate', $loan->referral_bonus_rate ?? 2) }}" min="0" max="100" step="0.01" class="f-input">
                         </div>
                     </div>
                 </div>
@@ -215,7 +250,7 @@
                         </div>
                         <div class="f-col">
                             <label class="f-label">
-                                <span data-bn="সুদের হার (% বার্ষিক)" data-en="Interest Rate (% Yearly)">সুদের হার (% বার্ষিক)</span>
+                                <span data-bn="{{ $loan->profit_rate_basis === 'term' ? 'এই মেয়াদের মুনাফার হার (%)' : 'মুনাফার হার (% বার্ষিক)' }}" data-en="{{ $loan->profit_rate_basis === 'term' ? 'Profit rate for this term (%)' : 'Profit Rate (% Yearly)' }}">{{ $loan->profit_rate_basis === 'term' ? 'এই মেয়াদের মুনাফার হার (%)' : 'মুনাফার হার (% বার্ষিক)' }}</span>
                                 <span class="req"> *</span>
                             </label>
                             <input type="number" name="interest_rate" id="rate"
@@ -461,7 +496,8 @@
             const m = unit === 'year' ? Math.round(rawM * 12) : parseInt(rawM);
             const box = document.getElementById('calcResult');
             if (!p || !m) { box.classList.remove('show'); return; }
-            const interest = (p * r * m) / 100;
+            const termBased = @json($loan->profit_rate_basis === 'term');
+            const interest = termBased ? (p * r) / 100 : (p * r * m) / 100;
             const total    = p + interest;
             const monthly  = total / m;
             document.getElementById('resInterest').textContent = fmt(interest);

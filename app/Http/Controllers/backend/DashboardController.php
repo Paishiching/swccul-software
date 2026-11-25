@@ -85,7 +85,7 @@ class DashboardController extends Controller
                     return $loan;
                 });
 
-            $totalDisbursed = Loan::sum('principal_amount');
+            $totalDisbursed = Loan::whereIn('status', ['active', 'overdue', 'completed'])->sum('principal_amount');
 
             if (Schema::hasTable('loan_installments') && Schema::hasColumn('loan_installments', 'interest_part')) {
                 $totalInterestEarned     = LoanInstallment::where('status', 'paid')->sum('interest_part');

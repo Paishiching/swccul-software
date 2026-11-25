@@ -19,7 +19,13 @@
     <aside class="sidebar" id="sidebar">
         <div class="logo-area">
             <a href="{{ route('backend.dashboard') }}" class="logo-link">
-                <div class="logo-icon">🏛️</div>
+                @php
+                    $backendLogoPath = \App\Models\Setting::get('logo_main');
+                    $backendLogo = $backendLogoPath && \Illuminate\Support\Facades\Storage::disk('public')->exists($backendLogoPath)
+                        ? \Illuminate\Support\Facades\Storage::disk('public')->url($backendLogoPath)
+                        : asset('assets/logo/society-receipt-logo.jpg');
+                @endphp
+                <img class="logo-icon" src="{{ $backendLogo }}" alt="সোসাইটি ওয়েলফেয়ার লোগো">
                 <div class="logo-text">
                     <div class="en">সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট <br>ইউনিয়ন লিঃ</div>
                     <div class="bn">ওয়েলফেয়ার</div>
@@ -56,7 +62,7 @@
                 </div>
                 <div class="nav-items open">
                     <a class="nav-link" href="{{route('backend.transactions.index')}}" onclick="setActive(this)"><i class="fas fa-list-ul"></i> <span data-bn="সব লেনদেন" data-en="All Transactions">সব লেনদেন</span></a>
-                    <a class="nav-link" href="{{route('backend.transactions.create')}}?type=deposit"  onclick="setActive(this)"><i class="fas fa-arrow-circle-down"></i> <span data-bn="জমা (Deposit)" data-en="Deposit">জমা (Deposit)</span></a>
+                    <a class="nav-link" href="{{route('backend.transactions.create')}}?type=deposit"  onclick="setActive(this)"><i class="fas fa-arrow-circle-down"></i> <span data-bn="জমা আদায়" data-en="Collect Deposit">জমা আদায়</span></a>
                     <a class="nav-link" href="{{route('backend.transactions.create')}}?type=withdraw"  onclick="setActive(this)"><i class="fas fa-arrow-circle-up"></i> <span data-bn="উত্তোলন" data-en="Withdrawal">উত্তোলন</span></a>
                     <a class="nav-link"  href="{{route('backend.loans.index')}}" onclick="setActive(this)"><i class="fas fa-hand-holding-usd"></i> <span data-bn="ঋণ ব্যবস্থাপনা" data-en="Loan Management">ঋণ ব্যবস্থাপনা</span></a>
                     <a class="nav-link" href="{{ route('backend.transactions.requests') }}" onclick="setActive(this)">
@@ -69,10 +75,9 @@
                         <i class="fas fa-coins"></i>
                         <span data-bn="মুনাফা বণ্টন" data-en="Profit Distribution">মুনাফা বণ্টন</span>
                     </a>
-                    {{-- TODO(demo): route+view বাকি → loans.pay ফর্মের জন্য নিচের লিংক সংযোগ করুন --}}
-                    <a class="nav-link" href="#" onclick="setActive(this)">
+                    <a class="nav-link" href="{{ route('backend.loans.collect') }}" onclick="setActive(this)">
                         <i class="fas fa-money-check-alt"></i>
-                        <span data-bn="কিস্তি পরিশোধ" data-en="Pay Installment">কিস্তি পরিশোধ</span>
+                        <span data-bn="লোন আদায়" data-en="Loan Collection">লোন আদায়</span>
                     </a>
                 </div>
             </div>
@@ -242,6 +247,13 @@
                 el.innerHTML = text;
             }
         });
+        document.querySelectorAll('[data-placeholder-bn][data-placeholder-en]').forEach(el => {
+            el.placeholder = lang === 'bn' ? el.dataset.placeholderBn : el.dataset.placeholderEn;
+        });
+        document.querySelectorAll('[data-title-bn][data-title-en]').forEach(el => {
+            el.title = lang === 'bn' ? el.dataset.titleBn : el.dataset.titleEn;
+            el.setAttribute('aria-label', el.title);
+        });
         updateCharts();
     }
 
@@ -368,5 +380,6 @@
         initCharts();
     })();
 </script>
+@stack('scripts')
 </body>
 </html>

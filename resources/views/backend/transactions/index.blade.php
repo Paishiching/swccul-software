@@ -158,9 +158,13 @@
                                         <div style="font-size:10px;color:var(--text3)">{{ $txn->member->member_id }}</div>
                                     @else
                                         <div style="font-size:12px;font-weight:600;color:var(--red)">
-                                            <i class="fas fa-exclamation-triangle" style="font-size:10px"></i> সদস্য পাওয়া যায়নি
+                                            @if($txn->loan?->external_name)
+                                                {{ $txn->loan->external_name }}
+                                            @else
+                                                <i class="fas fa-exclamation-triangle" style="font-size:10px"></i> সদস্য পাওয়া যায়নি
+                                            @endif
                                         </div>
-                                        <div style="font-size:10px;color:var(--text3)">ID: {{ $txn->member_id ?? 'N/A' }}</div>
+                                        <div style="font-size:10px;color:var(--text3)">ID: {{ $txn->member?->member_id ?? $txn->loan?->loan_id ?? 'N/A' }}</div>
                                     @endif
                                 </td>
                                 <td>{!! $txn->type_badge !!}</td>
@@ -168,7 +172,9 @@
                                     <span class="{{ $amtCls }}">{{ $amtPfx }}৳{{ number_format($txn->amount, 0) }}</span>
                                 </td>
                                 <td>
-                                    <span style="font-family:var(--mono);font-size:12px;color:var(--text2)">৳{{ number_format($txn->balance_after, 0) }}</span>
+                                    <span style="font-family:var(--mono);font-size:12px;color:var(--text2)">
+                                        @if($txn->status === 'pending') অনুমোদনের পর @elseif($txn->balance_after !== null) ৳{{ number_format($txn->balance_after, 0) }} @else — @endif
+                                    </span>
                                 </td>
                                 <td>
                                     <span style="font-size:11px;color:var(--text2);text-transform:uppercase">{{ $txn->payment_method }}</span>
@@ -195,7 +201,11 @@
                                            class="btn-icon" title="বিস্তারিত">
                                             <i class="fas fa-eye"></i>
                                         </a>
-                                        @if($txn->status === 'pending')
+                                        <a href="{{ route('backend.transactions.receipt', $txn->receipt_number ? ['receipt_number' => $txn->receipt_number] : ['transaction_id' => $txn->id]) }}"
+                                           class="btn-icon" title="রসিদ / ইনভয়েস" aria-label="রসিদ / ইনভয়েস">
+                                            <i class="fas fa-receipt"></i>
+                                        </a>
+                                        @if($txn->status === 'pending' && (auth()->user()->hasRole('super-admin') || auth()->user()->can('backend.transactions.approve')))
                                             <form method="POST"
                                                   action="{{ route('backend.transactions.approve', $txn) }}"
                                                   onsubmit="return confirm('এই অনুরোধ অনুমোদন করবেন?')">
@@ -205,6 +215,7 @@
                                                     <i class="fas fa-check"></i>
                                                 </button>
                                             </form>
+                                            @if(auth()->user()->hasRole('super-admin') || auth()->user()->can('backend.transactions.reject'))
                                             <form method="POST"
                                                   action="{{ route('backend.transactions.reject', $txn) }}"
                                                   onsubmit="return confirm('এই অনুরোধ বাতিল করবেন?')">
@@ -213,8 +224,9 @@
                                                     <i class="fas fa-times"></i>
                                                 </button>
                                             </form>
+                                            @endif
                                         @endif
-                                        @if($txn->transaction_date->isToday() && $txn->status === 'paid')
+                                        @if($txn->transaction_date->isToday() && $txn->status === 'paid' && !$txn->loan_id && !in_array($txn->type, ['loan_disburse', 'referral_bonus'], true))
                                             <form method="POST"
                                                   action="{{ route('backend.transactions.destroy', $txn) }}"
                                                   onsubmit="return confirm('এই লেনদেন বাতিল করবেন?')">
@@ -249,7 +261,7 @@
                                         @if($txn->member)
                                             {{ $txn->member->name }}
                                         @else
-                                            <span style="color:var(--red)">সদস্য পাওয়া যায়নি</span>
+                                            {{ $txn->loan?->external_name ?? 'সদস্য পাওয়া যায়নি' }}
                                         @endif
                                     </div>
                                     <div class="mob-meta">
@@ -277,7 +289,11 @@
                                     <a href="{{ route('backend.transactions.show', $txn) }}" class="btn-icon">
                                         <i class="fas fa-eye"></i>
                                     </a>
-                                    @if($txn->status === 'pending')
+                                    <a href="{{ route('backend.transactions.receipt', $txn->receipt_number ? ['receipt_number' => $txn->receipt_number] : ['transaction_id' => $txn->id]) }}"
+                                       class="btn-icon" title="রসিদ / ইনভয়েস" aria-label="রসিদ / ইনভয়েস">
+                                        <i class="fas fa-receipt"></i>
+                                    </a>
+                                    @if($txn->status === 'pending' && (auth()->user()->hasRole('super-admin') || auth()->user()->can('backend.transactions.approve')))
                                         <form method="POST" action="{{ route('backend.transactions.approve', $txn) }}"
                                               onsubmit="return confirm('এই অনুরোধ অনুমোদন করবেন?')">
                                             @csrf @method('PATCH')
@@ -285,6 +301,7 @@
                                                 <i class="fas fa-check"></i>
                                             </button>
                                         </form>
+                                        @if(auth()->user()->hasRole('super-admin') || auth()->user()->can('backend.transactions.reject'))
                                         <form method="POST" action="{{ route('backend.transactions.reject', $txn) }}"
                                               onsubmit="return confirm('এই অনুরোধ বাতিল করবেন?')">
                                             @csrf @method('PATCH')
@@ -292,8 +309,9 @@
                                                 <i class="fas fa-times"></i>
                                             </button>
                                         </form>
+                                        @endif
                                     @endif
-                                    @if($txn->transaction_date->isToday() && $txn->status === 'paid')
+                                    @if($txn->transaction_date->isToday() && $txn->status === 'paid' && !$txn->loan_id && !in_array($txn->type, ['loan_disburse', 'referral_bonus'], true))
                                         <form method="POST" action="{{ route('backend.transactions.destroy', $txn) }}"
                                               onsubmit="return confirm('এই লেনদেন বাতিল করবেন?')">
                                             @csrf @method('DELETE')
@@ -306,7 +324,7 @@
                             </div>
                             <div class="mob-row" style="margin-top:2px">
                                 <span class="mob-label">ব্যালেন্স:</span>
-                                <span class="mob-val">৳{{ number_format($txn->balance_after, 0) }}</span>
+                                <span class="mob-val">@if($txn->status === 'pending') অনুমোদনের পর @elseif($txn->balance_after !== null) ৳{{ number_format($txn->balance_after, 0) }} @else — @endif</span>
                             </div>
                         </div>
                     @endforeach

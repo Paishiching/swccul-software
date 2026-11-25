@@ -37,6 +37,11 @@
             </div>
         @endif
 
+        <div class="section-card no-print" style="padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--text2);font-size:12px">
+            <span><i class="fas fa-info-circle" style="color:var(--blue);margin-right:6px"></i>এটি শেয়ার/সঞ্চয় জমার পেজ। লোনের কিস্তি, বকেয়া বা জরিমানা আলাদা লোন আদায় পেজে নিন।</span>
+            <a href="{{ route('backend.loans.collect') }}" class="btn-search"><i class="fas fa-hand-holding-usd"></i> লোন আদায়</a>
+        </div>
+
         <form method="POST" action="{{ route('backend.transactions.store') }}">
             @csrf
 
@@ -55,6 +60,9 @@
                                 <span data-bn="সদস্য নির্বাচন করুন" data-en="Select Member">সদস্য নির্বাচন করুন</span>
                                 <span class="req"> *</span>
                             </label>
+                            <label class="f-label" for="memberSearch">সদস্যের নাম বা আইডি লিখে খুঁজুন</label>
+                            <input type="search" id="memberSearch" class="f-input" autocomplete="off"
+                                   placeholder="নাম / সদস্য নম্বর লিখুন..." style="margin-bottom:8px">
                             <select name="member_id" required id="memberSelect"
                                     class="f-input f-select @error('member_id') border-red-400 @enderror">
                                 <option value="">-- সদস্য বেছে নিন --</option>
@@ -68,6 +76,17 @@
                                     </option>
                                 @endforeach
                             </select>
+                            <div class="f-row" style="margin:10px 0 0">
+                                <div class="f-col">
+                                    <label class="f-label" for="selectedMemberName">নির্বাচিত সদস্যের নাম</label>
+                                    <input type="text" id="selectedMemberName" class="f-input" readonly placeholder="সদস্য বাছাই করলে নাম দেখাবে">
+                                </div>
+                                <div class="f-col">
+                                    <label class="f-label" for="transactionNumber">লেনদেন নম্বর</label>
+                                    <input type="text" id="transactionNumber" class="f-input" value="স্বয়ংক্রিয়ভাবে তৈরি হবে" readonly>
+                                    <small style="color:var(--text3)">লেনদেন সম্পন্ন হলে সিস্টেম নম্বর তৈরি করবে।</small>
+                                </div>
+                            </div>
                             {{-- Balance Info --}}
                             <div class="balance-box" id="balanceBox">
                                 <i class="fas fa-wallet"></i>
@@ -80,7 +99,7 @@
                                 <i class="fas fa-info-circle" style="flex-shrink:0;margin-top:1px"></i>
                                 <div>
                                     <strong>ভর্তি ফি প্রযোজ্য:</strong>
-                                    এই সদস্যের প্রথম লেনদেন — স্বয়ংক্রিয়ভাবে <strong>৳১০০ ভর্তি ফি</strong> আলাদা রশিদে রেকর্ড হবে।
+                                    অনুমোদনের পর এই সদস্যের <strong>৳১০০ ভর্তি ফি</strong> আলাদা রশিদে রেকর্ড হবে।
                                     মোট জমা = আপনার দেওয়া পরিমাণ + ১০০ টাকা ভর্তি ফি (ব্যালেন্সে যোগ হবে না)।
                                 </div>
                             </div>
@@ -91,15 +110,15 @@
                     <div class="f-row">
                         <div class="f-col full">
                             <label class="f-label">
-                                <span data-bn="লেনদেনের ধরন" data-en="Transaction Type">লেনদেনের ধরন</span>
+                                <span data-bn="কোন খাতে টাকা নিচ্ছেন?" data-en="What is this payment for?">কোন খাতে টাকা নিচ্ছেন?</span>
                                 <span class="req"> *</span>
                             </label>
-                            <select name="type" required id="typeSelect" class="f-input f-select" onchange="onTypeChange(this)">
-                                <option value="">-- ধরন বেছে নিন --</option>
-                                <option value="deposit"          {{ old('type', request('type')) === 'deposit'          ? 'selected' : '' }}>💰 জমা (Deposit)</option>
-                                <option value="withdraw"         {{ old('type', request('type')) === 'withdraw'         ? 'selected' : '' }}>💸 উত্তোলন (Withdrawal)</option>
-                                <option value="loan_installment" {{ old('type') === 'loan_installment'                  ? 'selected' : '' }}>🏦 ঋণ কিস্তি (Loan Installment)</option>
-                                <option value="monthly_savings"  {{ old('type') === 'monthly_savings'                   ? 'selected' : '' }}>🐷 মাসিক সঞ্চয় (Monthly Savings)</option>
+                            <select name="collection_type" required id="typeSelect" class="f-input f-select" onchange="onTypeChange(this)">
+                                <option value="">-- জমার খাত বেছে নিন --</option>
+                                <option value="share_deposit" {{ old('collection_type', request('type') === 'deposit' ? 'share_deposit' : '') === 'share_deposit' ? 'selected' : '' }}>শেয়ার জমা</option>
+                                <option value="savings_deposit" {{ old('collection_type') === 'savings_deposit' ? 'selected' : '' }}>সঞ্চয় জমা</option>
+                                <option value="share_penalty" {{ old('collection_type') === 'share_penalty' ? 'selected' : '' }}>শেয়ারের জরিমানা</option>
+                                <option value="withdraw" {{ old('collection_type', request('type') === 'withdraw' ? 'withdraw' : '') === 'withdraw' ? 'selected' : '' }}>সঞ্চয় উত্তোলন</option>
                             </select>
                             {{-- Type hint --}}
                             <div class="type-hint" id="typeHint">
@@ -186,7 +205,7 @@
                         onmouseover="this.style.background='#1a6fd8'"
                         onmouseout="this.style.background='var(--blue)'">
                     <i class="fas fa-check-circle" style="font-size:13px"></i>
-                    <span data-bn="লেনদেন সম্পন্ন করুন" data-en="Complete Transaction">লেনদেন সম্পন্ন করুন</span>
+                    <span id="transactionSubmitText" data-bn="অনুমোদনের জন্য পাঠান" data-en="Submit for approval">অনুমোদনের জন্য পাঠান</span>
                 </button>
             </div>
 
@@ -195,6 +214,37 @@
     </div>
 
     <script>
+        // Member lookup: type a name/member number, then choose the matching member.
+        const memberSearch = document.getElementById('memberSearch');
+        const memberSelect = document.getElementById('memberSelect');
+        const selectedMemberName = document.getElementById('selectedMemberName');
+        const memberOptions = Array.from(memberSelect.options).slice(1).map(option => ({
+            value: option.value,
+            label: option.text.trim(),
+            balance: option.dataset.balance,
+        }));
+
+        memberSearch.addEventListener('input', function () {
+            const query = this.value.trim().toLocaleLowerCase();
+            const currentValue = memberSelect.value;
+            memberSelect.replaceChildren(new Option('-- সদস্য বেছে নিন --', ''));
+            memberOptions
+                .filter(member => member.label.toLocaleLowerCase().includes(query))
+                .forEach(member => {
+                    const option = new Option(member.label, member.value);
+                    option.dataset.balance = member.balance;
+                    memberSelect.add(option);
+                });
+            if (memberOptions.some(member => member.value === currentValue && member.label.toLocaleLowerCase().includes(query))) {
+                memberSelect.value = currentValue;
+            }
+            memberSelect.dispatchEvent(new Event('change'));
+        });
+
+        memberSelect.addEventListener('change', function () {
+            selectedMemberName.value = this.selectedOptions[0]?.value ? this.selectedOptions[0].text.trim() : '';
+        });
+
         // Member select → show balance
         document.getElementById('memberSelect').addEventListener('change', function () {
             const opt     = this.selectedOptions[0];
@@ -210,10 +260,10 @@
 
         // Type select → show hint
         const typeHints = {
-            deposit:          { bn: 'সদস্যের অ্যাকাউন্টে টাকা জমা হবে।',         en: 'Money will be deposited to member account.',     cls: 'deposit' },
-            withdraw:         { bn: 'সদস্যের অ্যাকাউন্ট থেকে টাকা উত্তোলন হবে।', en: 'Money will be withdrawn from member account.',   cls: 'withdraw' },
-            loan_installment: { bn: 'ঋণের বিপরীতে কিস্তি পরিশোধ হবে।',           en: 'Installment will be paid against the loan.',    cls: 'loan_installment' },
-            monthly_savings:  { bn: 'মাসিক সঞ্চয় হিসেবে যোগ হবে।',              en: 'Will be added as monthly savings.',             cls: 'monthly_savings' },
+            share_deposit:    { bn: 'অনুমোদনের পর শেয়ার জমার হিসাবে যোগ হবে।', en: 'Added to share deposits after approval.', cls: 'deposit' },
+            savings_deposit:  { bn: 'অনুমোদনের পর সঞ্চয় হিসাবে যোগ হবে।', en: 'Added to savings after approval.', cls: 'monthly_savings' },
+            share_penalty:    { bn: 'যাচাই ও অনুমোদনের পর জরিমানা রেকর্ড হবে।', en: 'Recorded after verification and approval.', cls: 'withdraw' },
+            withdraw:         { bn: 'সঞ্চয় ব্যালেন্স থেকে কমবে।', en: 'Will be deducted from savings.', cls: 'withdraw' },
         };
 
         function onTypeChange(sel) {
@@ -221,6 +271,12 @@
             const hintTxt = document.getElementById('typeHintText');
             const val     = sel.value;
             const lang    = localStorage.getItem('lang') || 'bn';
+            const submitText = document.getElementById('transactionSubmitText');
+            if (submitText) {
+                submitText.textContent = val === 'withdraw'
+                    ? (lang === 'en' ? 'Complete withdrawal' : 'উত্তোলন সম্পন্ন করুন')
+                    : (lang === 'en' ? 'Submit for approval' : 'অনুমোদনের জন্য পাঠান');
+            }
 
             if (typeHints[val]) {
                 hint.className = 'type-hint show ' + typeHints[val].cls;

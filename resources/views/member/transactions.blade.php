@@ -106,7 +106,7 @@
     <div class="card">
         @forelse($transactions as $tx)
             @php
-                $isCredit = in_array($tx->type, ['deposit', 'monthly_savings', 'loan_disburse']);
+                $isCredit = in_array($tx->type, ['deposit', 'monthly_savings', 'loan_disburse', 'referral_bonus']);
                 $iconBg   = $isCredit ? 'rgba(52,211,153,0.12)' : 'rgba(248,113,113,0.12)';
                 $icon     = $isCredit ? '⬆️' : '⬇️';
                 $amtColor = $isCredit ? 'var(--green)' : 'var(--red)';
@@ -118,6 +118,7 @@
                     'withdraw','withdrawal'  => 'উত্তোলন',
                     'loan_installment'       => 'ঋণ কিস্তি',
                     'loan_disburse'          => 'ঋণ বিতরণ',
+                    'referral_bonus'         => 'রেফারেন্স বোনাস',
                     'admission_fee'          => 'ভর্তি ফি',
                     default                  => $tx->type,
                 };
@@ -148,6 +149,7 @@
                     <div class="tx-status">
                         <span class="badge {{ $statusBadge[0] }}">{{ $statusBadge[1] }}</span>
                     </div>
+                    <a class="tx-receipt-link" href="{{ route('member.transactions.receipt', $tx) }}">🧾 {{ session('lang', 'bn') === 'en' ? 'View receipt' : 'রসিদ দেখুন' }}</a>
                 </div>
             </div>
         @empty

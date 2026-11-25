@@ -22,15 +22,39 @@ use App\Http\Controllers\backend\ProfitDistributionController;
 //members
 use App\Http\Controllers\member\MemberAuthController;
 use App\Http\Controllers\member\MemberPortalController;
+use App\Http\Controllers\PublicLoanRequestController;
+use App\Http\Controllers\ExternalLoanPortalController;
 
 
 // ── Member Utility (No Auth needed) ────────────────────
+Route::get('/loan-request', [PublicLoanRequestController::class, 'create'])->name('public-loans.create');
+Route::post('/loan-request', [PublicLoanRequestController::class, 'store'])->middleware('throttle:10,1')->name('public-loans.store');
+Route::get('/loan-request/{token}/receipt', [PublicLoanRequestController::class, 'receipt'])->where('token', '[A-Za-z0-9]+')->name('public-loans.receipt');
+Route::get('/loan-portal/login', [ExternalLoanPortalController::class, 'loginForm'])->name('external-loans.login');
+Route::post('/loan-portal/login', [ExternalLoanPortalController::class, 'login'])->middleware('throttle:6,1')->name('external-loans.login.post');
+Route::get('/loan-portal/{token}', fn () => redirect()->route('external-loans.login'))->where('token', '[A-Za-z0-9]{64}')->name('external-loans.legacy-link');
+Route::middleware('auth.external-loan')->prefix('loan-portal')->name('external-loans.')->group(function () {
+    Route::get('/', [ExternalLoanPortalController::class, 'dashboard'])->name('dashboard');
+    Route::get('/transactions', [ExternalLoanPortalController::class, 'transactions'])->name('transactions');
+    Route::get('/loans/{loan}/receipt', [ExternalLoanPortalController::class, 'loanReceipt'])->name('loan-receipt');
+    Route::get('/profile', [ExternalLoanPortalController::class, 'profile'])->name('profile');
+    Route::get('/profile/photo', [ExternalLoanPortalController::class, 'profilePhoto'])->name('profile-photo');
+    Route::get('/profile/identity-document', [ExternalLoanPortalController::class, 'identityDocument'])->name('identity-document');
+    Route::post('/profile', [ExternalLoanPortalController::class, 'updateProfile'])->name('profile.update');
+    Route::get('/password', [ExternalLoanPortalController::class, 'passwordForm'])->name('password');
+    Route::post('/password', [ExternalLoanPortalController::class, 'updatePassword'])->name('password.update');
+    Route::post('/logout', [ExternalLoanPortalController::class, 'logout'])->name('logout');
+    Route::post('/payments', [ExternalLoanPortalController::class, 'requestPayment'])->middleware('throttle:10,1')->name('payments');
+    Route::get('/payments/{transaction}/receipt', [ExternalLoanPortalController::class, 'receipt'])->name('payment-receipt');
+});
+
 Route::get('member/lang/{lang}', function ($lang) {
     session(['lang' => $lang]);
     return back();
 })->name('member.lang');
 
 Route::get('member/theme/{theme}', function ($theme) {
+    abort_unless(in_array($theme, ['light', 'dark'], true), 404);
     session(['theme' => $theme]);
     return back();
 })->name('member.theme');
@@ -52,7 +76,11 @@ Route::prefix('member')->name('member.')->middleware('auth.member')->group(funct
     Route::get('dashboard',       [MemberPortalController::class, 'dashboard'])->name('dashboard');
     Route::get('profile',         [MemberPortalController::class, 'profile'])->name('profile');
     Route::get('transactions',    [MemberPortalController::class, 'transactions'])->name('transactions');
+    Route::get('transactions/{transaction}/receipt', [MemberPortalController::class, 'transactionReceipt'])->name('transactions.receipt');
     Route::get('loans',           [MemberPortalController::class, 'loans'])->name('loans');
+    Route::get('loans/apply', [MemberPortalController::class, 'loanApplication'])->name('loans.apply');
+    Route::post('loans/apply', [MemberPortalController::class, 'submitLoanApplication'])->name('loans.apply.submit');
+    Route::get('loans/{loan}/receipt', [MemberPortalController::class, 'loanReceipt'])->name('loans.receipt');
     Route::get('notices',         [MemberPortalController::class, 'notices'])->name('notices');
     Route::get('change-password', [MemberPortalController::class, 'changePasswordForm'])->name('change-password');
     Route::post('change-password',[MemberPortalController::class, 'changePassword'])->name('change-password.post');
@@ -140,10 +168,13 @@ Route::middleware([
     });
 
     Route::get('loans/installments', [LoanController::class, 'installments'])->name('loans.installments');
+    Route::get('loans/collect', [LoanController::class, 'collect'])->name('loans.collect');
     Route::get('loans/interest',     [LoanController::class, 'interest'])->name('loans.interest');
     Route::get('loans/calculate',    [LoanController::class, 'calculate'])->name('loans.calculate');
     Route::get('loans/due-list',     [LoanController::class, 'dueList'])->name('loans.due-list');
     Route::post('loans/pay',         [LoanController::class, 'pay'])->name('loans.pay');
+    Route::get('loans/{loan}/identity-document', [LoanController::class, 'identityDocument'])->name('loans.identity-document');
+    Route::get('loans/{loan}/applicant-photo', [LoanController::class, 'applicantPhoto'])->name('loans.applicant-photo');
     Route::resource('loans', LoanController::class);
     Route::patch('loans/{loan}/approve', [LoanController::class, 'approve'])->name('loans.approve');
     Route::patch('loans/{loan}/reject',  [LoanController::class, 'reject'])->name('loans.reject');

@@ -1,0 +1,22 @@
+.loan-collect-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+.page-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.page-title{margin:0;color:var(--text);font-size:18px;font-weight:750}
+.page-sub{margin:4px 0 0;color:var(--text3);font-size:12px;line-height:1.5}
+.loan-collect-error{padding:12px 14px;margin-bottom:14px;border:1px solid var(--red-dim);border-radius:var(--r);background:var(--red-bg);color:var(--red);font-size:12px}
+.loan-collect-error ul{margin:6px 0 0 18px;line-height:1.7}
+.field-help{display:block;margin-top:6px;color:var(--text3);font-size:11px;line-height:1.5}
+.field-error{display:block;margin-top:5px;color:var(--red);font-size:11px}
+.loan-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px;margin:2px 0 16px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg3)}
+.loan-summary>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.loan-summary span{font-size:10px;color:var(--text3)}
+.loan-summary strong{font-size:13px;color:var(--text);overflow-wrap:anywhere}
+.loan-summary .loan-summary-due{grid-column:1/-1;padding-top:9px;border-top:1px solid var(--border)}
+.loan-summary-due strong{font-size:17px;color:var(--green)}
+.loan-collect-help{padding:18px;border:1px solid var(--border);border-radius:var(--rl);background:var(--bg2);color:var(--text2)}
+.loan-collect-help>i{font-size:20px;color:var(--blue)}
+.loan-collect-help h3{margin:10px 0 8px;color:var(--text);font-size:14px}
+.loan-collect-help p{margin:8px 0;font-size:12px;line-height:1.7}
+.loan-collect-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.loan-collect-actions .btn-cancel{display:inline-flex;align-items:center;justify-content:center;min-width:100px}
+@media(max-width:900px){.loan-collect-layout{grid-template-columns:1fr}.loan-collect-help{order:-1}}
+@media(max-width:560px){.loan-summary{grid-template-columns:1fr 1fr}.loan-collect-actions{flex-direction:column-reverse}.loan-collect-actions>*{width:100%;text-align:center;justify-content:center}}

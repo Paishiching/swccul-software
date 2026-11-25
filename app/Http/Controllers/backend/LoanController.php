@@ -6,14 +6,16 @@ use App\Http\Controllers\Controller;
 use App\Models\Loan;
 use App\Models\Member;
 use App\Models\Transaction;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class LoanController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Loan::with('member');
+        $query = Loan::with(['member', 'disbursementTransaction']);
 
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
@@ -43,7 +45,7 @@ class LoanController extends Controller
         $summary = [
             'total_active'         => $totalActiveDue,
             'total_overdue'        => Loan::overdue()->count(),
-            'total_disbursed'      => Loan::sum('principal_amount'),
+            'total_disbursed'      => Loan::whereIn('status', ['active', 'overdue', 'completed'])->sum('principal_amount'),
             'total_profit'         => Loan::where('status', 'completed')
                 ->get()
                 ->sum(fn($loan) => $loan->total_payable - $loan->principal_amount),
@@ -51,7 +53,7 @@ class LoanController extends Controller
             'total_due_principal'  => $totalActiveDue - $totalDueProfit,
             'total_pending_count'  => Loan::where('status', 'pending')->count(),
             'total_pending_amount' => Loan::where('status', 'pending')->sum('principal_amount'),
-            'total_collected'      => Loan::sum('paid_amount'),
+            'total_collected'      => Loan::whereIn('status', ['active', 'overdue', 'completed'])->sum('paid_amount'),
         ];
 
         return view('backend.loans.index', compact('loans', 'summary'));
@@ -59,7 +61,11 @@ class LoanController extends Controller
     public function create()
     {
         $members = Member::active()->orderBy('name')->get(['id', 'member_id', 'name', 'name_bn']);
-        return view('backend.loans.create', compact('members'));
+        $referrers = $members;
+        $memberProfitRate = Setting::get('member_loan_profit_rate', Setting::get('default_interest_rate', '10'));
+        $externalProfitRate = Setting::get('external_loan_profit_rate', Setting::get('default_interest_rate', '10'));
+        $referralBonusRate = Setting::get('loan_referral_bonus_rate', '2');
+        return view('backend.loans.create', compact('members', 'referrers', 'memberProfitRate', 'externalProfitRate', 'referralBonusRate'));
     }
 
     // ── Store ──────────────────────────────────────────────
@@ -72,12 +78,16 @@ class LoanController extends Controller
             'borrower_type'    => 'required|in:member,external',
             'principal_amount' => 'required|numeric|min:100',
             'interest_rate'    => 'required|numeric|min:0|max:50',
+            'referrer_member_id' => 'nullable|integer|exists:members,id',
+            'referral_bonus_rate' => 'nullable|numeric|min:0|max:100',
             'duration_months'  => 'required|integer|min:1|max:120',
             'disburse_date'    => 'required|date',
             'purpose'          => 'nullable|string|max:200',
             'guarantor_name'   => 'nullable|string|max:100',
             'guarantor_phone'  => 'nullable|string|max:15',
             'remarks'          => 'nullable|string|max:500',
+            'identity_document_type' => 'nullable|in:nid,birth_certificate,other',
+            'identity_document' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
         ];
         if ($borrowerType === 'member') {
             $rules['member_id'] = 'required|exists:members,id';
@@ -104,6 +114,10 @@ class LoanController extends Controller
             ->addMonths((int) $validated['duration_months']);
 
 
+        unset($validated['identity_document']);
+        if ($request->hasFile('identity_document')) {
+            $validated['identity_document_path'] = $request->file('identity_document')->store('loans/identity-documents', 'local');
+        }
         Loan::create(array_merge($validated, [
             'monthly_installment' => $calc['monthly_installment'],
             'total_payable'       => $calc['total_payable'],
@@ -121,19 +135,41 @@ class LoanController extends Controller
     public function show(Loan $loan)
     {
         $loan->load('member', 'approvedBy', 'installments');
-        $transactions = Transaction::where('member_id', $loan->member_id)
-            ->where('type', 'loan_installment')
+        $transactions = Transaction::whereIn('type', ['loan_installment', 'loan_disburse'])
+            ->where(function ($query) use ($loan) {
+                $query->where('loan_id', $loan->id)
+                    ->orWhere(function ($legacy) use ($loan) {
+                        $legacy->where('note', 'like', '%' . $loan->loan_id . '%');
+                        if ($loan->member_id) {
+                            $legacy->where('member_id', $loan->member_id);
+                        }
+                    });
+            })
             ->latest('transaction_date')
-            ->take(12)
             ->get();
 
         return view('backend.loans.show', compact('loan', 'transactions'));
     }
 
+    public function identityDocument(Loan $loan)
+    {
+        abort_unless($loan->identity_document_path && Storage::disk('local')->exists($loan->identity_document_path), 404);
+
+        return Storage::disk('local')->download($loan->identity_document_path);
+    }
+
+    public function applicantPhoto(Loan $loan)
+    {
+        abort_unless($loan->applicant_photo_path && Storage::disk('local')->exists($loan->applicant_photo_path), 404);
+
+        return response()->file(Storage::disk('local')->path($loan->applicant_photo_path));
+    }
+
     public function edit(Loan $loan)
     {
         $members = Member::active()->orderBy('name')->get(['id', 'member_id', 'name', 'name_bn']);
-        return view('backend.loans.edit', compact('loan', 'members'));
+        $referrers = $members;
+        return view('backend.loans.edit', compact('loan', 'members', 'referrers'));
     }
 
     public function update(Request $request, Loan $loan)
@@ -144,12 +180,16 @@ class LoanController extends Controller
             'borrower_type'    => 'required|in:member,external',
             'principal_amount' => 'required|numeric|min:100',
             'interest_rate'    => 'required|numeric|min:0|max:50',
+            'referrer_member_id' => 'nullable|integer|exists:members,id',
+            'referral_bonus_rate' => 'nullable|numeric|min:0|max:100',
             'duration_months'  => 'required|integer|min:1|max:120',
             'disburse_date'    => 'required|date',
             'purpose'          => 'nullable|string|max:200',
             'guarantor_name'   => 'nullable|string|max:100',
             'guarantor_phone'  => 'nullable|string|max:15',
             'remarks'          => 'nullable|string|max:500',
+            'identity_document_type' => 'nullable|in:nid,birth_certificate,other',
+            'identity_document' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
             'penalty_rate'     => 'nullable|numeric|min:0|max:10',
         ];
 
@@ -164,12 +204,10 @@ class LoanController extends Controller
 
         $validated = $request->validate($rules);
 
-        // মূল ঋণের পরিমাণ/মেয়াদ/হার পরিবর্তন হলে কিস্তি পুনরায় হিসাব করুন
-        $calc = Loan::calculateInstallment(
-            (float) $validated['principal_amount'],
-            (float) $validated['interest_rate'],
-            (int) $validated['duration_months']
-        );
+        // Keep the original calculation basis when an existing loan is edited.
+        $calc = $loan->profit_rate_basis === 'term'
+            ? Loan::calculateInstallmentForTerm((float) $validated['principal_amount'], (float) $validated['interest_rate'], (int) $validated['duration_months'])
+            : Loan::calculateInstallment((float) $validated['principal_amount'], (float) $validated['interest_rate'], (int) $validated['duration_months']);
         $due = \Carbon\Carbon::parse($validated['disburse_date'])
             ->addMonths((int) $validated['duration_months']);
 
@@ -181,6 +219,14 @@ class LoanController extends Controller
             $validated['external_address'] = null;
         } else {
             $validated['member_id'] = null;
+        }
+
+        unset($validated['identity_document']);
+        if ($request->hasFile('identity_document')) {
+            if ($loan->identity_document_path) {
+                Storage::disk('local')->delete($loan->identity_document_path);
+            }
+            $validated['identity_document_path'] = $request->file('identity_document')->store('loans/identity-documents', 'local');
         }
 
         $validated['monthly_installment'] = $calc['monthly_installment'];
@@ -201,17 +247,51 @@ class LoanController extends Controller
     // ── Approve ────────────────────────────────────────────
     public function approve(Loan $loan)
     {
+        $user = auth()->user();
+        abort_unless($user && ($user->hasRole('super-admin') || $user->can('backend.loans.approve')), 403,
+            'শুধুমাত্র সুপারঅ্যাডমিন বা অনুমোদিত কমিটি সদস্য লোন অনুমোদন করতে পারবেন।');
+
         if ($loan->status !== 'pending') {
             return back()->with('error', 'এই ঋণ অনুমোদনযোগ্য নয়।');
         }
 
         DB::transaction(function () use ($loan) {
+            $loan = Loan::whereKey($loan->id)->lockForUpdate()->firstOrFail();
+            if ($loan->status !== 'pending') {
+                return;
+            }
+            $bonus = $loan->referrer_member_id
+                ? round((($loan->total_payable - $loan->principal_amount) * (float) $loan->referral_bonus_rate) / 100, 2)
+                : 0;
             $loan->update([
                 'status'        => 'active',
                 'approved_date' => now()->toDateString(),
                 'approved_by'   => auth()->id(),
                 'receipt_number' => Loan::generateReceiptNumber(),
+                'referral_bonus_amount' => $bonus,
             ]);
+            if ($bonus > 0 && $loan->referrer_member_id && !$loan->referral_transaction_id) {
+                $referrer = Member::whereKey($loan->referrer_member_id)->lockForUpdate()->first();
+                if ($referrer) {
+                    $referrer->increment('savings_balance', $bonus);
+                    $bonusTransaction = Transaction::create([
+                        'member_id' => $referrer->id,
+                        'loan_id' => $loan->id,
+                        'receipt_number' => Loan::generateReceiptNumber(),
+                        'type' => 'referral_bonus',
+                        'amount' => $bonus,
+                        'balance_after' => $referrer->fresh()->savings_balance,
+                        'status' => 'paid',
+                        'payment_method' => 'cash',
+                        'note' => "রেফারেল বোনাস — {$loan->loan_id} ({$loan->referral_bonus_rate}%)",
+                        'created_by' => auth()->id(),
+                        'approved_by' => auth()->id(),
+                        'approved_at' => now(),
+                        'transaction_date' => now()->toDateString(),
+                    ]);
+                    $loan->update(['referral_transaction_id' => $bonusTransaction->id]);
+                }
+            }
             if ($loan->borrower_type === 'member' && $loan->member) {
                 try {
                     $loan->member->notify(new \App\Notifications\LoanApprovedNotification($loan));
@@ -225,19 +305,21 @@ class LoanController extends Controller
 
             $loan->generateInstallments(); // ← নতুন লাইন
 
-            if ($loan->borrower_type === 'member' && $loan->member_id) {
-                Transaction::create([
-                    'member_id'        => $loan->member_id,
-                    'type'             => 'loan_disburse',
-                    'amount'           => $loan->principal_amount,
-                    'balance_after'    => optional($loan->member)->savings_balance,
-                    'status'           => 'paid',
-                    'payment_method'   => 'cash',
-                    'note'             => "ঋণ বিতরণ — {$loan->loan_id}",
-                    'created_by'       => auth()->id(),
-                    'transaction_date' => $loan->disburse_date,
-                ]);
-            }
+            Transaction::create([
+                'member_id'        => $loan->borrower_type === 'member' ? $loan->member_id : null,
+                'loan_id'          => $loan->id,
+                'type'             => 'loan_disburse',
+                'amount'           => $loan->principal_amount,
+                'balance_after'    => $loan->borrower_type === 'member' ? optional($loan->member)->savings_balance : null,
+                'status'           => 'paid',
+                'payment_method'   => 'cash',
+                'note'             => "ঋণ বিতরণ — {$loan->loan_id}" . ($loan->borrower_type === 'external' ? " ({$loan->external_name})" : ''),
+                'created_by'       => auth()->id(),
+                'approved_by'      => auth()->id(),
+                'approved_at'      => now(),
+                'transaction_date' => $loan->disburse_date,
+                'receipt_number'   => Loan::generateReceiptNumber(),
+            ]);
         });
 
         return back()->with('success', "ঋণ {$loan->loan_id} অনুমোদিত ও বিতরণ হয়েছে।");
@@ -246,12 +328,24 @@ class LoanController extends Controller
     // ── Reject ─────────────────────────────────────────────
     public function reject(Request $request, Loan $loan)
     {
+        $user = auth()->user();
+        abort_unless($user && ($user->hasRole('super-admin') || $user->can('backend.loans.reject')), 403,
+            'শুধুমাত্র সুপারঅ্যাডমিন বা অনুমোদিত কমিটি সদস্য লোন প্রত্যাখ্যান করতে পারবেন।');
+
         $request->validate(['remarks' => 'required|string|max:500']);
 
-        $loan->update([
-            'status'  => 'rejected',
-            'remarks' => $request->remarks,
-        ]);
+        DB::transaction(function () use ($request, $loan) {
+            $lockedLoan = Loan::whereKey($loan->id)->lockForUpdate()->firstOrFail();
+            if ($lockedLoan->status !== 'pending') {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'loan' => 'এই ঋণ আবেদন ইতিমধ্যে প্রক্রিয়া করা হয়েছে।',
+                ]);
+            }
+            $lockedLoan->update([
+                'status'  => 'rejected',
+                'remarks' => $request->remarks,
+            ]);
+        });
 
         return back()->with('success', 'ঋণ আবেদন প্রত্যাখ্যান করা হয়েছে।');
     }
@@ -287,6 +381,17 @@ class LoanController extends Controller
         ];
 
         return view('backend.loans.installments', compact('loans', 'summary'));
+    }
+
+    public function collect()
+    {
+        $loans = Loan::with('member')
+            ->whereIn('status', ['active', 'overdue'])
+            ->where('remaining_amount', '>', 0)
+            ->orderBy('loan_id')
+            ->get();
+
+        return view('backend.loans.collect', compact('loans'));
     }
 
 
@@ -356,81 +461,49 @@ class LoanController extends Controller
     }
     public function pay(Request $request)
     {
+        $user = auth()->user();
+        abort_unless($user && ($user->hasRole('super-admin') || $user->can('backend.loans.pay')), 403,
+            'আপনার লোন আদায়ের অনুরোধ তৈরির অনুমতি নেই।');
+
         $request->validate([
             'loan_id'        => 'required|exists:loans,id',
+            'collection_type' => 'required|in:loan_repayment,loan_penalty',
             'amount'         => 'required|numeric|min:1',
             'payment_date'   => 'required|date',
             'payment_method' => 'required|in:cash,bkash,bank,other',
+            'note'           => 'nullable|string|max:500',
         ]);
 
-        $loan = Loan::findOrFail($request->loan_id);
+        $transaction = DB::transaction(function () use ($request) {
+            $loan = Loan::whereKey($request->loan_id)->lockForUpdate()->firstOrFail();
+            if (!in_array($loan->status, ['active', 'overdue'], true)) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['loan_id' => 'এই লোনে এখন টাকা নেওয়া যাবে না।']);
+            }
+            if ($request->collection_type === 'loan_repayment' && (float) $request->amount > (float) $loan->remaining_amount) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['amount' => 'জমার অঙ্ক লোনের বকেয়ার চেয়ে বেশি হতে পারবে না।']);
+            }
 
-        if (!in_array($loan->status, ['active', 'overdue'])) {
-            return back()->with('error', 'এই ঋণে কিস্তি নেওয়া সম্ভব নয়।');
-        }
+            $isPenalty = $request->collection_type === 'loan_penalty';
+            $note = $isPenalty ? "লোন জরিমানা — {$loan->loan_id}" : "লোন কিস্তি/বকেয়া পরিশোধ — {$loan->loan_id}";
+            if ($loan->borrower_type === 'external') $note .= " ({$loan->external_name})";
+            if ($request->filled('note')) $note .= ' — ' . $request->note;
 
-        DB::transaction(function () use ($loan, $request) {
-
-            $note = $loan->borrower_type === 'member'
-                ? "কিস্তি পরিশোধ — {$loan->loan_id}"
-                : "কিস্তি পরিশোধ — {$loan->loan_id} ({$loan->external_name})";
-
-            $transaction = Transaction::create([
+            return Transaction::create([
                 'member_id'        => $loan->borrower_type === 'member' ? $loan->member_id : null,
-                'type'             => 'loan_installment',
+                'loan_id'          => $loan->id,
+                'type'             => $isPenalty ? 'loan_penalty' : 'loan_installment',
                 'amount'           => $request->amount,
-                'balance_after'    => $loan->borrower_type === 'member' ? optional($loan->member)->savings_balance : null,
-                'status'           => 'paid',
+                'balance_after'    => null,
+                'status'           => 'pending',
                 'payment_method'   => $request->payment_method,
                 'note'             => $note,
                 'created_by'       => auth()->id(),
                 'transaction_date' => $request->payment_date,
                 'receipt_number'   => Loan::generateReceiptNumber(),
             ]);
-
-            if ($loan->borrower_type === 'member' && $loan->member) {
-                try {
-                    $loan->member->notify(new \App\Notifications\LoanInstallmentPaidNotification($transaction));
-                } catch (\Throwable $e) {
-                    \Log::error('Loan installment notification failed', [
-                        'loan_id' => $loan->id,
-                        'error'   => $e->getMessage(),
-                    ]);
-                }
-            }
-
-            // ── কিস্তি allocation: পুরনো unpaid installment আগে পরিশোধ হবে ──
-            $remaining = (float) $request->amount;
-
-            $installments = $loan->installments()
-                ->whereIn('status', ['pending', 'partial', 'overdue'])
-                ->orderBy('installment_no')
-                ->get();
-
-            foreach ($installments as $installment) {
-                if ($remaining <= 0) break;
-
-                $due   = $installment->amount - $installment->paid_amount;
-                $apply = min($remaining, $due);
-
-                $installment->paid_amount    += $apply;
-                $installment->transaction_id = $transaction->id;
-
-                if ($installment->paid_amount >= $installment->amount) {
-                    $installment->status    = 'paid';
-                    $installment->paid_date = $request->payment_date;
-                } else {
-                    $installment->status = 'partial';
-                }
-
-                $installment->save();
-                $remaining -= $apply;
-            }
-
-            $loan->increment('paid_amount', $request->amount);
-            $loan->save(); // boot() এ remaining_amount ও status auto-update হবে
         });
 
-        return back()->with('success', "৳" . number_format($request->amount) . " কিস্তি সফলভাবে পরিশোধ হয়েছে।");
+        return redirect()->route('backend.transactions.receipt', ['receipt_number' => $transaction->receipt_number])
+            ->with('success', 'লোন জমার অনুরোধ তৈরি হয়েছে। যাচাই ও অনুমোদনের পর হিসাব আপডেট হবে।');
     }
 }

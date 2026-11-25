@@ -272,18 +272,54 @@
 
             {{-- Loan Settings --}}
             <div class="tab-pane" id="tab-loan">
+                @php
+                    $memberTermRates = \App\Models\Setting::loanTermRates('member');
+                    $externalTermRates = \App\Models\Setting::loanTermRates('external');
+                    $memberTermRows = old('member_loan_term_rates') ?: collect($memberTermRates)->map(fn ($rate, $months) => ['months' => $months, 'rate' => $rate])->values()->all();
+                    $externalTermRows = old('external_loan_term_rates') ?: collect($externalTermRates)->map(fn ($rate, $months) => ['months' => $months, 'rate' => $rate])->values()->all();
+                @endphp
                 <div class="section-card">
                     <div class="section-head">
                         <i class="fas fa-hand-holding-usd"></i>
-                        <span>ঋণের ডিফল্ট সেটিংস</span>
+                        <span>মাসভিত্তিক ঋণ মুনাফার সেটিংস</span>
                     </div>
                     <div class="section-body">
+                        <p style="font-size:12px;color:var(--text3);margin:0 0 14px;line-height:1.7">প্রতিটি হার নির্বাচিত পুরো মেয়াদের জন্য প্রযোজ্য। মেয়াদ মাসে লিখুন—যেমন ১, ৩, ১২, ২৪ বা ৩৬ মাস। ১২ মাস মানে ১ বছর; তবে ফর্মে সব মেয়াদ মাস হিসেবেই দেখানো হবে।</p>
                         <div class="f-row">
                             <div class="f-col">
-                                <label class="f-label">ডিফল্ট সুদের হার (%)</label>
-                                <input type="number" name="default_interest_rate" step="0.5"
-                                       value="{{ \App\Models\Setting::get('default_interest_rate', '10') }}"
-                                       class="f-input" placeholder="10">
+                                <label class="f-label">সদস্য লোন · মাসভিত্তিক মুনাফা</label>
+                                <div class="term-rate-list" id="memberTermRateList" data-next-index="{{ count($memberTermRows) }}">
+                                    @foreach($memberTermRows as $index => $row)
+                                        <div class="term-rate-row">
+                                            <label class="term-rate-field"><span>মেয়াদ (মাস)</span><input type="number" name="member_loan_term_rates[{{ $index }}][months]" min="1" max="120" step="1" value="{{ $row['months'] ?? '' }}" required class="f-input"></label>
+                                            <label class="term-rate-field"><span>এই মেয়াদের হার (%)</span><input type="number" name="member_loan_term_rates[{{ $index }}][rate]" min="0" max="100" step="0.01" value="{{ $row['rate'] ?? '' }}" required class="f-input"></label>
+                                            <button type="button" class="term-rate-remove" onclick="removeTermRateRow(this)" aria-label="এই হার মুছুন">×</button>
+                                        </div>
+                                    @endforeach
+                                </div>
+                                <button type="button" class="term-rate-add" onclick="addTermRateRow('memberTermRateList','member_loan_term_rates')">＋ মেয়াদ ও হার যোগ করুন</button>
+                                @error('member_loan_term_rates.*.months')<small style="color:var(--red)">{{ $message }}</small>@enderror
+                            </div>
+                            <div class="f-col">
+                                <label class="f-label">বহিরাগত লোন · মাসভিত্তিক মুনাফা</label>
+                                <div class="term-rate-list" id="externalTermRateList" data-next-index="{{ count($externalTermRows) }}">
+                                    @foreach($externalTermRows as $index => $row)
+                                        <div class="term-rate-row">
+                                            <label class="term-rate-field"><span>মেয়াদ (মাস)</span><input type="number" name="external_loan_term_rates[{{ $index }}][months]" min="1" max="120" step="1" value="{{ $row['months'] ?? '' }}" required class="f-input"></label>
+                                            <label class="term-rate-field"><span>এই মেয়াদের হার (%)</span><input type="number" name="external_loan_term_rates[{{ $index }}][rate]" min="0" max="100" step="0.01" value="{{ $row['rate'] ?? '' }}" required class="f-input"></label>
+                                            <button type="button" class="term-rate-remove" onclick="removeTermRateRow(this)" aria-label="এই হার মুছুন">×</button>
+                                        </div>
+                                    @endforeach
+                                </div>
+                                <button type="button" class="term-rate-add" onclick="addTermRateRow('externalTermRateList','external_loan_term_rates')">＋ মেয়াদ ও হার যোগ করুন</button>
+                                @error('external_loan_term_rates.*.months')<small style="color:var(--red)">{{ $message }}</small>@enderror
+                            </div>
+                            <div class="f-col">
+                                <label class="f-label">রেফারেন্স বোনাস (লোনের লাভের ওপর %)</label>
+                                <input type="number" name="loan_referral_bonus_rate" min="0" max="100" step="0.01"
+                                       value="{{ \App\Models\Setting::get('loan_referral_bonus_rate', '2') }}"
+                                       class="f-input" placeholder="2">
+                                <small style="color:var(--text3)">এই হার নতুন সদস্য ও বহিরাগত লোন আবেদনে প্রয়োগ হবে।</small>
                             </div>
                             <div class="f-col">
                                 <label class="f-label">সর্বোচ্চ ঋণের পরিমাণ (৳)</label>
@@ -302,7 +338,7 @@
                             <div class="f-col">
                                 <label class="f-label">সর্বোচ্চ মেয়াদ (মাস)</label>
                                 <input type="number" name="max_loan_duration"
-                                       value="{{ \App\Models\Setting::get('max_loan_duration', '60') }}"
+                                       value="{{ \App\Models\Setting::get('max_loan_duration', '72') }}"
                                        class="f-input" placeholder="60">
                             </div>
                         </div>
@@ -337,6 +373,20 @@
                 };
                 reader.readAsDataURL(input.files[0]);
             }
+        }
+
+        function addTermRateRow(listId, inputName) {
+            const list = document.getElementById(listId);
+            const index = Number(list.dataset.nextIndex || 0);
+            list.dataset.nextIndex = index + 1;
+            const row = document.createElement('div');
+            row.className = 'term-rate-row';
+            row.innerHTML = `<label class="term-rate-field"><span>মেয়াদ (মাস)</span><input type="number" name="${inputName}[${index}][months]" min="1" max="120" step="1" required class="f-input" placeholder="যেমন ৬"></label><label class="term-rate-field"><span>এই মেয়াদের হার (%)</span><input type="number" name="${inputName}[${index}][rate]" min="0" max="100" step="0.01" required class="f-input" placeholder="যেমন ৫"></label><button type="button" class="term-rate-remove" onclick="removeTermRateRow(this)" aria-label="এই হার মুছুন">×</button>`;
+            list.appendChild(row);
+        }
+
+        function removeTermRateRow(button) {
+            button.closest('.term-rate-row').remove();
         }
     </script>
 @endsection

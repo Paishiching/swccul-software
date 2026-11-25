@@ -1,0 +1,24 @@
+.loan-apply-layout { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(250px,.8fr); gap:16px; align-items:start; }
+.loan-apply-card,.loan-steps-card { background:var(--bg3); border:1px solid var(--border); border-radius:14px; padding:18px; }
+.loan-apply-card h3,.loan-steps-card h3 { margin:0 0 6px; font-size:15px; }
+.loan-apply-help { color:var(--text2); font-size:12px; line-height:1.6; margin:0 0 18px; }
+.loan-field { margin-bottom:14px; }
+.loan-field label { display:block; font-size:12px; font-weight:600; margin-bottom:6px; }
+.loan-field input,.loan-field select,.loan-field textarea { width:100%; min-height:42px; border:1px solid var(--border); border-radius:9px; padding:10px 12px; color:var(--text); background:var(--bg2); font:inherit; }
+.loan-field textarea { min-height:80px; resize:vertical; }
+.loan-field-error { color:var(--red); font-size:11px; margin-top:5px; }
+.loan-preview { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:12px; margin:14px 0; border-radius:10px; background:var(--bg2); }
+.loan-preview div { font-size:11px; color:var(--text2); }
+.loan-preview strong { display:block; color:var(--text); font-size:14px; margin-top:4px; }
+.loan-referral-preview { display:grid; gap:7px; margin:-2px 0 14px; padding:13px; border:1px solid rgba(59,130,246,.28); border-radius:10px; color:var(--text2); background:rgba(59,130,246,.08); font-size:12px; }
+.loan-referral-preview[hidden] { display:none; }
+.loan-referral-preview strong { color:var(--text); font-size:13px; }
+.loan-referral-preview b { color:var(--text); }
+.loan-referral-preview small { line-height:1.55; }
+.loan-steps { list-style:none; margin:14px 0 0; padding:0; display:grid; gap:13px; }
+.loan-steps li { display:flex; align-items:flex-start; gap:10px; color:var(--text2); font-size:12px; line-height:1.5; }
+.loan-steps b { display:grid; place-items:center; width:24px; height:24px; flex:0 0 24px; border-radius:50%; color:var(--blue); background:rgba(79,142,247,.14); }
+.loan-submit,.loan-action-button { display:inline-flex; justify-content:center; align-items:center; gap:7px; min-height:42px; padding:10px 15px; border:0; border-radius:9px; color:#fff; background:var(--blue); text-decoration:none; font-weight:700; cursor:pointer; }
+.loan-submit { width:100%; }
+.loan-back-link { display:inline-block; margin-bottom:12px; color:var(--text2); text-decoration:none; font-size:12px; }
+@media(max-width:700px) { .loan-apply-layout { grid-template-columns:1fr; } }

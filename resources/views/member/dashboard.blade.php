@@ -12,6 +12,19 @@
 
 @section('content')
 
+    <div class="portal-quick-actions">
+        <a href="{{ route('member.requests') }}" class="portal-action deposit-action">
+            <span class="portal-action-icon">⬆️</span>
+            <span><strong>{{ $lang === 'en' ? 'Deposit money' : 'টাকা জমা দিন' }}</strong><small>{{ $lang === 'en' ? 'Submit a deposit for verification' : 'জমার অনুরোধ পাঠিয়ে রসিদ নিন' }}</small></span>
+            <span class="portal-action-arrow">›</span>
+        </a>
+        <a href="{{ route('member.loans.apply') }}" class="portal-action loan-action">
+            <span class="portal-action-icon">🏦</span>
+            <span><strong>{{ $lang === 'en' ? 'Apply for a loan' : 'লোনের আবেদন করুন' }}</strong><small>{{ $lang === 'en' ? 'Apply and track approval status' : 'আবেদন করুন, অনুমোদনের অবস্থা দেখুন' }}</small></span>
+            <span class="portal-action-arrow">›</span>
+        </a>
+    </div>
+
     {{-- Stat Cards --}}
     <div class="stats-grid">
         <div class="stat-card">
@@ -43,6 +56,13 @@
             </div>
         </div>
         <div class="stat-card">
+            <div class="stat-icon green">🤝</div>
+            <div>
+                <div class="stat-val">৳{{ number_format($referralBonusTotal, 0) }}</div>
+                <div class="stat-lbl">{{ $lang === 'en' ? 'Referral Bonus' : 'রেফারেন্স বোনাস' }}</div>
+            </div>
+        </div>
+        <div class="stat-card">
             <div class="stat-icon red">🏦</div>
             <div>
                 <div class="stat-val">৳{{ number_format($availableBalance, 0) }}</div>
@@ -71,14 +91,14 @@
                                 <div class="loan-amount">৳{{ number_format($activeLoan->remaining_amount, 0) }}</div>
                                 <div class="loan-meta">
                                     {{ $lang === 'en' ? 'Remaining • Total:' : 'বাকি পরিমাণ • মোট:' }}
-                                    ৳{{ number_format($activeLoan->amount, 0) }}
+                                    ৳{{ number_format($activeLoan->total_payable, 0) }}
                                 </div>
                             </div>
                             <span class="badge badge-blue">{{ $lang === 'en' ? 'Active' : 'সক্রিয়' }}</span>
                         </div>
                         @php
-                            $paid = $activeLoan->amount - $activeLoan->remaining_amount;
-                            $pct  = $activeLoan->amount > 0 ? round(($paid / $activeLoan->amount) * 100) : 0;
+                            $paid = $activeLoan->paid_amount;
+                            $pct  = $activeLoan->total_payable > 0 ? round(($paid / $activeLoan->total_payable) * 100) : 0;
                         @endphp
                         <div class="progress-bar">
                             <div class="progress-fill" style="width:{{ $pct }}%"></div>
@@ -121,6 +141,36 @@
                 </div>
             @endif
 
+            {{-- Referral Bonus --}}
+            <div class="card">
+                <div class="section-head">
+                    <span class="title">🤝 {{ $lang === 'en' ? 'Referral bonus' : 'রেফারেন্স বোনাস' }}</span>
+                    <a href="{{ route('member.transactions', ['type' => 'referral_bonus']) }}">{{ $lang === 'en' ? 'View transactions →' : 'লেনদেন দেখুন →' }}</a>
+                </div>
+                <div class="loan-card" style="background:linear-gradient(135deg,rgba(52,211,153,.10),rgba(16,185,129,.04));border-color:rgba(52,211,153,.22)">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+                        <div>
+                            <div class="loan-amount" style="color:var(--green)">৳{{ number_format($referralBonusTotal, 2) }}</div>
+                            <div class="loan-meta">{{ $lang === 'en' ? 'Total credited referral bonus' : 'রেফারেন্স থেকে মোট জমা বোনাস' }}</div>
+                        </div>
+                        <span class="badge badge-green">{{ $lang === 'en' ? 'Credited' : 'জমা হয়েছে' }}</span>
+                    </div>
+                    @if($latestReferralBonus)
+                        <div class="progress-labels" style="margin-top:10px;display:block;line-height:1.8">
+                            <span>{{ $lang === 'en' ? 'Loan' : 'লোন' }}: {{ $latestReferralLoan?->loan_id ?? '—' }}</span><br>
+                            <span>{{ $lang === 'en' ? 'Borrower' : 'লোনগ্রহীতা' }}: {{ $latestReferralLoan?->member?->name_bn ?: ($latestReferralLoan?->member?->name ?? '—') }}</span>
+                            <span style="float:right">{{ $latestReferralBonus->transaction_date?->format('d M Y') }}</span><br>
+                            <span>{{ $lang === 'en' ? 'Bonus received' : 'সর্বশেষ বোনাস' }}: ৳{{ number_format($latestReferralBonus->amount, 2) }}</span>
+                            @if($latestReferralLoan)
+                                <span> · {{ number_format((float) $latestReferralLoan->referral_bonus_rate, 2) }}% {{ $lang === 'en' ? 'of loan profit' : 'লোনের লাভের ওপর' }}</span>
+                            @endif
+                        </div>
+                    @else
+                        <div class="loan-meta" style="margin-top:8px">{{ $lang === 'en' ? 'No referral bonus has been credited yet. When a referred loan is approved, the bonus will appear here.' : 'এখনো কোনো রেফারেন্স বোনাস জমা হয়নি। রেফারেন্সের লোন অনুমোদিত হলে বোনাস এখানে দেখা যাবে।' }}</div>
+                    @endif
+                </div>
+            </div>
+
 
             {{-- Recent Transactions --}}
             <div class="card">
@@ -131,7 +181,7 @@
 
                 @forelse($recentTransactions as $tx)
                     @php
-                        $isDeposit = in_array($tx->type, ['deposit', 'monthly_savings']);
+                        $isDeposit = in_array($tx->type, ['deposit', 'monthly_savings', 'referral_bonus']);
                         $iconBg    = $isDeposit ? 'rgba(52,211,153,0.12)' : 'rgba(248,113,113,0.12)';
                         $icon      = $isDeposit ? '⬆️' : '⬇️';
                         $amtColor  = $isDeposit ? 'var(--green)' : 'var(--red)';
@@ -140,6 +190,7 @@
                         $typeLabel = match($tx->type) {
                             'deposit'                  => ($lang === 'en' ? 'Deposit'          : 'জমা'),
                             'monthly_savings'          => ($lang === 'en' ? 'Monthly Savings'  : 'মাসিক সঞ্চয়'),
+                            'referral_bonus'           => ($lang === 'en' ? 'Referral Bonus'   : 'রেফারেন্স বোনাস'),
                             'withdraw', 'withdrawal'   => ($lang === 'en' ? 'Withdrawal'       : 'উত্তোলন'),
                             'loan_installment'         => ($lang === 'en' ? 'Loan Installment' : 'ঋণ কিস্তি'),
                             default                    => $tx->type,
@@ -153,7 +204,10 @@
                                 <div class="tx-date">{{ \Carbon\Carbon::parse($tx->transaction_date)->format('d M Y') }}</div>
                             </div>
                         </div>
-                        <div class="tx-amount" style="color:{{ $amtColor }}">{{ $prefix }}৳{{ number_format($tx->amount, 0) }}</div>
+                        <div style="text-align:right">
+                            <div class="tx-amount" style="color:{{ $amtColor }}">{{ $prefix }}৳{{ number_format($tx->amount, 0) }}</div>
+                            <a class="tx-receipt-link" href="{{ route('member.transactions.receipt', $tx) }}">{{ $lang === 'en' ? 'View receipt' : 'রসিদ দেখুন' }}</a>
+                        </div>
                     </div>
                 @empty
                     <div class="no-data">{{ $lang === 'en' ? 'No transactions' : 'কোনো লেনদেন নেই' }}</div>

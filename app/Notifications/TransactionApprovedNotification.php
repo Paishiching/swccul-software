@@ -29,20 +29,42 @@ class TransactionApprovedNotification extends Notification implements ShouldQueu
 
     public function toMail($notifiable)
     {
-        $type = $this->transaction->type === 'deposit' ? 'Deposit' : 'Withdrawal';
+        $type = match ($this->transaction->type) {
+            'deposit' => 'Share deposit',
+            'monthly_savings' => 'Savings deposit',
+            'share_penalty' => 'Share penalty payment',
+            'loan_penalty' => 'Loan penalty payment',
+            'withdraw' => 'Withdrawal',
+            default => 'Transaction',
+        };
 
-        return (new MailMessage)
+        $mail = (new MailMessage)
             ->subject('SWCCU — Your Transaction Has Been Approved')
             ->greeting("Dear {$notifiable->name},")
             ->line("Your {$type} request of ৳{$this->transaction->amount} has been successfully approved.")
-            ->line("Receipt Number: {$this->transaction->receipt_number}")
-            ->line("Current Balance: ৳{$this->transaction->balance_after}")
-            ->salutation('Regards, SWCCU');
+            ->line("Receipt Number: {$this->transaction->receipt_number}");
+
+        if ($this->transaction->balance_after !== null) {
+            $mail->line("Current Balance: ৳{$this->transaction->balance_after}");
+        }
+
+        return $mail->salutation('Regards, SWCCU');
     }
 
     public function toSms($notifiable)
     {
-        $type = $this->transaction->type === 'deposit' ? 'Deposit' : 'Withdrawal';
-        return "SWCCU: Your {$type} of ৳{$this->transaction->amount} has been approved. Current Balance: ৳{$this->transaction->balance_after}";
+        $type = match ($this->transaction->type) {
+            'deposit' => 'Share deposit',
+            'monthly_savings' => 'Savings deposit',
+            'share_penalty' => 'Share penalty payment',
+            'loan_penalty' => 'Loan penalty payment',
+            'withdraw' => 'Withdrawal',
+            default => 'Transaction',
+        };
+        $message = "SWCCU: Your {$type} of ৳{$this->transaction->amount} has been approved. Receipt: {$this->transaction->receipt_number}";
+        if ($this->transaction->balance_after !== null) {
+            $message .= " Balance: ৳{$this->transaction->balance_after}";
+        }
+        return $message;
     }
 }

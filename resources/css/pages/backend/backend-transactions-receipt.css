@@ -135,6 +135,9 @@
                 background:var(--bg3);flex-wrap:wrap;gap:8px;
             }
             .receipt-footer-text{font-size:11px;color:var(--text3)}
+            .approval-stamp{margin-top:10px;padding:8px 10px;border:1px solid rgba(63,185,80,.25);border-radius:var(--r);background:var(--green-bg);font-size:10px;color:var(--green);line-height:1.5}
+            .approval-stamp i{margin-right:5px}
+            .approval-stamp strong{font-weight:700}
 
             /* Empty / Not found */
             .empty-receipt{text-align:center;padding:40px 20px}
@@ -157,4 +160,91 @@
                     border:1px solid #ddd !important;
                     background:#f8f8f8 !important;
                 }
+            }
+
+            .offline-receipt-table{width:100%;border-collapse:collapse;margin:18px 0 12px;background:#fff;color:#222;font-size:12px}
+            .offline-receipt-table th,.offline-receipt-table td{border:1px solid #9aa3ad;padding:9px 10px;text-align:left}
+            .offline-receipt-table th:last-child,.offline-receipt-table td:last-child{text-align:right;white-space:nowrap}
+            .offline-receipt-table tfoot th{font-weight:800;background:#f4f6f8}
+            .amount-words{padding:10px 0;color:#222;font-size:12px;border-bottom:1px solid #c7cdd3}
+            .receipt-signatures{display:flex;justify-content:space-between;gap:30px;padding:30px 4px 12px;color:#333;font-size:11px}
+            .receipt-signatures span{width:38%;padding-top:7px;border-top:1px solid #555;text-align:center}
+            .receipt-signatures .collector-signature{position:relative;padding-top:7px}
+            .collector-signature img{position:absolute;width:min(190px,100%);height:58px;object-fit:contain;left:50%;bottom:calc(100% - 13px);transform:translateX(-50%);pointer-events:none}
+            @media print{
+                .receipt-wrap{background:#fff!important;color:#111!important;border:1px solid #aaa!important;border-radius:0!important;box-shadow:none!important}
+                .receipt-header{background:#fff!important;color:#111!important;border-bottom:2px solid #1f6d47!important}
+                .receipt-org{color:#154c35!important}.receipt-org-sub{color:#444!important;opacity:1!important}
+                .receipt-title,.receipt-number{color:#111!important;background:transparent!important}
+                .receipt-body{padding:14px 18px!important}.receipt-footer{background:#fff!important}
+                .collector-signature img{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+                @page{size:A5 portrait;margin:10mm}
+            }
+
+            /* Receipt branding and responsive action layout */
+            .receipt-brand{display:flex;align-items:center;gap:14px;position:relative;z-index:1;min-width:0}
+            .receipt-logo{display:block;width:108px;height:108px;flex:0 0 108px;object-fit:cover;border:3px solid rgba(255,255,255,.82);border-radius:50%;background:#fff;padding:2px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+            .receipt-org{max-width:620px;line-height:1.5}
+            .receipt-org-sub{margin-bottom:0;line-height:1.5}
+            .receipt-title-row{position:relative;z-index:1;margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.22)}
+            .receipt-title{display:inline-flex;align-items:center;gap:7px}
+            .receipt-number{white-space:nowrap}
+            .receipt-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap}
+            .receipt-actions .btn-search,.receipt-actions .btn-print{min-height:40px}
+            .receipt-wrap{box-shadow:0 8px 24px rgba(31,41,55,.08)}
+            .loan-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:-4px 0 18px}
+            .loan-summary-item{display:flex;flex-direction:column;gap:7px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg3);min-width:0}
+            .loan-summary-item span{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.02em}
+            .loan-summary-item strong{font-size:14px;font-family:var(--mono);color:var(--text);overflow-wrap:anywhere}
+            .loan-summary-item.loan-paid{border-color:rgba(63,185,80,.3);background:var(--green-bg)}
+            .loan-summary-item.loan-paid strong{color:var(--green)}
+            .loan-summary-item.loan-remaining{border-color:rgba(248,81,73,.25);background:var(--red-bg)}
+            .loan-summary-item.loan-remaining strong{color:var(--red)}
+            @media(max-width:600px){
+                .content{padding:10px!important;overflow-x:hidden}
+                .page-header{align-items:center}
+                .section-card{border-radius:12px}
+                .section-body{padding:12px}
+                .f-row{gap:8px}
+                .f-col{min-width:0!important}
+                .receipt-wrap{width:100%;min-width:0;border-radius:12px}
+                .receipt-header{padding:16px}
+                .receipt-logo{width:82px;height:82px;flex-basis:82px}
+                .receipt-brand{gap:10px}
+                .receipt-org{font-size:13px}
+                .receipt-org-sub{font-size:10px}
+                .receipt-title-row{align-items:flex-start;flex-direction:column}
+                .receipt-body{padding:16px}
+                .amount-strip{padding:11px 12px}
+                .amount-val{font-size:22px}
+                .detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+                .detail-item{min-width:0;overflow-wrap:anywhere}
+                .detail-item .dv{overflow-wrap:anywhere}
+                .offline-receipt-table{font-size:11px;table-layout:fixed}
+                .offline-receipt-table th,.offline-receipt-table td{padding:7px 6px;overflow-wrap:anywhere}
+                .receipt-signatures{gap:14px;padding:36px 4px 12px}
+                .receipt-signatures span{width:46%;font-size:10px}
+                .collector-signature img{width:min(150px,100%);height:48px}
+                .receipt-footer{padding:10px 14px}
+                .receipt-footer-text{font-size:10px}
+                .approval-stamp{font-size:9px;overflow-wrap:anywhere}
+                .loan-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+                .loan-summary-item{padding:10px}
+                .loan-summary-item strong{font-size:12px}
+                .receipt-actions{justify-content:stretch}
+                .receipt-actions>*{flex:1 1 auto}
+                .receipt-actions .btn-search,.receipt-actions .btn-print{min-width:0;padding:9px 10px;font-size:12px}
+            }
+            @media(max-width:380px){
+                .detail-grid{grid-template-columns:1fr}
+                .receipt-brand{align-items:flex-start}
+                .receipt-logo{width:70px;height:70px;flex-basis:70px}
+                .receipt-org{font-size:12px}
+                .receipt-actions{flex-direction:column;align-items:stretch}
+                .receipt-actions>*{width:100%}
+                .receipt-signatures{gap:8px}
+            }
+            @media print{
+                .loan-summary-item{background:#fff!important;border-color:#aaa!important;break-inside:avoid}
+                .loan-summary-item.loan-paid strong,.loan-summary-item.loan-remaining strong{color:#111!important}
             }

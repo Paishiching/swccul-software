@@ -11,11 +11,11 @@ class Loan extends Model
 
     protected $fillable = [
         'loan_id', 'member_id', 'borrower_type',
-        'external_name', 'external_phone', 'external_nid', 'external_address',
-        'principal_amount', 'interest_rate',
+        'external_name', 'external_phone', 'external_nid', 'identity_document_type', 'identity_document_path', 'applicant_photo_path', 'external_address', 'public_application_token',
+        'principal_amount', 'interest_rate', 'profit_rate_basis', 'referrer_member_id', 'referral_bonus_rate', 'referral_bonus_amount', 'referral_transaction_id',
         'duration_months', 'monthly_installment', 'total_payable',
         'paid_amount', 'remaining_amount', 'status', 'purpose',
-        'guarantor_name', 'guarantor_phone', 'approved_date',
+        'guarantor_name', 'guarantor_phone', 'guarantor_member_id', 'requested_disbursement_method', 'requested_disbursement_account', 'approved_date',
         'disburse_date', 'due_date', 'approved_by', 'remarks',
     ];
 
@@ -40,6 +40,21 @@ class Loan extends Model
     public function approvedBy()
     {
         return $this->belongsTo(\App\Models\User::class, 'approved_by');
+    }
+
+    public function referrer()
+    {
+        return $this->belongsTo(Member::class, 'referrer_member_id')->withTrashed();
+    }
+
+    public function guarantorMember()
+    {
+        return $this->belongsTo(Member::class, 'guarantor_member_id')->withTrashed();
+    }
+
+    public function referralTransaction()
+    {
+        return $this->belongsTo(Transaction::class, 'referral_transaction_id');
     }
 
     // ── Borrower Helpers ───────────────────────────────────
@@ -88,6 +103,18 @@ class Loan extends Model
             'interest'            => round($interest, 2),
             'total_payable'       => round($total, 2),
             'monthly_installment' => $monthly,
+        ];
+    }
+
+    /** Calculate a flat percentage applied once to the full loan term. */
+    public static function calculateInstallmentForTerm(float $principal, float $termRate, int $months): array
+    {
+        $profit = round($principal * $termRate / 100, 2);
+        $total = round($principal + $profit, 2);
+        return [
+            'interest' => $profit,
+            'total_payable' => $total,
+            'monthly_installment' => $months > 0 ? round($total / $months, 2) : 0,
         ];
     }
     public static function generateReceiptNumber(): string
@@ -148,6 +175,12 @@ class Loan extends Model
     {
         return $this->hasMany(LoanInstallment::class);
     }
+
+    public function disbursementTransaction()
+    {
+        return $this->hasOne(Transaction::class)->where('type', 'loan_disburse')->latestOfMany();
+    }
+
     public function generateInstallments(): void
     {
         if ($this->installments()->exists()) {

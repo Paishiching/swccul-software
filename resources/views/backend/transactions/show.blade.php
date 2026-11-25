@@ -48,7 +48,7 @@
             </div>
             <div class="meta-item">
                 <div class="meta-item-label" data-bn="সদস্য" data-en="Member">সদস্য</div>
-                <div class="meta-item-val">{{ $transaction->member->name }}</div>
+                <div class="meta-item-val">{{ $transaction->member?->name ?? $transaction->loan?->external_name ?? '—' }}</div>
             </div>
             <div class="meta-item">
                 <div class="meta-item-label" data-bn="পরিমাণ" data-en="Amount">পরিমাণ</div>
@@ -113,23 +113,25 @@
             <div class="section-body">
                 <div class="info-row">
                     <span class="info-row-label">সদস্য আইডি</span>
-                    <span class="info-row-val mono">{{ $transaction->member->member_id }}</span>
+                    <span class="info-row-val mono">{{ $transaction->member?->member_id ?? $transaction->loan?->loan_id ?? '—' }}</span>
                 </div>
                 <div class="info-row">
                     <span class="info-row-label">নাম</span>
-                    <span class="info-row-val">{{ $transaction->member->name }}</span>
+                    <span class="info-row-val">{{ $transaction->member?->name ?? $transaction->loan?->external_name ?? '—' }}</span>
                 </div>
-                @if($transaction->member->phone)
+                @if($transaction->member?->phone || $transaction->loan?->external_phone)
                     <div class="info-row">
                         <span class="info-row-label">ফোন</span>
-                        <span class="info-row-val mono">{{ $transaction->member->phone }}</span>
+                        <span class="info-row-val mono">{{ $transaction->member?->phone ?? $transaction->loan?->external_phone }}</span>
                     </div>
                 @endif
-                <div class="balance-box" style="margin-top:10px">
-                    <i class="fas fa-wallet"></i>
-                    <span data-bn="বর্তমান সঞ্চয় ব্যালেন্স:" data-en="Current Savings Balance:">বর্তমান সঞ্চয় ব্যালেন্স:</span>
-                    <strong>৳{{ number_format($transaction->member->savings_balance, 0) }}</strong>
-                </div>
+                @if($transaction->member)
+                    <div class="balance-box" style="margin-top:10px">
+                        <i class="fas fa-wallet"></i>
+                        <span data-bn="বর্তমান সঞ্চয় ব্যালেন্স:" data-en="Current Savings Balance:">বর্তমান সঞ্চয় ব্যালেন্স:</span>
+                        <strong>৳{{ number_format($transaction->member->savings_balance, 0) }}</strong>
+                    </div>
+                @endif
             </div>
         </div>
 
@@ -195,6 +197,12 @@
                         <span class="info-row-val mono">{{ $transaction->reference }}</span>
                     </div>
                 @endif
+                @if($transaction->approved_by && $transaction->approver)
+                    <div class="info-row">
+                        <span class="info-row-label">অনুমোদন করেছেন</span>
+                        <span class="info-row-val">{{ $transaction->approver->name }} · {{ $transaction->approved_at?->format('d M Y, h:i A') }}</span>
+                    </div>
+                @endif
                 <div class="info-row">
                     <span class="info-row-label">স্ট্যাটাস</span>
                     <span class="info-row-val">
@@ -216,6 +224,20 @@
                 @endif
             </div>
         </div>
+
+        @if($transaction->payment_proof)
+            <div class="section-card">
+                <div class="section-head">
+                    <i class="fas fa-image"></i>
+                    <span>পেমেন্টের প্রমাণ</span>
+                </div>
+                <div class="section-body">
+                    <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($transaction->payment_proof) }}" target="_blank" rel="noopener">
+                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($transaction->payment_proof) }}" alt="পেমেন্টের প্রমাণ" style="display:block;max-width:100%;max-height:520px;object-fit:contain;border:1px solid var(--border);border-radius:var(--r)">
+                    </a>
+                </div>
+            </div>
+        @endif
 
         {{-- Note --}}
         <div class="section-card">

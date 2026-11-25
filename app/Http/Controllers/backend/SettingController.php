@@ -24,10 +24,31 @@ class SettingController extends Controller
             'logo_login'   => 'nullable|image|mimes:png,jpg,jpeg,svg,webp|max:2048',
             'logo_favicon' => 'nullable|image|mimes:png,jpg,jpeg,ico,svg|max:512',
             'logo_dark'    => 'nullable|image|mimes:png,jpg,jpeg,svg,webp|max:2048',
+            'member_loan_profit_rate' => 'nullable|numeric|min:0|max:50',
+            'external_loan_profit_rate' => 'nullable|numeric|min:0|max:50',
+            'loan_referral_bonus_rate' => 'nullable|numeric|min:0|max:100',
+            'member_loan_term_rates' => 'required|array|min:1',
+            'member_loan_term_rates.*.months' => 'required|integer|min:1|max:120|distinct',
+            'member_loan_term_rates.*.rate' => 'required|numeric|min:0|max:100',
+            'external_loan_term_rates' => 'required|array|min:1',
+            'external_loan_term_rates.*.months' => 'required|integer|min:1|max:120|distinct',
+            'external_loan_term_rates.*.rate' => 'required|numeric|min:0|max:100',
         ]);
 
+        foreach ([
+            'member_loan_term_rates' => 'member_loan_term_profit_rates',
+            'external_loan_term_rates' => 'external_loan_term_profit_rates',
+        ] as $inputKey => $settingKey) {
+            $rates = [];
+            foreach ($request->input($inputKey, []) as $row) {
+                $rates[(int) $row['months']] = (float) $row['rate'];
+            }
+            ksort($rates);
+            Setting::set($settingKey, json_encode($rates));
+        }
+
         // ── টেক্সট/সিলেক্ট ফিল্ড সেভ করুন (ফাইল ইনপুট বাদ দিয়ে) ──
-        foreach ($request->except(array_merge(['_token'], $this->logoKeys)) as $key => $value) {
+        foreach ($request->except(array_merge(['_token', 'member_loan_term_rates', 'external_loan_term_rates'], $this->logoKeys)) as $key => $value) {
             Setting::set($key, $value);
         }
 

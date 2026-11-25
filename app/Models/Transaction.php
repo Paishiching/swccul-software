@@ -12,9 +12,9 @@ class Transaction extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'txn_id', 'member_id', 'type', 'amount', 'balance_after',
+        'txn_id', 'member_id', 'loan_id', 'type', 'amount', 'balance_after',
         'status', 'payment_method', 'reference', 'payment_proof',
-        'reject_reason', 'note', 'created_by', 'requested_by',
+        'reject_reason', 'note', 'created_by', 'requested_by', 'approved_by', 'approved_at',
         'transaction_date', 'receipt_number',
     ];
 
@@ -22,6 +22,7 @@ class Transaction extends Model
         'amount'           => 'decimal:2',
         'balance_after'    => 'decimal:2',
         'transaction_date' => 'date',
+        'approved_at'      => 'datetime',
     ];
 
     // ── Relationships ──────────────────────────────────────
@@ -35,9 +36,19 @@ class Transaction extends Model
         return $this->belongsTo(\App\Models\User::class, 'created_by');
     }
 
+    public function approver()
+    {
+        return $this->belongsTo(\App\Models\User::class, 'approved_by');
+    }
+
     public function requester()
     {
         return $this->belongsTo(Member::class, 'requested_by');
+    }
+
+    public function loan()
+    {
+        return $this->belongsTo(Loan::class);
     }
 
     // ── Accessors ─────────────────────────────────────────
@@ -51,6 +62,9 @@ class Transaction extends Model
         'loan_disburse'    => 'ঋণ বিতরণ',
         'admission_fee'    => 'ভর্তি ফি',
         'profit'           => 'লভ্যাংশ',
+        'referral_bonus'   => 'রেফারেল বোনাস',
+        'loan_penalty'     => 'লোনের জরিমানা',
+        'share_penalty'    => 'শেয়ারের জরিমানা',
         default            => $this->type,
            };
     }
@@ -62,7 +76,7 @@ class Transaction extends Model
         'withdraw'      => 'tx-type withdraw',
         'loan_disburse' => 'tx-type loan',
         'admission_fee' => 'tx-type admission',
-        'profit'        => 'tx-type profit',
+        'profit', 'referral_bonus', 'loan_penalty', 'share_penalty' => 'tx-type profit',
         default         => 'tx-type saving',
        };
       return "<span class=\"{$cls}\">{$this->type_label}</span>";

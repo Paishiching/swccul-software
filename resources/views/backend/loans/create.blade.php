@@ -51,7 +51,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('backend.loans.store') }}">
+        <form method="POST" action="{{ route('backend.loans.store') }}" enctype="multipart/form-data">
             @csrf
 
             {{-- ══ BORROWER TYPE TOGGLE ══ --}}
@@ -129,24 +129,57 @@
                             </div>
                         </div>
                         <div class="f-row" style="margin-bottom:0">
-                            <div class="f-col">
-                                <label class="f-label">
-                                    <span data-bn="জাতীয় পরিচয়পত্র নম্বর" data-en="National ID">জাতীয় পরিচয়পত্র নম্বর</span>
-                                </label>
-                                <input type="text" name="external_nid" value="{{ old('external_nid') }}"
-                                       class="f-input" inputmode="numeric"
-                                       data-placeholder-bn="NID নম্বর" data-placeholder-en="NID number"
-                                       placeholder="NID নম্বর">
-                            </div>
-                            <div class="f-col">
-                                <label class="f-label">
-                                    <span data-bn="ঠিকানা" data-en="Address">ঠিকানা</span>
-                                </label>
+                            <div class="f-col full">
+                                <label class="f-label"><span data-bn="ঠিকানা" data-en="Address">ঠিকানা</span></label>
                                 <input type="text" name="external_address" value="{{ old('external_address') }}"
                                        class="f-input"
                                        data-placeholder-bn="পূর্ণ ঠিকানা" data-placeholder-en="Full address"
                                        placeholder="পূর্ণ ঠিকানা">
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-head"><i class="fas fa-file-upload"></i><span>লোনের ডকুমেন্ট</span></div>
+                <div class="section-body">
+                    <p style="color:var(--text3);font-size:12px;margin-bottom:12px">সদস্য বা বহিরাগত—দুই ধরনের লোনেই পরিচয়পত্র/প্রয়োজনীয় কাগজের ছবি অথবা PDF দিতে পারবেন।</p>
+                    <div class="f-row">
+                        <div class="f-col">
+                            <label class="f-label">ডকুমেন্টের ধরন</label>
+                            <select name="identity_document_type" class="f-input f-select">
+                                <option value="nid" {{ old('identity_document_type', 'nid') === 'nid' ? 'selected' : '' }}>জাতীয় পরিচয়পত্র (NID)</option>
+                                <option value="birth_certificate" {{ old('identity_document_type') === 'birth_certificate' ? 'selected' : '' }}>জন্ম নিবন্ধন</option>
+                                <option value="other" {{ old('identity_document_type') === 'other' ? 'selected' : '' }}>অন্যান্য ডকুমেন্ট</option>
+                            </select>
+                        </div>
+                        <div class="f-col">
+                            <label class="f-label">ছবি অথবা PDF আপলোড</label>
+                            <input type="file" name="identity_document" class="f-input" accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf">
+                            <small style="color:var(--text3)">JPG, PNG অথবা PDF; সর্বোচ্চ ১০ MB।</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-head"><i class="fas fa-user-friends"></i><span>রেফারেন্স ও বোনাস</span></div>
+                <div class="section-body">
+                    <p style="color:var(--text3);font-size:12px;margin-bottom:12px">লোন অনুমোদনের সময় মোট লাভ থেকে নির্ধারিত শতাংশ রেফারেন্স সদস্যের হিসাবে জমা হবে।</p>
+                    <div class="f-row">
+                        <div class="f-col">
+                            <label class="f-label">রেফারেন্স সদস্য</label>
+                            <select name="referrer_member_id" class="f-input f-select">
+                                <option value="">রেফারেন্স নেই</option>
+                                @foreach($referrers as $referrer)
+                                    <option value="{{ $referrer->id }}" {{ old('referrer_member_id') == $referrer->id ? 'selected' : '' }}>{{ $referrer->member_id }} — {{ $referrer->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="f-col">
+                            <label class="f-label">লাভের ওপর বোনাস (%)</label>
+                            <input type="number" name="referral_bonus_rate" value="{{ old('referral_bonus_rate', $referralBonusRate) }}" min="0" max="100" step="0.01" class="f-input" placeholder="যেমন ২ বা ৫">
                         </div>
                     </div>
                 </div>
@@ -173,12 +206,13 @@
                         </div>
                         <div class="f-col">
                             <label class="f-label">
-                                <span data-bn="সুদের হার (% বার্ষিক)" data-en="Interest Rate (% Yearly)">সুদের হার (% বার্ষিক)</span>
+                                <span data-bn="মুনাফার হার (% বার্ষিক)" data-en="Profit Rate (% Yearly)">মুনাফার হার (% বার্ষিক)</span>
                                 <span class="req"> *</span>
                             </label>
 
                             <input type="number" name="interest_rate" id="rate"
-                                   value="{{ old('interest_rate', 10) }}"
+                                   value="{{ old('interest_rate', $memberProfitRate) }}"
+                                   data-member-rate="{{ $memberProfitRate }}" data-external-rate="{{ $externalProfitRate }}"
                                    min="0" max="50" step="0.01" required
                                    class="f-input" placeholder="10"
                                    oninput="calculate()">
@@ -370,6 +404,11 @@
             document.getElementById('borrowerTypeInput').value = type;
 
             const isMember = type === 'member';
+            const rateInput = document.getElementById('rate');
+            if (!rateInput.dataset.userChanged) {
+                rateInput.value = isMember ? rateInput.dataset.memberRate : rateInput.dataset.externalRate;
+                calculate();
+            }
 
             document.getElementById('btnMember').classList.toggle('active', isMember);
             document.getElementById('btnExternal').classList.toggle('active', !isMember);
@@ -387,6 +426,9 @@
             extName.required   = !isMember;
             extPhone.required  = !isMember;
         }
+        document.getElementById('rate').addEventListener('input', function () {
+            this.dataset.userChanged = '1';
+        });
 
         // ── Duration Unit Converter ──
         let lastUnit = 'month';

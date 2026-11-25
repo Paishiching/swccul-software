@@ -10,7 +10,7 @@
 
             /* ── Top Bar ── */
             .page-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px;flex-wrap:wrap}
-            .btn-new{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:var(--blue);border:none;border-radius:var(--r);font-size:13px;font-weight:600;color:#fff;text-decoration:none;transition:background .15s;white-space:nowrap}
+            .btn-new{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:var(--blue);border:none;border-radius:var(--r);font-size:13px;font-weight:600;color:#fff;text-decoration:none;transition:background .15s;white-space:nowrap;cursor:pointer;font-family:inherit}
             .btn-new:hover{background:#1a6fd8}
 
             /* ── Filter ── */
