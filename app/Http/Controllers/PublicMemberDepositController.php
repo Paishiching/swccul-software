@@ -115,7 +115,7 @@ class PublicMemberDepositController extends Controller
             ]));
 
         return redirect()->route('public-deposits.receipt', $transaction->public_receipt_token)
-            ->with('success', 'জমার অনুরোধ সফলভাবে পাঠানো হয়েছে। কমিটি অনুমোদন করলে সদস্যের হিসাবে যোগ হবে।');
+            ->with('success', 'আপনার জমা সফলভাবে পাঠানো হয়েছে। কমিটি অনুমোদন করলে সদস্যের হিসাবে যোগ হবে।');
     }
 
     public function receipt(string $token)

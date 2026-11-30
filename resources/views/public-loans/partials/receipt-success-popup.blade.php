@@ -1,7 +1,10 @@
 @if(session('success'))
 @php
     $isPaymentReceipt = request()->routeIs('public-loan-payments.receipt');
-    $successTitle = $isPaymentReceipt ? 'অভিনন্দন! আপনার পেমেন্ট সফলভাবে জমা হয়েছে' : 'অভিনন্দন! আপনার আবেদন জমা হয়েছে';
+    $isDepositReceipt = request()->routeIs('public-deposits.receipt');
+    $successBadge = $isPaymentReceipt ? 'PAYMENT SUCCESSFUL' : ($isDepositReceipt ? 'DEPOSIT SUCCESSFUL' : 'REQUEST RECEIVED');
+    $successTitle = $isPaymentReceipt ? 'অভিনন্দন! আপনার পেমেন্ট সফলভাবে জমা হয়েছে' : ($isDepositReceipt ? 'অভিনন্দন! আপনার জমা সফলভাবে পাঠানো হয়েছে' : 'অভিনন্দন! আপনার আবেদন জমা হয়েছে');
+    $actionWord = $isPaymentReceipt ? 'পেমেন্ট' : ($isDepositReceipt ? 'জমা' : 'আবেদন');
 @endphp
 <style>
 .receipt-success-popup{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(9,20,38,.64);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
@@ -23,12 +26,12 @@
 <div class="receipt-success-popup" id="receiptSuccessPopup" role="dialog" aria-modal="true" aria-labelledby="receiptSuccessTitle">
     <div class="receipt-success-card">
         <div class="receipt-success-icon" aria-hidden="true">✓</div>
-        @if($isPaymentReceipt)<span class="receipt-success-badge">PAYMENT SUCCESSFUL</span>@endif
+        <span class="receipt-success-badge">{{ $successBadge }}</span>
         <h2 id="receiptSuccessTitle">{{ $successTitle }}</h2>
         <p>{{ session('success') }}</p>
         <div class="receipt-success-note">
             <strong>দয়া করে একটু মনে রাখবেন</strong>
-            পেজটি রিফ্রেশ করবেন না বা একই পেমেন্ট আবার জমা দেবেন না — তাতে দুইবার পেমেন্ট হিসেবে যেতে পারে। এই রসিদের লিংকটি সংরক্ষণ করুন, পরে যেকোনো সময় এখান থেকে অবস্থা দেখতে পারবেন।
+            পেজটি রিফ্রেশ করবেন না বা একই {{ $actionWord }} আবার জমা দেবেন না — তাতে দুইবার হিসেবে যেতে পারে। এই রসিদের লিংকটি সংরক্ষণ করুন, পরে যেকোনো সময় এখান থেকে অবস্থা দেখতে পারবেন।
         </div>
         <div class="receipt-success-actions">
             <button type="button" onclick="closeReceiptSuccess()">রসিদ দেখুন</button>

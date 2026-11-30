@@ -167,12 +167,23 @@ function leaveDepositPage() {
     document.addEventListener('click', event => {
         if (!results.contains(event.target) && event.target !== search) closeResults();
     });
-    document.querySelector('.deposit-form').addEventListener('submit', event => {
+    let depositSubmitting = false;
+    const depositForm = document.querySelector('.deposit-form');
+    depositForm.addEventListener('submit', event => {
         if (!hiddenId.value || !phone.value) {
             event.preventDefault();
             hint.textContent = 'অনুরোধ পাঠাতে তালিকা থেকে নিবন্ধিত সদস্য নির্বাচন করুন।';
             hint.classList.add('field-error');
             search.focus();
+            return;
+        }
+        if (depositSubmitting) { event.preventDefault(); return; }
+        depositSubmitting = true;
+        const submitButton = depositForm.querySelector('button[type="submit"]');
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.dataset.originalLabel = submitButton.innerHTML;
+            submitButton.innerHTML = 'পাঠানো হচ্ছে… ⏳';
         }
     });
 })();

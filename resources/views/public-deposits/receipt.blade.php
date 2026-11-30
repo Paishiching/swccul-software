@@ -20,5 +20,6 @@
     <div class="receipt-actions"><a class="btn-light" href="{{ route('member.login') }}">সদস্য লগইন</a><a class="btn-light" href="{{ route('public-deposits.create') }}">আরও জমা দিন</a><button class="btn-light" type="button" onclick="saveDepositImage(event)">ছবি সংরক্ষণ</button><button class="btn-primary" type="button" onclick="window.print()">রসিদ PDF / প্রিন্ট</button></div>
     <p class="receipt-help">অনুরোধের অবস্থা পরে দেখতে এই পৃষ্ঠার লিংকটি সংরক্ষণ করুন। সদস্য পোর্টালে লগইন করলে জমার ইতিহাসও দেখতে পারবেন।</p>
 </main>
+@include('public-loans.partials.receipt-success-popup')
 <script src="{{ asset('assets/js/html2canvas.min.js') }}"></script><script>async function saveDepositImage(event){const button=event.currentTarget;const receipt=document.getElementById('depositReceipt');button.disabled=true;receipt.classList.add('receipt-export-mode');try{const canvas=await html2canvas(receipt,{scale:2,backgroundColor:'#fff',useCORS:true});const link=document.createElement('a');link.download='deposit-receipt-{{ $transaction->receipt_number }}.png';link.href=canvas.toDataURL('image/png');link.click()}catch(error){alert('ছবি তৈরি করা যায়নি। প্রিন্ট অপশন থেকে PDF সংরক্ষণ করুন।')}finally{receipt.classList.remove('receipt-export-mode');button.disabled=false}}</script>
 </body></html>
