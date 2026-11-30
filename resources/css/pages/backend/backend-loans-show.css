@@ -32,11 +32,16 @@
             .info-row:first-child{padding-top:0}
             .info-key{font-size:12px;color:var(--text3);font-weight:600;white-space:nowrap;min-width:130px;flex-shrink:0}
             .info-val{font-size:13px;color:var(--text);font-weight:500;text-align:right;word-break:break-word}
-            .info-val .doc-link{display:inline-flex;flex-direction:column;align-items:flex-end;gap:6px;color:var(--blue);text-decoration:none;font-weight:600}
-            .info-val .doc-thumb{display:block;width:132px;height:84px;object-fit:cover;border:1px solid var(--border);border-radius:9px;background:var(--bg3);box-shadow:0 2px 8px #1b365414;transition:transform .15s ease,box-shadow .15s ease}
-            .info-val .doc-thumb-photo{width:96px;height:96px}
-            .info-val .doc-link:hover .doc-thumb{transform:scale(1.02);box-shadow:0 6px 16px #1b365426}
-            @media(max-width:420px){.info-key{min-width:100px}.info-val{font-size:12px}.info-val .doc-thumb{width:112px;height:72px}.info-val .doc-thumb-photo{width:84px;height:84px}}
+            .info-val .doc-link{display:inline-flex;flex-direction:column;align-items:flex-end;gap:5px;color:var(--blue);text-decoration:none;font-weight:600;font-size:12px}
+            .info-val .doc-thumb{display:block;width:92px;height:58px;object-fit:cover;border:1px solid var(--border);border-radius:8px;background:var(--bg3);box-shadow:0 2px 8px #1b365414;transition:transform .15s ease,box-shadow .15s ease;cursor:zoom-in}
+            .info-val .doc-thumb-photo{width:58px;height:58px}
+            .info-val .doc-link:hover .doc-thumb{transform:scale(1.03);box-shadow:0 6px 16px #1b365426}
+            @media(max-width:420px){.info-key{min-width:100px}.info-val{font-size:12px}.info-val .doc-thumb{width:84px;height:52px}.info-val .doc-thumb-photo{width:52px;height:52px}}
+            .img-viewer-overlay{z-index:2000;background:rgba(6,14,26,.85);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+            .img-viewer{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:min(94vw,920px);max-height:92vh}
+            .img-viewer img{display:block;max-width:100%;max-height:calc(92vh - 44px);object-fit:contain;border-radius:10px;background:#fff;box-shadow:0 22px 70px #0008}
+            .img-viewer-close{position:absolute;top:-12px;right:-12px;width:34px;height:34px;border-radius:50%;border:0;background:#fff;color:#182338;font-size:14px;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 14px #0005;z-index:2}
+            .img-viewer-open{color:#dbe7f6;font-size:12px;text-decoration:underline;text-underline-offset:2px}
 
             /* ── Two-col layout for info sections ── */
             .two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}

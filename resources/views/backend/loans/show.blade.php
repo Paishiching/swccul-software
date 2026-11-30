@@ -677,6 +677,17 @@
             </div>
         @endif
 
+        {{-- Image viewer --}}
+        <div class="modal-overlay img-viewer-overlay" id="imgViewer">
+            <div class="img-viewer">
+                <button type="button" class="img-viewer-close" aria-label="বন্ধ করুন" onclick="closeImgViewer()">
+                    <i class="fas fa-times"></i>
+                </button>
+                <img id="imgViewerImg" src="" alt="">
+                <a class="img-viewer-open" id="imgViewerLink" href="#" target="_blank" rel="noopener">মূল ফাইল নতুন ট্যাবে খুলুন</a>
+            </div>
+        </div>
+
     </div>
 
     <script>
@@ -685,7 +696,9 @@
             document.body.style.overflow = 'hidden';
         }
         function closePayModal() {
-            document.getElementById('payModal').classList.remove('open');
+            const el = document.getElementById('payModal');
+            if (!el) return;
+            el.classList.remove('open');
             document.body.style.overflow = '';
         }
         document.getElementById('payModal')?.addEventListener('click', function(e){
@@ -697,16 +710,47 @@
             document.body.style.overflow = 'hidden';
         }
         function closeRejectModal() {
-            document.getElementById('rejectModal').classList.remove('open');
+            const el = document.getElementById('rejectModal');
+            if (!el) return;
+            el.classList.remove('open');
             document.body.style.overflow = '';
         }
         // Close on overlay click
         document.getElementById('rejectModal')?.addEventListener('click', function(e){
             if (e.target === this) closeRejectModal();
         });
+        // Image viewer
+        function openImgViewer(src, alt) {
+            const modal = document.getElementById('imgViewer');
+            if (!modal) return;
+            const img = document.getElementById('imgViewerImg');
+            img.src = src;
+            img.alt = alt || '';
+            document.getElementById('imgViewerLink').href = src;
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeImgViewer() {
+            const modal = document.getElementById('imgViewer');
+            if (!modal) return;
+            modal.classList.remove('open');
+            document.getElementById('imgViewerImg').src = '';
+            document.body.style.overflow = '';
+        }
+        document.getElementById('imgViewer')?.addEventListener('click', function(e){
+            if (e.target === this) closeImgViewer();
+        });
+        document.querySelectorAll('.doc-link').forEach(function(link){
+            link.addEventListener('click', function(e){
+                const thumb = link.querySelector('img');
+                if (!thumb) return;
+                e.preventDefault();
+                openImgViewer(link.getAttribute('href'), thumb.alt);
+            });
+        });
         // Close on Escape
         document.addEventListener('keydown', function(e){
-            if (e.key === 'Escape') { closeRejectModal(); closePayModal(); }
+            if (e.key === 'Escape') { closeRejectModal(); closePayModal(); closeImgViewer(); }
         });
     </script>
 
