@@ -175,12 +175,22 @@
             partialAmount.setCustomValidity('');
         }
     });
+    let paymentSubmitting = false;
+    const submitPaymentButton = document.getElementById('submitPayment');
     document.getElementById('publicPaymentForm').addEventListener('submit', event => {
         if (!loanId.value || !borrowerName.value || !borrowerPhone.value) {
             event.preventDefault();
             message.textContent = 'আগে সার্চ করে তালিকা থেকে আপনার লোন নির্বাচন করুন।';
             message.className = 'field-help search-message error';
             loanSearch.focus();
+            return;
+        }
+        if (paymentSubmitting) { event.preventDefault(); return; }
+        paymentSubmitting = true;
+        if (submitPaymentButton) {
+            submitPaymentButton.disabled = true;
+            submitPaymentButton.dataset.originalLabel = submitPaymentButton.innerHTML;
+            submitPaymentButton.innerHTML = '<span aria-hidden="true">⏳</span> পাঠানো হচ্ছে…';
         }
     });
     clearSelection();

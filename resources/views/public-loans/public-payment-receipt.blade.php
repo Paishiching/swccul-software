@@ -14,4 +14,5 @@
     <div class="invoice-actions"><a class="secondary-button" href="{{ route('external-loans.login') }}">গ্রাহক লগইন</a><button class="secondary-button" type="button" onclick="savePublicPaymentReceipt(event)">ছবি সংরক্ষণ</button><button class="primary-button" type="button" onclick="window.print()">রসিদ PDF / প্রিন্ট</button></div>
     <p class="public-receipt-help">এই রসিদের লিংক সংরক্ষণ করলে পরে অনুমোদনের অবস্থা দেখতে পারবেন।</p>
 </main>
+@include('public-loans.partials.receipt-success-popup')
 <script src="{{ asset('assets/js/html2canvas.min.js') }}"></script><script>async function savePublicPaymentReceipt(event){const button=event.currentTarget;button.disabled=true;try{const canvas=await html2canvas(document.getElementById('loanInvoice'),{scale:2,backgroundColor:'#fff',useCORS:true});const link=document.createElement('a');link.download='loan-payment-receipt-{{ $transaction->receipt_number }}.png';link.href=canvas.toDataURL('image/png');link.click()}catch(error){alert('ছবি তৈরি করা যায়নি। প্রিন্ট অপশন থেকে PDF হিসেবে সংরক্ষণ করুন।')}finally{button.disabled=false}}</script></body></html>

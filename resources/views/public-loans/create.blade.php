@@ -195,9 +195,19 @@
     });
     memberSearch.addEventListener('focus', () => { if (memberSearch.value.trim().length >= 2) memberSearch.dispatchEvent(new Event('input')); });
     document.querySelectorAll('.borrower-option').forEach(button => button.addEventListener('click', () => setType(button.dataset.borrower)));
+    let submitting = false;
+    const submitButton = form.querySelector('.submit-button');
     form.addEventListener('submit', event => {
         if (typeInput.value === 'member' && !memberId.value) {
             event.preventDefault(); memberSearch.focus(); memberResults.hidden = false;
+            return;
+        }
+        if (submitting) { event.preventDefault(); return; }
+        submitting = true;
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.dataset.originalLabel = submitButton.innerHTML;
+            submitButton.innerHTML = 'পাঠানো হচ্ছে… <span>⏳</span>';
         }
     });
     const update = () => {

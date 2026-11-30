@@ -91,6 +91,7 @@
     </div>
 </main>
 @if($portalAccount)</main></div>@endif
+@include('public-loans.partials.receipt-success-popup')
 <script src="{{ asset('assets/js/html2canvas.min.js') }}"></script>
 <script>
 async function saveApplicationReceiptImage(event) {
