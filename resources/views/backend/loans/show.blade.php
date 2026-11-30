@@ -5,7 +5,8 @@
 @section('content')
     <div class="content">
 
-            <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-loans-show.css') }}">
+            @php $loansShowCss = public_path('resources/css/pages/backend/backend-loans-show.css'); @endphp
+            <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-loans-show.css') }}?v={{ file_exists($loansShowCss) ? filemtime($loansShowCss) : '1' }}">
 
         {{-- ═══════════════════════════════════════════════
              PAGE HEADER
