@@ -209,15 +209,31 @@
                             </div>
                         @endif
                         @if($loan->identity_document_path)
+                            @php
+                                $docExt = strtolower(pathinfo($loan->identity_document_path, PATHINFO_EXTENSION));
+                                $docIsImage = in_array($docExt, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true);
+                            @endphp
                             <div class="info-row">
                                 <span class="info-key">{{ match($loan->identity_document_type) { 'nid' => 'NID', 'birth_certificate' => 'জন্ম নিবন্ধন', default => 'লোন ডকুমেন্ট' } }}</span>
-                                <span class="info-val"><a href="{{ route('backend.loans.identity-document', $loan) }}" target="_blank" rel="noopener">ছবি / ডকুমেন্ট দেখুন</a></span>
+                                <span class="info-val">
+                                    <a class="doc-link" href="{{ route('backend.loans.identity-document', $loan) }}" target="_blank" rel="noopener">
+                                        @if($docIsImage)
+                                            <img class="doc-thumb" src="{{ route('backend.loans.identity-document', $loan) }}" alt="পরিচয়পত্র / ডকুমেন্ট" loading="lazy">
+                                        @endif
+                                        <span>ছবি / ডকুমেন্ট দেখুন</span>
+                                    </a>
+                                </span>
                             </div>
                         @endif
                         @if($loan->applicant_photo_path)
                             <div class="info-row">
                                 <span class="info-key">আবেদনকারীর ছবি</span>
-                                <span class="info-val"><a href="{{ route('backend.loans.applicant-photo', $loan) }}" target="_blank" rel="noopener">ছবি দেখুন</a></span>
+                                <span class="info-val">
+                                    <a class="doc-link" href="{{ route('backend.loans.applicant-photo', $loan) }}" target="_blank" rel="noopener">
+                                        <img class="doc-thumb doc-thumb-photo" src="{{ route('backend.loans.applicant-photo', $loan) }}" alt="আবেদনকারীর ছবি" loading="lazy">
+                                        <span>ছবি দেখুন</span>
+                                    </a>
+                                </span>
                             </div>
                         @endif
                         @if($loan->requested_disbursement_method)

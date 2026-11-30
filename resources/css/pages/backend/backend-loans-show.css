@@ -32,7 +32,11 @@
             .info-row:first-child{padding-top:0}
             .info-key{font-size:12px;color:var(--text3);font-weight:600;white-space:nowrap;min-width:130px;flex-shrink:0}
             .info-val{font-size:13px;color:var(--text);font-weight:500;text-align:right;word-break:break-word}
-            @media(max-width:420px){.info-key{min-width:100px}.info-val{font-size:12px}}
+            .info-val .doc-link{display:inline-flex;flex-direction:column;align-items:flex-end;gap:6px;color:var(--blue);text-decoration:none;font-weight:600}
+            .info-val .doc-thumb{display:block;width:132px;height:84px;object-fit:cover;border:1px solid var(--border);border-radius:9px;background:var(--bg3);box-shadow:0 2px 8px #1b365414;transition:transform .15s ease,box-shadow .15s ease}
+            .info-val .doc-thumb-photo{width:96px;height:96px}
+            .info-val .doc-link:hover .doc-thumb{transform:scale(1.02);box-shadow:0 6px 16px #1b365426}
+            @media(max-width:420px){.info-key{min-width:100px}.info-val{font-size:12px}.info-val .doc-thumb{width:112px;height:72px}.info-val .doc-thumb-photo{width:84px;height:84px}}
 
             /* ── Two-col layout for info sections ── */
             .two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}

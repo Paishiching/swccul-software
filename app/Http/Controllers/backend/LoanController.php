@@ -155,7 +155,9 @@ class LoanController extends Controller
     {
         abort_unless($loan->identity_document_path && Storage::disk('local')->exists($loan->identity_document_path), 404);
 
-        return Storage::disk('local')->download($loan->identity_document_path);
+        return response()->file(Storage::disk('local')->path($loan->identity_document_path), [
+            'Content-Disposition' => 'inline',
+        ]);
     }
 
     public function applicantPhoto(Loan $loan)
