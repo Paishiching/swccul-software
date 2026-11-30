@@ -24,12 +24,23 @@ use App\Http\Controllers\member\MemberAuthController;
 use App\Http\Controllers\member\MemberPortalController;
 use App\Http\Controllers\PublicLoanRequestController;
 use App\Http\Controllers\ExternalLoanPortalController;
+use App\Http\Controllers\PublicMemberDepositController;
+use App\Http\Controllers\PublicExternalLoanPaymentController;
 
 
 // ── Member Utility (No Auth needed) ────────────────────
 Route::get('/loan-request', [PublicLoanRequestController::class, 'create'])->name('public-loans.create');
+Route::get('/loan-request/members', [PublicLoanRequestController::class, 'searchMembers'])->middleware('throttle:30,1')->name('public-loans.members');
 Route::post('/loan-request', [PublicLoanRequestController::class, 'store'])->middleware('throttle:10,1')->name('public-loans.store');
 Route::get('/loan-request/{token}/receipt', [PublicLoanRequestController::class, 'receipt'])->where('token', '[A-Za-z0-9]+')->name('public-loans.receipt');
+Route::get('/member-deposit', [PublicMemberDepositController::class, 'create'])->name('public-deposits.create');
+Route::get('/member-deposit/members', [PublicMemberDepositController::class, 'searchMembers'])->middleware('throttle:30,1')->name('public-deposits.members');
+Route::post('/member-deposit', [PublicMemberDepositController::class, 'store'])->middleware('throttle:10,1')->name('public-deposits.store');
+Route::get('/member-deposit/receipt/{token}', [PublicMemberDepositController::class, 'receipt'])->where('token', '[A-Za-z0-9]{64}')->name('public-deposits.receipt');
+Route::get('/loan-payment', [PublicExternalLoanPaymentController::class, 'create'])->name('public-loan-payments.create');
+Route::get('/loan-payment/search', [PublicExternalLoanPaymentController::class, 'search'])->middleware('throttle:12,1')->name('public-loan-payments.search');
+Route::post('/loan-payment', [PublicExternalLoanPaymentController::class, 'store'])->middleware('throttle:5,1')->name('public-loan-payments.store');
+Route::get('/loan-payment/receipt/{token}', [PublicExternalLoanPaymentController::class, 'receipt'])->where('token', '[A-Za-z0-9]{64}')->name('public-loan-payments.receipt');
 Route::get('/loan-portal/login', [ExternalLoanPortalController::class, 'loginForm'])->name('external-loans.login');
 Route::post('/loan-portal/login', [ExternalLoanPortalController::class, 'login'])->middleware('throttle:6,1')->name('external-loans.login.post');
 Route::get('/loan-portal/{token}', fn () => redirect()->route('external-loans.login'))->where('token', '[A-Za-z0-9]{64}')->name('external-loans.legacy-link');

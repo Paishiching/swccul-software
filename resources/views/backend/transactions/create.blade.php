@@ -22,8 +22,21 @@
                     <h2 style="font-size:15px;font-weight:700;color:var(--text)" data-bn="নতুন লেনদেন" data-en="New Transaction">নতুন লেনদেন</h2>
                     <p style="font-size:11px;color:var(--text3)" data-bn="সকল তথ্য সঠিকভাবে পূরণ করুন" data-en="Fill all information correctly">সকল তথ্য সঠিকভাবে পূরণ করুন</p>
                 </div>
+                <button type="button" class="btn-search" onclick="copyPublicDepositLink(this)" data-link="{{ route('public-deposits.create') }}"><i class="fas fa-link"></i> পাবলিক জমার লিংক কপি</button>
             </div>
         </div>
+        <script>
+            async function copyPublicDepositLink(button) {
+                const link = button.dataset.link;
+                try {
+                    await navigator.clipboard.writeText(link);
+                } catch (error) {
+                    const field = document.createElement('textarea'); field.value = link; document.body.appendChild(field); field.select(); document.execCommand('copy'); field.remove();
+                }
+                const original = button.innerHTML; button.innerHTML = '<i class="fas fa-check"></i> লিংক কপি হয়েছে';
+                setTimeout(() => button.innerHTML = original, 2200);
+            }
+        </script>
 
         {{-- Validation Errors --}}
         @if($errors->any())

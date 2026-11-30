@@ -178,41 +178,67 @@
                     </div>
                 </div>
 
-                {{-- Recent Transactions --}}
-                <div class="panel">
+                {{-- Share deposit status --}}
+                <div class="panel" style="padding:14px">
+                    <div class="panel-title" style="margin-bottom:12px"><i class="fas fa-calendar-check"></i> সদস্যের জমার অবস্থা</div>
+                    <div class="mini-grid-3">
+                        <div class="mini-stat">
+                            <div class="mini-stat-label">সর্বশেষ জমার মাস পর্যন্ত</div>
+                            <div class="mini-stat-value c-blue" style="font-size:15px">{{ $lastShareDeposit?->transaction_date?->format('F Y') ?? 'জমা নেই' }}</div>
+                        </div>
+                        <div class="mini-stat">
+                            <div class="mini-stat-label">সর্বশেষ জমা</div>
+                            <div class="mini-stat-value c-green">{{ $lastShareDeposit ? '৳'.number_format($lastShareDeposit->amount, 0) : '৳০' }}</div>
+                            <small style="color:var(--text3)">{{ $lastShareDeposit?->transaction_date?->format('d M Y') ?? 'জমা নেই' }}</small>
+                        </div>
+                        <div class="mini-stat">
+                            <div class="mini-stat-label">তার আগের জমা</div>
+                            <div class="mini-stat-value c-purple">{{ $previousShareDeposit ? '৳'.number_format($previousShareDeposit->amount, 0) : '৳০' }}</div>
+                            <small style="color:var(--text3)">{{ $previousShareDeposit?->transaction_date?->format('d M Y') ?? 'আগের জমা নেই' }}</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="member-history-tabs" role="tablist" aria-label="সদস্যের জমা ও লোনের তালিকা">
+                    <button type="button" class="member-history-tab active" data-history-tab="deposits" aria-selected="true"><i class="fas fa-piggy-bank"></i> জমার হিসাব</button>
+                    <button type="button" class="member-history-tab" data-history-tab="loans" aria-selected="false"><i class="fas fa-hand-holding-usd"></i> লোনের হিসাব</button>
+                </div>
+
+                {{-- Deposit history --}}
+                <div class="panel member-history-panel" id="depositListPanel" role="tabpanel">
                     <div class="panel-head">
-                        <div class="panel-title"><i class="fas fa-exchange-alt"></i> <span data-bn="সাম্প্রতিক লেনদেন" data-en="Recent Transactions">সাম্প্রতিক লেনদেন</span></div>
+                        <div class="panel-title"><i class="fas fa-piggy-bank"></i> জমার তালিকা <small style="color:var(--text3);font-weight:500">(সর্বশেষ ৫০টি)</small></div>
                         <a href="{{ route('backend.transactions.index', ['member' => $member->id]) }}"
                            class="panel-action" data-bn="সব দেখুন →" data-en="View All →">সব দেখুন →</a>
                     </div>
-                    @if($member->transactions && $member->transactions->count())
+                    @if($depositTransactions->count())
                         <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
-                            <table class="data-table" style="min-width:340px">
+                            <table class="data-table" style="min-width:520px">
                                 <thead>
                                 <tr>
                                     <th data-bn="তারিখ" data-en="Date">তারিখ</th>
                                     <th data-bn="ধরন" data-en="Type">ধরন</th>
                                     <th data-bn="পরিমাণ" data-en="Amount">পরিমাণ</th>
+                                    <th>অবস্থা</th>
                                     <th data-bn="বিবরণ" data-en="Note">বিবরণ</th>
                                 </tr>
                                 </thead>
                                 <tbody>
-                                @foreach($member->transactions as $tx)
+                                @foreach($depositTransactions as $tx)
                                     <tr>
-                                        <td style="font-size:11px;color:var(--text2);white-space:nowrap">{{ $tx->created_at->format('d M Y') }}</td>
+                                        <td style="font-size:11px;color:var(--text2);white-space:nowrap">{{ $tx->transaction_date?->format('d M Y') ?? $tx->created_at->format('d M Y') }}</td>
                                         <td>
                                             @if($tx->type === 'deposit')
-                                                <span class="tx-type deposit"><i class="fas fa-arrow-down" style="font-size:9px"></i> <span data-bn="জমা" data-en="Deposit">জমা</span></span>
-                                            @elseif($tx->type === 'withdraw')
-                                                <span class="tx-type withdraw"><i class="fas fa-arrow-up" style="font-size:9px"></i> <span data-bn="উত্তোলন" data-en="Withdraw">উত্তোলন</span></span>
-                                            @elseif($tx->type === 'loan')
-                                                <span class="tx-type loan"><i class="fas fa-hand-holding-usd" style="font-size:9px"></i> <span data-bn="ঋণ" data-en="Loan">ঋণ</span></span>
+                                                <span class="tx-type deposit"><i class="fas fa-arrow-down" style="font-size:9px"></i> শেয়ার জমা</span>
                                             @else
-                                                <span class="tx-type saving"><i class="fas fa-piggy-bank" style="font-size:9px"></i> {{ $tx->type }}</span>
+                                                <span class="tx-type saving"><i class="fas fa-piggy-bank" style="font-size:9px"></i> মাসিক সঞ্চয়</span>
                                             @endif
                                         </td>
-                                        <td class="{{ in_array($tx->type, ['deposit','saving']) ? 'amount-pos' : 'amount-neg' }}" style="white-space:nowrap">
-                                            {{ in_array($tx->type, ['deposit','saving']) ? '+' : '-' }}৳{{ number_format($tx->amount) }}
+                                        <td class="amount-pos" style="white-space:nowrap">+৳{{ number_format($tx->amount) }}</td>
+                                        <td>
+                                            @if($tx->status === 'paid')<span class="badge paid">অনুমোদিত</span>
+                                            @elseif($tx->status === 'pending')<span class="badge pending">অপেক্ষমাণ</span>
+                                            @else<span class="badge overdue">{{ $tx->status }}</span>@endif
                                         </td>
                                         <td style="font-size:11px;color:var(--text3)">{{ $tx->note ?? '—' }}</td>
                                     </tr>
@@ -223,13 +249,13 @@
                     @else
                         <div style="padding:30px;text-align:center;color:var(--text3);font-size:12px">
                             <i class="fas fa-exchange-alt" style="font-size:22px;display:block;margin-bottom:6px;opacity:.3"></i>
-                            <span data-bn="কোনো লেনদেন নেই" data-en="No transactions yet">কোনো লেনদেন নেই</span>
+                            এখনো কোনো জমার তথ্য নেই
                         </div>
                     @endif
                 </div>
 
                 {{-- Loans --}}
-                <div class="panel">
+                <div class="panel member-history-panel" id="loanListPanel" role="tabpanel" style="display:none">
                     <div class="panel-head">
                         <div class="panel-title"><i class="fas fa-hand-holding-usd"></i> <span data-bn="ঋণের তালিকা" data-en="Loan List">ঋণের তালিকা</span></div>
                         <a href="{{ route('backend.loans.index', ['member' => $member->id]) }}"
@@ -277,5 +303,27 @@
         </div>
 
     </div>
+
+    <style>
+        .member-history-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+        .member-history-tab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg2);color:var(--text2);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+        .member-history-tab:hover{border-color:var(--blue);color:var(--blue)}
+        .member-history-tab.active{border-color:var(--blue);background:var(--blue);color:#fff}
+        @media(max-width:479px){.member-history-tabs{gap:7px}.member-history-tab{padding:9px 7px;font-size:11px}}
+    </style>
+    <script>
+        document.querySelectorAll('[data-history-tab]').forEach((button) => {
+            button.addEventListener('click', () => {
+                const showDeposits = button.dataset.historyTab === 'deposits';
+                document.getElementById('depositListPanel').style.display = showDeposits ? '' : 'none';
+                document.getElementById('loanListPanel').style.display = showDeposits ? 'none' : '';
+                document.querySelectorAll('[data-history-tab]').forEach((tab) => {
+                    const selected = tab === button;
+                    tab.classList.toggle('active', selected);
+                    tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+                });
+            });
+        });
+    </script>
 
 @endsection

@@ -17,6 +17,7 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <a href="{{ route('backend.loans.collect') }}" class="btn-new"><i class="fas fa-money-check-alt" style="font-size:11px"></i> <span data-bn="লোন আদায় / রসিদ" data-en="Loan collection / receipts">লোন আদায় / রসিদ</span></a>
                 <button type="button" class="btn-new" id="copyPublicLoanLink" data-url="{{ route('public-loans.create') }}"><i class="fas fa-link" style="font-size:11px"></i> <span data-bn="পাবলিক আবেদন লিংক কপি" data-en="Copy public application link">পাবলিক আবেদন লিংক কপি</span></button>
+                <button type="button" class="btn-new" id="copyPublicLoanPaymentLink" data-url="{{ route('public-loan-payments.create') }}"><i class="fas fa-link" style="font-size:11px"></i> <span data-bn="বহিরাগত কিস্তি জমার লিংক কপি" data-en="Copy external installment payment link">বহিরাগত কিস্তি জমার লিংক কপি</span></button>
                 <a href="{{ route('backend.loans.create') }}" class="btn-new"><i class="fas fa-plus" style="font-size:11px"></i> <span data-bn="নতুন ঋণ আবেদন" data-en="New loan application">নতুন ঋণ আবেদন</span></a>
             </div>
         </div>
@@ -183,6 +184,14 @@
                             <td>
                                 <div style="font-weight:600">{{ $loan->borrower_name }}</div>
                                 <div style="font-size:11px;color:var(--text3)">{{ $loan->borrower_type==='member' ? optional($loan->member)->member_id : $loan->external_phone }}</div>
+                                @if($loan->requested_disbursement_method)
+                                    <div style="font-size:10px;color:var(--blue);margin-top:3px;line-height:1.4">
+                                        <i class="fas fa-wallet" style="font-size:9px"></i>
+                                        <span data-bn="টাকা নেওয়ার মাধ্যম" data-en="Disbursement">টাকা নেওয়ার মাধ্যম</span>:
+                                        <strong>{{ ['bkash' => 'bKash', 'nagad' => 'Nagad', 'bank' => 'Bank'][$loan->requested_disbursement_method] ?? $loan->requested_disbursement_method }}</strong>
+                                        @if($loan->requested_disbursement_account)<span> · {{ $loan->requested_disbursement_account }}</span>@endif
+                                    </div>
+                                @endif
                             </td>
                             <td>
                                 @if($loan->borrower_type==='external')
@@ -255,6 +264,14 @@
                                 <div class="loan-card-id">{{ $loan->loan_id }}</div>
                                 <div class="loan-card-name">{{ $loan->borrower_name }}</div>
                                 <div class="loan-card-sub">{{ $loan->disburse_date?->format('d M Y') ?? '—' }}</div>
+                                @if($loan->requested_disbursement_method)
+                                    <div class="loan-card-payment-method">
+                                        <i class="fas fa-wallet"></i>
+                                        <span data-bn="টাকা নেওয়ার মাধ্যম" data-en="Disbursement">টাকা নেওয়ার মাধ্যম</span>:
+                                        <strong>{{ ['bkash' => 'bKash', 'nagad' => 'Nagad', 'bank' => 'Bank'][$loan->requested_disbursement_method] ?? $loan->requested_disbursement_method }}</strong>
+                                        @if($loan->requested_disbursement_account)<span> · {{ $loan->requested_disbursement_account }}</span>@endif
+                                    </div>
+                                @endif
                             </div>
                             <span class="badge {{ $b['class'] }}"><i class="fas {{ $b['icon'] }}" style="font-size:9px"></i> <span data-bn="{{ $b['bn'] }}" data-en="{{ $b['en'] }}">{{ $b['bn'] }}</span></span>
                         </div>
@@ -359,6 +376,15 @@
             try {
                 await navigator.clipboard.writeText(url);
                 alert('পাবলিক লোন আবেদন লিংক কপি হয়েছে। এখন আবেদনকারীর সঙ্গে শেয়ার করুন।');
+            } catch (error) {
+                window.prompt('এই লিংকটি কপি করে শেয়ার করুন:', url);
+            }
+        });
+        document.getElementById('copyPublicLoanPaymentLink').addEventListener('click', async function () {
+            const url = this.dataset.url;
+            try {
+                await navigator.clipboard.writeText(url);
+                alert('বহিরাগত লোন কিস্তি জমার লিংক কপি হয়েছে। আবেদনকারীর সঙ্গে শেয়ার করুন।');
             } catch (error) {
                 window.prompt('এই লিংকটি কপি করে শেয়ার করুন:', url);
             }

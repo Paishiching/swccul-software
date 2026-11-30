@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>বহিরাগত লোন আবেদন</title>
-    <link rel="stylesheet" href="{{ asset('resources/css/pages/public/public-loan-request.css') }}">
+    <title>লোন আবেদন</title>
+    <link rel="stylesheet" href="{{ asset('resources/css/pages/public/public-loan-request.css') }}?v={{ @filemtime(public_path('resources/css/pages/public/public-loan-request.css')) ?: '1' }}">
     @if($portalCustomer)<link rel="stylesheet" href="{{ asset('resources/css/pages/public/external-loan-portal.css') }}"><link rel="stylesheet" href="{{ asset('resources/css/pages/public/external-loan-shell.css') }}">@endif
 </head>
 <body>
@@ -16,7 +16,7 @@
 @endphp
 @if($portalCustomer)
 <div class="portal-layout">
-    @include('public-loans.partials.sidebar', ['active' => 'dashboard'])
+    @include('public-loans.partials.sidebar', ['active' => 'dashboard', 'account' => $portalCustomer])
     <main class="portal-main"><div class="portal-shell"><header class="portal-header"><button class="mobile-menu-button" type="button" onclick="document.body.classList.toggle('sidebar-open')">☰</button><span class="top-title">নতুন লোনের আবেদন</span><a class="secondary-button" href="{{ route('external-loans.dashboard') }}">ড্যাশবোর্ড</a></header></div>
 @endif
 <main class="public-shell">
@@ -26,17 +26,32 @@
     </header>
 
     <div class="public-heading">
-        <div><span class="eyebrow">অনলাইন আবেদন</span><h1>বহিরাগত লোনের আবেদন</h1><p>তথ্য পূরণ করে আবেদন জমা দিন। আবেদনটি যাচাই ও অনুমোদনের জন্য সমিতিতে পাঠানো হবে।</p></div>
+        <div><span class="eyebrow">অনলাইন আবেদন</span><h1>লোনের আবেদন</h1><p>সদস্য অথবা বহিরাগত হিসেবে আবেদন জমা দিন। আবেদনটি যাচাই ও অনুমোদনের জন্য সমিতিতে পাঠানো হবে।</p></div>
         <div class="step-pill"><b>১</b> তথ্য দিন <i>›</i> <b>২</b> রসিদ নিন</div>
     </div>
-
-    <div class="notice"><b>জেনে রাখুন:</b> এই ফর্ম জমা দিলে আবেদন তৈরি হবে, লোন অনুমোদন বা টাকা বিতরণ হবে না। কমিটি অনুমোদনের পরই লোন চূড়ান্ত হবে।</div>
 
     <form class="request-card" method="POST" action="{{ route('public-loans.store') }}" enctype="multipart/form-data">
         @csrf
         <input class="honeypot" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-        <section class="form-section">
+        <section class="form-section borrower-picker">
+            <div class="section-title"><span class="section-icon">👥</span><div><h2>আবেদনকারীর ধরন</h2><p>বহিরাগত অথবা সমিতির সদস্য নির্বাচন করুন</p></div></div>
+            <div class="borrower-options" role="group" aria-label="আবেদনকারীর ধরন">
+                <button type="button" class="borrower-option is-selected" data-borrower="external" aria-pressed="true">● বহিরাগত</button>
+                <button type="button" class="borrower-option" data-borrower="member" aria-pressed="false">▣ সমিতির সদস্য</button>
+            </div>
+            <input type="hidden" name="borrower_type" id="borrowerType" value="{{ old('borrower_type', 'external') }}">
+            <div id="memberApplicantFields" class="member-applicant-fields" hidden>
+                <label class="field"><span>সদস্য খুঁজুন <em>*</em></span><input id="memberSearch" type="search" autocomplete="off" placeholder="সদস্যের নাম, সদস্য আইডি বা মোবাইল নম্বর লিখুন">
+                    <div id="memberResults" class="member-search-results" role="listbox" hidden></div>
+                    @error('member_id')<small class="error">{{ $message }}</small>@enderror
+                </label>
+                <input type="hidden" name="member_id" id="selectedMemberId" value="{{ old('member_id') }}" disabled>
+                <div id="selectedMemberCard" class="selected-member-card" hidden></div>
+            </div>
+        </section>
+
+        <section class="form-section" id="externalApplicantFields">
             <div class="section-title"><span class="section-icon">👤</span><div><h2>আবেদনকারীর তথ্য</h2><p>আপনার পরিচয় ও যোগাযোগের তথ্য দিন</p></div></div>
             <div class="field-grid">
                 <label class="field"><span>NID / জন্ম নিবন্ধন অনুযায়ী পূর্ণ নাম <em>*</em></span><input name="external_name" value="{{ old('external_name', $portalCustomer?->name) }}" maxlength="100" required autocomplete="name" placeholder="পরিচয়পত্র অনুযায়ী আপনার পূর্ণ নাম">@error('external_name')<small class="error">{{ $message }}</small>@enderror</label>
@@ -52,7 +67,7 @@
         <section class="form-section">
             <div class="section-title"><span class="section-icon">৳</span><div><h2>লোনের তথ্য</h2><p>আবেদনের পরিমাণ ও পরিশোধের মেয়াদ দিন</p></div></div>
             <div class="field-grid">
-                <label class="field"><span>কত টাকা লোন চান <em>*</em></span><div class="input-suffix"><span>৳</span><input id="principal" name="principal_amount" type="number" min="100" max="100000000" step="100" value="{{ old('principal_amount') }}" required placeholder="যেমন ৫০,০০০"></div>@error('principal_amount')<small class="error">{{ $message }}</small>@enderror</label>
+                <label class="field"><span>কত টাকা লোন চান <em>*</em></span><div class="input-suffix"><span>৳</span><input id="principal" name="principal_amount" type="number" min="100" max="100000000" step="1" value="{{ old('principal_amount') }}" required placeholder="যেমন ৫০,০০০"></div>@error('principal_amount')<small class="error">{{ $message }}</small>@enderror</label>
                 <label class="field"><span>পরিশোধের মেয়াদ <em>*</em></span><select id="months" name="duration_months" required><option value="">মেয়াদ নির্বাচন করুন</option>@foreach($termRates as $month => $rate)<option value="{{ $month }}" data-rate="{{ $rate }}" @selected(old('duration_months') == $month)>{{ $month }} মাস</option>@endforeach</select>@error('duration_months')<small class="error">{{ $message }}</small>@enderror</label>
                 <label class="field"><span>এই মেয়াদের মুনাফার হার</span><input id="profitRateDisplay" value="—" readonly><small>সমিতি নির্ধারিত হার; আবেদনকারী পরিবর্তন করতে পারবেন না।</small></label>
                 <label class="field"><span>লোন নেওয়ার কারণ <em>*</em></span><input name="purpose" value="{{ old('purpose') }}" maxlength="500" required placeholder="সংক্ষেপে কারণ লিখুন">@error('purpose')<small class="error">{{ $message }}</small>@enderror</label>
@@ -64,7 +79,7 @@
             <p class="estimate-note">এটি প্রাথমিক হিসাব। অনুমোদনের সময় সমিতি চূড়ান্ত পরিমাণ ও শর্ত নিশ্চিত করবে।</p>
         </section>
 
-        <section class="form-section">
+        <section class="form-section" id="referrerSection">
             <div class="section-title"><span class="section-icon">🏦</span><div><h2>লোনের টাকা গ্রহণের তথ্য</h2><p>অনুমোদিত হলে কোন মাধ্যমে টাকা নিতে চান তা দিন</p></div></div>
             <div class="field-grid">
                 <label class="field"><span>টাকা গ্রহণের মাধ্যম <em>*</em></span><select name="requested_disbursement_method" required><option value="">মাধ্যম নির্বাচন করুন</option><option value="bkash" @selected(old('requested_disbursement_method') === 'bkash')>bKash</option><option value="nagad" @selected(old('requested_disbursement_method') === 'nagad')>Nagad</option><option value="bank" @selected(old('requested_disbursement_method') === 'bank')>Bank</option></select>@error('requested_disbursement_method')<small class="error">{{ $message }}</small>@enderror</label>
@@ -75,7 +90,7 @@
         <section class="form-section">
             <div class="section-title"><span class="section-icon">🤝</span><div><h2>রেফারেন্স সদস্য</h2></div></div>
             <div class="field-grid">
-                <label class="field"><span>রেফারেন্স সদস্য <em>*</em></span><select id="referrer" name="referrer_member_id" required><option value="">সদস্য নির্বাচন করুন</option>@foreach($members as $societyMember)<option value="{{ $societyMember->id }}" @selected(old('referrer_member_id') == $societyMember->id)>{{ $societyMember->name_bn ?: $societyMember->name }}</option>@endforeach</select>@error('referrer_member_id')<small class="error">{{ $message }}</small>@enderror</label>
+                <label class="field"><span>রেফারেন্স সদস্য <em id="referrerRequiredMark">*</em></span><select id="referrer" name="referrer_member_id" required><option value="">সদস্য নির্বাচন করুন</option>@foreach($members as $societyMember)<option value="{{ $societyMember->id }}" @selected(old('referrer_member_id') == $societyMember->id)>{{ $societyMember->name_bn ?: $societyMember->name }}</option>@endforeach</select><small>বহিরাগত আবেদনকারীর জন্য একজন সক্রিয় সদস্যের রেফারেন্স আবশ্যক।</small>@error('referrer_member_id')<small class="error">{{ $message }}</small>@enderror</label>
             </div>
         </section>
 
@@ -91,7 +106,100 @@
     const principal = document.getElementById('principal');
     const months = document.getElementById('months');
     const referrer = document.getElementById('referrer');
+    const typeInput = document.getElementById('borrowerType');
+    const memberBox = document.getElementById('memberApplicantFields');
+    const externalBox = document.getElementById('externalApplicantFields');
+    const memberId = document.getElementById('selectedMemberId');
+    const memberSearch = document.getElementById('memberSearch');
+    const memberResults = document.getElementById('memberResults');
+    const selectedCard = document.getElementById('selectedMemberCard');
+    const form = document.querySelector('.request-card');
+    const externalRates = @json($termRates);
+    const memberRates = @json($memberTermRates);
+    const termOptions = @json(old('duration_months'));
+    let searchTimer;
+    let selectedMember = null;
     const format = n => '৳' + Math.round(n).toLocaleString('bn-BD');
+    const setType = type => {
+        const isMember = type === 'member';
+        typeInput.value = isMember ? 'member' : 'external';
+        document.querySelectorAll('.borrower-option').forEach(button => {
+            const selected = button.dataset.borrower === typeInput.value;
+            button.classList.toggle('is-selected', selected);
+            button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+        });
+        memberBox.hidden = !isMember;
+        externalBox.hidden = isMember;
+        externalBox.querySelectorAll('input,select').forEach(input => input.disabled = isMember);
+        memberId.disabled = !isMember;
+        memberId.required = isMember;
+        referrer.required = !isMember;
+        document.getElementById('referrerRequiredMark').hidden = isMember;
+        if (isMember && referrer.value && selectedMember && Number(referrer.value) === Number(selectedMember.id)) referrer.value = '';
+        rebuildTerms(isMember ? memberRates : externalRates);
+    };
+    const rebuildTerms = rates => {
+        const previous = months.value || termOptions;
+        months.innerHTML = '<option value="">মেয়াদ নির্বাচন করুন</option>';
+        Object.entries(rates).forEach(([month, rate]) => {
+            const option = document.createElement('option');
+            option.value = month;
+            option.dataset.rate = rate;
+            option.textContent = `${Number(month).toLocaleString('bn-BD')} মাস`;
+            if (String(previous) === String(month)) option.selected = true;
+            months.appendChild(option);
+        });
+        update();
+    };
+    const chooseMember = member => {
+        clearTimeout(searchTimer);
+        selectedMember = member;
+        memberId.value = member.id;
+        memberSearch.value = `${member.member_id} — ${member.name}`;
+        memberResults.hidden = true;
+        selectedCard.textContent = `নির্বাচিত সদস্য: ${member.name} · ${member.member_id}`;
+        selectedCard.hidden = false;
+    };
+    memberSearch.addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        selectedMember = null; memberId.value = ''; selectedCard.hidden = true;
+        const q = memberSearch.value.trim();
+        if (q.length < 2) { memberResults.hidden = true; memberResults.replaceChildren(); return; }
+        searchTimer = setTimeout(async () => {
+            try {
+                const response = await fetch(`{{ route('public-loans.members') }}?q=${encodeURIComponent(q)}`, { headers: { 'Accept': 'application/json' } });
+                if (!response.ok) throw new Error(`Member search failed with status ${response.status}`);
+                const data = await response.json();
+                if (!Array.isArray(data.members)) throw new Error('Member search response is invalid');
+                memberResults.replaceChildren();
+                data.members.forEach(member => {
+                    const option = document.createElement('button');
+                    option.type = 'button'; option.className = 'member-result'; option.setAttribute('role', 'option');
+                    option.textContent = `${member.member_id} — ${member.name}`;
+                    option.addEventListener('click', () => chooseMember(member));
+                    memberResults.appendChild(option);
+                });
+                if (!data.members.length) {
+                    const empty = document.createElement('div'); empty.className = 'member-result-empty'; empty.textContent = 'কোনো সক্রিয় সদস্য পাওয়া যায়নি।'; memberResults.appendChild(empty);
+                }
+                memberResults.hidden = false;
+            } catch (error) {
+                console.error('Member search failed:', error);
+                const message = document.createElement('div');
+                message.className = 'member-result-empty';
+                message.textContent = 'সদস্য খোঁজা যাচ্ছে না। আবার চেষ্টা করুন।';
+                memberResults.replaceChildren(message);
+                memberResults.hidden = false;
+            }
+        }, 220);
+    });
+    memberSearch.addEventListener('focus', () => { if (memberSearch.value.trim().length >= 2) memberSearch.dispatchEvent(new Event('input')); });
+    document.querySelectorAll('.borrower-option').forEach(button => button.addEventListener('click', () => setType(button.dataset.borrower)));
+    form.addEventListener('submit', event => {
+        if (typeInput.value === 'member' && !memberId.value) {
+            event.preventDefault(); memberSearch.focus(); memberResults.hidden = false;
+        }
+    });
     const update = () => {
         const amount = Number(principal.value) || 0;
         const term = Number(months.value) || 0;
@@ -104,7 +212,7 @@
     principal.addEventListener('input', update);
     months.addEventListener('change', update);
     referrer.addEventListener('change', update);
-    update();
+    setType(typeInput.value === 'member' ? 'member' : 'external');
 })();
 </script>
 </body>

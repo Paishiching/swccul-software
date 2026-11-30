@@ -88,7 +88,24 @@ class MemberController extends Controller
             'loans',
         ]);
 
-        return view('backend.members.show', compact('member'));
+        // Share deposits and monthly savings both count as member deposits.
+        $recentDeposits = $member->transactions()
+            ->whereIn('type', ['deposit', 'monthly_savings'])
+            ->where('status', 'paid')
+            ->orderByDesc('transaction_date')
+            ->orderByDesc('id')
+            ->take(2)
+            ->get();
+        $lastShareDeposit = $recentDeposits->get(0);
+        $previousShareDeposit = $recentDeposits->get(1);
+        $depositTransactions = $member->transactions()
+            ->whereIn('type', ['deposit', 'monthly_savings'])
+            ->orderByDesc('transaction_date')
+            ->orderByDesc('id')
+            ->take(50)
+            ->get();
+
+        return view('backend.members.show', compact('member', 'lastShareDeposit', 'previousShareDeposit', 'depositTransactions'));
     }
 
     // ── Edit ───────────────────────────────────────────────

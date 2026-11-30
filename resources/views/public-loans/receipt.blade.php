@@ -6,51 +6,120 @@
     <title>লোন আবেদন রসিদ — {{ $loan->loan_id }}</title>
     <link rel="stylesheet" href="{{ asset('resources/css/pages/public/public-loan-request.css') }}">
     @if($portalAccount)<link rel="stylesheet" href="{{ asset('resources/css/pages/public/external-loan-portal.css') }}"><link rel="stylesheet" href="{{ asset('resources/css/pages/public/external-loan-shell.css') }}">@endif
+    <style>
+        .loan-application-receipt{max-width:780px;margin:0 auto;background:#fff;color:#172033;border:1px solid #d9e1ec;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px #10254a12}
+        .loan-application-receipt .receipt-brand{display:flex;align-items:center;gap:16px;padding:20px 24px;background:#1769d2;color:#fff}
+        .loan-application-receipt .receipt-brand img{width:70px;height:70px;object-fit:contain;border-radius:50%;background:#fff}
+        .loan-application-receipt .receipt-brand strong,.loan-application-receipt .receipt-brand span{display:block;color:#fff}
+        .loan-application-receipt .receipt-brand strong{font-size:17px}.loan-application-receipt .receipt-brand span{font-size:12px;margin-top:5px;opacity:.85}
+        .loan-application-receipt .receipt-title{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 24px;border-bottom:1px solid #e4eaf2}
+        .loan-application-receipt .receipt-title h1{font-size:18px;margin:0 0 5px;color:#172033}.loan-application-receipt .receipt-title p{font-size:12px;margin:0;color:#64748b}
+        .loan-application-receipt .status{padding:7px 11px;border-radius:30px;white-space:nowrap;background:#fff2c9;color:#8a5a00;font-size:11px;font-weight:700}
+        .loan-application-receipt .status.approved{background:#dcfce7;color:#15803d}.loan-application-receipt .status.rejected{background:#fee2e2;color:#b91c1c}
+        .loan-application-receipt .receipt-notice{margin:14px 24px 0;padding:11px 13px;background:#fff7df;border:1px solid #f2d27a;border-radius:9px;font-size:12px;line-height:1.6}
+        .loan-application-receipt .receipt-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0;padding:10px 24px}
+        .loan-application-receipt .receipt-grid>div{min-width:0;padding:11px 8px;border-bottom:1px solid #edf1f6}
+        .loan-application-receipt .receipt-grid dt{font-size:10px;color:#738198}.loan-application-receipt .receipt-grid dd{margin:5px 0 0;font-size:13px;font-weight:700;overflow-wrap:anywhere;color:#172033}
+        .loan-application-receipt .receipt-inline-account{display:block;margin-top:4px;color:#1769d2;font-size:11px}
+        .loan-application-receipt .loan-summary{padding:14px 24px 8px}.loan-application-receipt .loan-summary h2{margin:0 0 9px;font-size:13px;color:#172033}
+        .loan-application-receipt .loan-summary table{width:100%;border-collapse:collapse;font-size:11px}
+        .loan-application-receipt .loan-summary th,.loan-application-receipt .loan-summary td{border:1px solid #ccd6e3;padding:9px 10px;text-align:left}
+        .loan-application-receipt .loan-summary th{background:#f0f3f7;font-weight:700}.loan-application-receipt .loan-summary .amount{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+        .loan-application-receipt .loan-summary tfoot td{font-weight:800;background:#f4f6f9}
+        .loan-application-receipt .member-signatures{display:flex;justify-content:space-between;gap:30px;padding:42px 32px 28px;color:#42516a;font-size:11px}
+        .loan-application-receipt .signature-item{position:relative;width:40%;text-align:center;padding-top:8px;border-top:1px solid #77849a}
+        .loan-application-receipt .signature-item img{position:absolute;width:min(112px,72%);height:48px;object-fit:contain;left:50%;bottom:calc(100% - 10px);transform:translateX(-50%);pointer-events:none}
+        .loan-application-receipt .receipt-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 24px;background:#f4f6f9;color:#8793a4;font-size:10px}
+        .receipt-image-excluded{display:block}.receipt-exporting-image .receipt-image-excluded{display:none!important}
+        .receipt-actions .receipt-close-button{border-color:#fecaca;background:#fff1f2;color:#be123c}
+        @media(max-width:560px){.loan-application-receipt .receipt-brand{padding:15px}.loan-application-receipt .receipt-brand img{width:56px;height:56px}.loan-application-receipt .receipt-brand strong{font-size:13px}.loan-application-receipt .receipt-brand span{font-size:10px}.loan-application-receipt .receipt-title{padding:16px;align-items:flex-start;flex-direction:column}.loan-application-receipt .receipt-grid{padding:8px 14px}.loan-application-receipt .receipt-grid dd{font-size:11px}.loan-application-receipt .receipt-notice{margin:12px 14px 0}.loan-application-receipt .loan-summary{padding:12px 14px 6px}.loan-application-receipt .loan-summary th,.loan-application-receipt .loan-summary td{padding:8px 6px;font-size:10px}.loan-application-receipt .member-signatures{padding:22px 18px 24px}.loan-application-receipt .receipt-foot{padding:12px 14px;align-items:flex-start;flex-direction:column}.receipt-actions{justify-content:center}}
+        @media print{body{background:#fff!important}.public-shell{width:100%;max-width:none;margin:0}.loan-application-receipt{width:100%;max-width:none;border:0;border-radius:0;box-shadow:none}.receipt-actions{display:none!important}.loan-application-receipt .receipt-brand,.loan-application-receipt .receipt-foot{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+    </style>
 </head>
 <body class="receipt-page">
 @php
-    $maskedNid = $loan->external_nid
-        ? str_repeat('•', max(0, strlen($loan->external_nid) - 4)) . substr($loan->external_nid, -4)
-        : 'দেওয়া হয়নি';
-    $referralProfit = max(0, (float) $loan->total_payable - (float) $loan->principal_amount);
-    $referralAmount = round($referralProfit * (float) $loan->referral_bonus_rate / 100, 2);
-    $loanMonths = (int) $loan->duration_months;
-    $durationText = $loanMonths . ' মাস';
+    $identityNumber = $loan->borrower_type === 'external' ? $loan->external_nid : $loan->member?->nid;
+    $maskedNid = $identityNumber ? str_repeat('•', max(0, strlen($identityNumber) - 4)) . substr($identityNumber, -4) : 'দেওয়া হয়নি';
+    $logoPath = \App\Models\Setting::get('logo_main');
+    $logo = $logoPath && \Illuminate\Support\Facades\Storage::disk('public')->exists($logoPath) ? \Illuminate\Support\Facades\Storage::disk('public')->url($logoPath) : asset('assets/logo/society-receipt-logo.jpg');
+    $isDisbursed = in_array($loan->status, ['active', 'overdue', 'completed']);
+    $statusText = $loan->status === 'rejected' ? 'আবেদন বাতিল' : ($isDisbursed ? 'লোন বিতরণ হয়েছে' : 'অনুমোদনের অপেক্ষায়');
+    $methodLabel = ['bkash' => 'bKash', 'nagad' => 'Nagad', 'bank' => 'Bank'][$loan->requested_disbursement_method] ?? ($loan->requested_disbursement_method ?: '—');
+    $applicantName = $loan->borrower_type === 'external' ? $loan->external_name : ($loan->member?->name_bn ?: $loan->member?->name ?: '—');
+    $applicantPhone = $loan->borrower_type === 'external' ? $loan->external_phone : ($loan->member?->phone ?: '—');
+    $loanProfit = max(0, (float) $loan->total_payable - (float) $loan->principal_amount);
 @endphp
 @if($portalAccount)
 <div class="portal-layout">
-    @include('public-loans.partials.sidebar', ['active' => 'dashboard'])
+    @include('public-loans.partials.sidebar', ['active' => 'dashboard', 'account' => $portalAccount])
     <main class="portal-main"><div class="portal-shell"><header class="portal-header"><button class="mobile-menu-button" type="button" onclick="document.body.classList.toggle('sidebar-open')">☰</button><span class="top-title">আবেদন রসিদ</span><a class="secondary-button" href="{{ route('external-loans.dashboard') }}">ড্যাশবোর্ড</a></header></div>
 @endif
 <main class="public-shell receipt-shell">
-    <article class="public-receipt" id="publicReceipt">
+    <article class="public-receipt loan-application-receipt" id="publicReceipt">
         <header class="receipt-brand"><img src="{{ $logo }}" alt="সমিতির লোগো"><div><strong>সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট ইউনিয়ন লিঃ</strong><span>স্থান: ঢেবাপাড়া, কাউখালী, রাঙ্গামাটি পার্বত্য জেলা</span></div></header>
-        <div class="receipt-title"><div><span class="eyebrow">আবেদন জমার প্রমাণ</span><h1>লোন আবেদন রসিদ</h1><p>আবেদন নম্বর: <b>{{ $loan->loan_id }}</b></p></div>
-            @if($loan->status === 'pending')<span class="status pending">যাচাইয়ের অপেক্ষায়</span>@elseif(in_array($loan->status, ['active','overdue','completed']))<span class="status approved">অনুমোদিত</span>@else<span class="status rejected">{{ $loan->status === 'rejected' ? 'অনুমোদিত হয়নি' : ucfirst($loan->status) }}</span>@endif
-        </div>
-        <div class="receipt-notice">
-            @if($loan->status === 'pending')এই রসিদটি আপনার আবেদন জমা হওয়ার প্রমাণ। কমিটি যাচাই ও অনুমোদন না করা পর্যন্ত এটি লোন বিতরণের নিশ্চয়তা নয়।
-            @elseif(in_array($loan->status, ['active','overdue','completed']))আপনার আবেদন অনুমোদিত হয়েছে। লোন বিতরণ ও পরিশোধের চূড়ান্ত রসিদের জন্য সমিতির সঙ্গে যোগাযোগ করুন।
-            @elseআবেদনটি অনুমোদিত হয়নি। বিস্তারিত জানতে সমিতির সঙ্গে যোগাযোগ করুন।@endif
-        </div>
-        <section class="receipt-section"><h2>আবেদনকারীর তথ্য</h2><dl class="receipt-grid">
-            <div><dt>আবেদনকারীর নাম</dt><dd>{{ $loan->external_name }}</dd></div><div><dt>মোবাইল নম্বর</dt><dd>{{ $loan->external_phone }}</dd></div>
-            <div><dt>জাতীয় পরিচয়পত্র</dt><dd>{{ $maskedNid }}</dd></div><div><dt>আবেদনের তারিখ</dt><dd>{{ $loan->created_at?->format('d M Y, h:i A') }}</dd></div>
-            <div><dt>পরিচয়পত্রের ধরন</dt><dd>{{ $loan->identity_document_type === 'birth_certificate' ? 'জন্ম নিবন্ধন' : 'জাতীয় পরিচয়পত্র (NID)' }}</dd></div><div><dt>ডকুমেন্ট</dt><dd>{{ $loan->identity_document_path ? 'আপলোড সম্পন্ন' : 'আপলোড নেই' }}</dd></div>
-            <div><dt>আবেদনকারীর ছবি</dt><dd>{{ $loan->applicant_photo_path ? 'আপলোড সম্পন্ন' : 'আপলোড নেই' }}</dd></div>
-            <div class="wide"><dt>ঠিকানা</dt><dd>{{ $loan->external_address ?: '—' }}</dd></div><div class="wide"><dt>লোন নেওয়ার কারণ</dt><dd>{{ $loan->purpose ?: '—' }}</dd></div>
-        </dl></section>
-        <section class="receipt-section"><h2>লোনের হিসাব</h2><dl class="receipt-grid">
-            <div><dt>আবেদিত লোন</dt><dd>৳{{ number_format($loan->principal_amount, 2) }}</dd></div><div><dt>এই মেয়াদের মুনাফার হার</dt><dd>{{ number_format($loan->interest_rate, 2) }}%</dd></div>
-            <div><dt>মেয়াদ</dt><dd>{{ $durationText }}</dd></div><div><dt>মাসিক কিস্তি</dt><dd>৳{{ number_format($loan->monthly_installment, 2) }}</dd></div>
-            <div><dt>মোট পরিশোধযোগ্য</dt><dd class="emphasis">৳{{ number_format($loan->total_payable, 2) }}</dd></div><div><dt>আবেদনের অবস্থা</dt><dd>@if($loan->status === 'pending')আবেদন জমা হয়েছে · যাচাইয়ের অপেক্ষায় @elseif(in_array($loan->status, ['active','overdue','completed']))অনুমোদিত · {{ $loan->status === 'completed' ? 'পরিশোধ সম্পন্ন' : 'লোন চলমান' }}@elseঅনুমোদিত হয়নি@endif</dd></div>
-            @if($loan->requested_disbursement_method)<div><dt>টাকা গ্রহণের মাধ্যম</dt><dd>{{ ['bkash' => 'bKash', 'nagad' => 'Nagad', 'bank' => 'Bank'][$loan->requested_disbursement_method] ?? $loan->requested_disbursement_method }} · {{ $loan->requested_disbursement_account }}</dd></div>@endif
-            @if($loan->referrer)<div><dt>রেফারেন্স সদস্য</dt><dd>{{ $loan->referrer->name_bn ?: $loan->referrer->name }}</dd></div>@endif
-        </dl></section>
-        <footer class="receipt-foot"><span>এটি সিস্টেমে তৈরি আবেদন রসিদ; মূল আবেদন নম্বরটি সংরক্ষণ করুন।</span><b>{{ $loan->loan_id }}</b></footer>
+        <div class="receipt-title"><div><h1>{{ $isDisbursed ? 'লোন বিতরণের রসিদ' : 'লোন আবেদনের প্রাপ্তি স্বীকার' }}</h1><p>রসিদ নম্বর: <b>{{ $loan->receipt_number ?: $loan->loan_id }}</b></p></div><span class="status {{ $loan->status === 'rejected' ? 'rejected' : ($isDisbursed ? 'approved' : '') }}">{{ $statusText }}</span></div>
+        <div class="receipt-notice receipt-image-excluded">{{ $loan->status === 'rejected' ? ($loan->remarks ?: 'আবেদনটি অনুমোদিত হয়নি। বিস্তারিত জানতে সমিতির সঙ্গে যোগাযোগ করুন।') : ($isDisbursed ? 'লোন আবেদন অনুমোদিত ও বিতরণ হয়েছে। এই রসিদটি আপনার লোনের তথ্য সংরক্ষণের জন্য।' : 'এই রসিদটি আপনার আবেদন জমার প্রমাণ। কমিটি যাচাই ও অনুমোদন না করা পর্যন্ত এটি লোন বিতরণের নিশ্চয়তা নয়।') }}</div>
+        <dl class="receipt-grid">
+            <div><dt>আবেদনকারীর নাম</dt><dd>{{ $applicantName }}</dd></div>
+            <div><dt>{{ $loan->borrower_type === 'external' ? 'আবেদনকারীর মোবাইল' : 'সদস্য আইডি' }}</dt><dd>{{ $loan->borrower_type === 'external' ? $applicantPhone : ($loan->member?->member_id ?: '—') }}</dd></div>
+            <div><dt>আবেদনের ধরন</dt><dd>{{ $loan->borrower_type === 'external' ? 'বহিরাগত লোন' : 'সদস্য লোন' }}</dd></div>
+            <div><dt>লোন নম্বর</dt><dd>{{ $loan->loan_id }}</dd></div>
+            <div><dt>পরিশোধের মেয়াদ</dt><dd>{{ $loan->duration_months }} মাস</dd></div>
+            <div><dt>আবেদনের তারিখ</dt><dd>{{ $loan->created_at?->format('d M Y') }}</dd></div>
+            <div><dt>টাকা গ্রহণের মাধ্যম</dt><dd>{{ $methodLabel }}@if($loan->requested_disbursement_account) · {{ $loan->requested_disbursement_account }}@endif</dd></div>
+            <div><dt>জাতীয় পরিচয়পত্র</dt><dd>{{ $maskedNid }}</dd></div>
+            @if($loan->referrer)<div><dt>রেফারেন্স সদস্য</dt><dd>{{ $loan->referrer->name_bn ?: $loan->referrer->name }} ({{ $loan->referrer->member_id }})</dd></div>@endif
+            <div><dt>লোন নেওয়ার কারণ</dt><dd>{{ $loan->purpose ?: '—' }}</dd></div>
+        </dl>
+        <section class="loan-summary"><h2>লোনের বিবরণ</h2><table>
+            <thead><tr><th>বিবরণ</th><th>তথ্য</th><th class="amount">টাকা</th></tr></thead>
+            <tbody>
+                <tr><td>আবেদিত লোন</td><td>{{ $loan->created_at?->format('d/m/Y') }}</td><td class="amount">৳{{ number_format($loan->principal_amount, 2) }}</td></tr>
+                <tr><td>আনুমানিক মুনাফা ({{ number_format($loan->interest_rate, 2) }}%)</td><td>{{ $loan->duration_months }} মাস</td><td class="amount">৳{{ number_format($loanProfit, 2) }}</td></tr>
+                <tr><td>মাসিক কিস্তি</td><td>প্রতি মাসে</td><td class="amount">৳{{ number_format($loan->monthly_installment, 2) }}</td></tr>
+            </tbody>
+            <tfoot><tr><td colspan="2">মোট পরিশোধযোগ্য</td><td class="amount">৳{{ number_format($loan->total_payable, 2) }}</td></tr></tfoot>
+        </table></section>
+        <div class="member-signatures"><div class="signature-item">আবেদনকারীর স্বাক্ষর</div><div class="signature-item"><img src="{{ asset('assets/signatures/collector-signature.png') }}" alt="আদায়কারীর স্বাক্ষর">আদায়কারীর স্বাক্ষর</div></div>
+        <footer class="receipt-foot"><span>এই রসিদটি সিস্টেমে তৈরি; আবেদন নম্বরটি সংরক্ষণ করুন।</span><b>{{ $loan->loan_id }}</b></footer>
     </article>
-    <div class="receipt-actions"><a href="{{ route('public-loans.create') }}">← নতুন আবেদন</a><button type="button" onclick="window.print()">🖨️ প্রিন্ট / PDF সংরক্ষণ</button></div>
+    <div class="receipt-actions">
+        <a href="{{ $portalAccount ? route('external-loans.dashboard') : route('external-loans.login') }}">▦ ড্যাশবোর্ড</a>
+        <button type="button" onclick="saveApplicationReceiptImage(event)">🖼️ ছবি সংরক্ষণ (PNG)</button>
+        <button type="button" onclick="window.print()">🖨️ প্রিন্ট / PDF সংরক্ষণ</button>
+        <button class="receipt-close-button" type="button" onclick="closeApplicationReceipt()">× বন্ধ</button>
+    </div>
 </main>
 @if($portalAccount)</main></div>@endif
+<script src="{{ asset('assets/js/html2canvas.min.js') }}"></script>
+<script>
+async function saveApplicationReceiptImage(event) {
+    const button = event.currentTarget;
+    const originalText = button.innerHTML;
+    const receipt = document.getElementById('publicReceipt');
+    button.disabled = true;
+    button.textContent = 'ছবি তৈরি হচ্ছে…';
+    try {
+        if (document.fonts?.ready) await document.fonts.ready;
+        receipt.classList.add('receipt-exporting-image');
+        const canvas = await html2canvas(receipt, {scale: Math.min(2, window.devicePixelRatio || 1), backgroundColor: '#fff', useCORS: true, logging: false});
+        const link = document.createElement('a');
+        link.download = 'loan-application-receipt-{{ $loan->loan_id }}.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    } catch (error) {
+        console.error('Could not export the loan application receipt image:', error);
+        alert('ছবি তৈরি করা যায়নি। প্রিন্ট / PDF অপশন থেকে সংরক্ষণ করুন।');
+    } finally {
+        receipt.classList.remove('receipt-exporting-image');
+        button.innerHTML = originalText;
+        button.disabled = false;
+    }
+}
+function closeApplicationReceipt() {
+    window.close();
+    window.setTimeout(() => { if (!window.closed) window.location.href = @json($portalAccount ? route('external-loans.dashboard') : route('external-loans.login')); }, 120);
+}
+</script>
 </body>
 </html>

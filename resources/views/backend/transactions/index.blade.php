@@ -128,7 +128,7 @@
                             <th data-bn="সদস্য" data-en="Member">সদস্য</th>
                             <th data-bn="ধরন" data-en="Type">ধরন</th>
                             <th data-bn="পরিমাণ" data-en="Amount">পরিমাণ</th>
-                            <th data-bn="ব্যালেন্স" data-en="Balance">ব্যালেন্স</th>
+                            <th data-bn="বকেয়া / ব্যালেন্স" data-en="Due / Balance">বকেয়া / ব্যালেন্স</th>
                             <th data-bn="মাধ্যম" data-en="Method">মাধ্যম</th>
                             <th data-bn="স্ট্যাটাস" data-en="Status">স্ট্যাটাস</th>
                             <th data-bn="তারিখ" data-en="Date">তারিখ</th>
@@ -142,6 +142,16 @@
                                 $isMinus = in_array($txn->type, ['withdraw','loan_disburse']);
                                 $amtCls  = $isPlus ? 'amt-plus' : ($isMinus ? 'amt-minus' : 'amt-neutral');
                                 $amtPfx  = $isPlus ? '+' : ($isMinus ? '-' : '');
+                                $isLoanBalanceRow = $txn->loan && in_array($txn->type, ['loan_disburse', 'loan_installment'], true);
+                                $loanDueAmount = $isLoanBalanceRow
+                                    ? max(0, (float) ($txn->loan->remaining_amount ?? ((float) $txn->loan->total_payable - (float) $txn->loan->paid_amount)))
+                                    : null;
+                                $loanPaidAmount = $isLoanBalanceRow ? max(0, (float) $txn->loan->paid_amount) : null;
+                                $senderNumber = null;
+                                if ($txn->note && preg_match('/প্রেরকের নম্বর:\s*([^|]+)/u', $txn->note, $senderMatch)) {
+                                    $senderNumber = trim($senderMatch[1]);
+                                }
+                                $methodLabel = ['bkash' => 'bKash', 'nagad' => 'Nagad', 'bank' => 'ব্যাংক', 'cash' => 'নগদ'][$txn->payment_method] ?? strtoupper((string) $txn->payment_method);
                             @endphp
                             <tr>
                                 <td>
@@ -156,6 +166,7 @@
                                     @if($txn->member)
                                         <div style="font-size:12px;font-weight:600;color:var(--text)">{{ $txn->member->name }}</div>
                                         <div style="font-size:10px;color:var(--text3)">{{ $txn->member->member_id }}</div>
+                                        <div style="font-size:10px;color:var(--text2);margin-top:2px">{{ $senderNumber ? 'প্রেরক: '.$senderNumber.' · ' : '' }}{{ $methodLabel }}</div>
                                     @else
                                         <div style="font-size:12px;font-weight:600;color:var(--red)">
                                             @if($txn->loan?->external_name)
@@ -165,6 +176,7 @@
                                             @endif
                                         </div>
                                         <div style="font-size:10px;color:var(--text3)">ID: {{ $txn->member?->member_id ?? $txn->loan?->loan_id ?? 'N/A' }}</div>
+                                        <div style="font-size:10px;color:var(--text2);margin-top:2px">{{ $senderNumber ? 'প্রেরক: '.$senderNumber.' · ' : '' }}{{ $methodLabel }}</div>
                                     @endif
                                 </td>
                                 <td>{!! $txn->type_badge !!}</td>
@@ -173,7 +185,9 @@
                                 </td>
                                 <td>
                                     <span style="font-family:var(--mono);font-size:12px;color:var(--text2)">
-                                        @if($txn->status === 'pending') অনুমোদনের পর @elseif($txn->balance_after !== null) ৳{{ number_format($txn->balance_after, 0) }} @else — @endif
+                                        @if($txn->status === 'pending') অনুমোদনের পর
+                                        @elseif($isLoanBalanceRow) <span style="font-weight:700"><span style="color:var(--green)">জমা ৳{{ number_format($loanPaidAmount, 0) }}</span><br><span style="color:{{ $loanDueAmount <= 0 ? 'var(--green)' : 'var(--red)' }}">বকেয়া ৳{{ number_format($loanDueAmount, 0) }}{{ $loanDueAmount <= 0 ? ' · সম্পূর্ণ' : '' }}</span></span>
+                                        @elseif($txn->balance_after !== null) ৳{{ number_format($txn->balance_after, 0) }} @else — @endif
                                     </span>
                                 </td>
                                 <td>
@@ -271,6 +285,7 @@
                                         @endif
                                         · {{ $txn->transaction_date->format('d M Y') }}
                                     </div>
+                                    <div class="mob-meta" style="margin-top:2px">{{ $senderNumber ? 'প্রেরক: '.$senderNumber.' · ' : '' }}{{ $methodLabel }}</div>
                                 </div>
                                 <span class="{{ $amtCls }}" style="font-size:15px">{{ $amtPfx }}৳{{ number_format($txn->amount, 0) }}</span>
                             </div>
@@ -323,8 +338,10 @@
                                 </div>
                             </div>
                             <div class="mob-row" style="margin-top:2px">
-                                <span class="mob-label">ব্যালেন্স:</span>
-                                <span class="mob-val">@if($txn->status === 'pending') অনুমোদনের পর @elseif($txn->balance_after !== null) ৳{{ number_format($txn->balance_after, 0) }} @else — @endif</span>
+                                <span class="mob-label">বকেয়া / ব্যালেন্স:</span>
+                                <span class="mob-val">@if($txn->status === 'pending') অনুমোদনের পর
+                                @elseif($isLoanBalanceRow) <span style="font-weight:700"><span style="color:var(--green)">জমা ৳{{ number_format($loanPaidAmount, 0) }}</span><br><span style="color:{{ $loanDueAmount <= 0 ? 'var(--green)' : 'var(--red)' }}">বকেয়া ৳{{ number_format($loanDueAmount, 0) }}{{ $loanDueAmount <= 0 ? ' · সম্পূর্ণ' : '' }}</span></span>
+                                @elseif($txn->balance_after !== null) ৳{{ number_format($txn->balance_after, 0) }} @else — @endif</span>
                             </div>
                         </div>
                     @endforeach

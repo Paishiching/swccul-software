@@ -12,7 +12,7 @@ class Transaction extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'txn_id', 'member_id', 'loan_id', 'type', 'amount', 'balance_after',
+        'txn_id', 'public_receipt_token', 'member_id', 'loan_id', 'type', 'amount', 'balance_after',
         'status', 'payment_method', 'reference', 'payment_proof',
         'reject_reason', 'note', 'created_by', 'requested_by', 'approved_by', 'approved_at',
         'transaction_date', 'receipt_number',

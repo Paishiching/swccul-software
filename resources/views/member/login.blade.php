@@ -7,6 +7,7 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
+    <link rel="icon" type="image/jpeg" href="{{ asset('favicon.ico') }}?v=20261127">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>সদস্য লগইন — সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট ইউনিয়ন লিঃ</title>

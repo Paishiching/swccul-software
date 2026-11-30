@@ -94,3 +94,5 @@
             @media(max-width:640px){
                 div[style*="grid-template-columns:repeat(3,1fr)"]{grid-template-columns:1fr !important}
             }
+.loan-card-payment-method{margin-top:4px;color:var(--blue);font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.loan-card-payment-method i{margin-right:3px;font-size:9px}
