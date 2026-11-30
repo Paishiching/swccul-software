@@ -182,7 +182,7 @@ class PublicExternalLoanPaymentController extends Controller
         }
 
         return redirect()->route('public-loan-payments.receipt', $transaction->public_receipt_token)
-            ->with('success', 'কিস্তি জমার অনুরোধ পাঠানো হয়েছে। অনুমোদনের পর লোনের বকেয়া হালনাগাদ হবে।');
+            ->with('success', 'আপনার পেমেন্ট সফলভাবে জমা হয়েছে। অনুমোদনের পর লোনের বকেয়া হালনাগাদ হবে।');
     }
 
     public function receipt(string $token)
