@@ -47,6 +47,11 @@
     <form class="request-card" method="POST" action="{{ route('public-loans.store') }}" enctype="multipart/form-data">
         @csrf
         <input class="honeypot" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <style>
+            .form-alert{display:block;margin:0 0 16px;padding:11px 14px;border-radius:10px;background:#fff1f0;border:1px solid #ffc9c4;color:#b42318;font-size:13px;font-weight:600;line-height:1.6}
+            .form-alert[hidden]{display:none}
+        </style>
+        <div id="formAlert" class="form-alert" role="alert" hidden></div>
 
         <section class="form-section borrower-picker">
             <div class="section-title"><span class="section-icon">👥</span><div><h2>আবেদনকারীর ধরন</h2><p>বহিরাগত অথবা সমিতির সদস্য নির্বাচন করুন</p></div></div>
@@ -73,8 +78,8 @@
                 <label class="field"><span>NID / জন্ম নিবন্ধন নম্বর <em>*</em></span><input name="external_nid" value="{{ old('external_nid') }}" maxlength="30" required placeholder="পরিচয়পত্রের নম্বর">@error('external_nid')<small class="error">{{ $message }}</small>@enderror</label>
                 <label class="field"><span>বর্তমান ঠিকানা <em>*</em></span><input name="external_address" value="{{ old('external_address') }}" maxlength="500" required autocomplete="street-address" placeholder="গ্রাম/এলাকা, উপজেলা, জেলা">@error('external_address')<small class="error">{{ $message }}</small>@enderror</label>
                 <label class="field"><span>পরিচয়পত্রের ধরন <em>*</em></span><select name="identity_document_type" required><option value="nid" @selected(old('identity_document_type', 'nid') === 'nid')>জাতীয় পরিচয়পত্র (NID)</option><option value="birth_certificate" @selected(old('identity_document_type') === 'birth_certificate')>জন্ম নিবন্ধন</option></select>@error('identity_document_type')<small class="error">{{ $message }}</small>@enderror</label>
-                <label class="field"><span>NID / জন্ম নিবন্ধনের ছবি অথবা PDF <em>*</em> <small>(সর্বোচ্চ ১০ MB)</small></span><input type="file" name="identity_document" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required><small>JPG, PNG অথবা PDF গ্রহণযোগ্য।</small>@error('identity_document')<small class="error">{{ $message }}</small>@enderror</label>
-                <label class="field field-wide"><span>আবেদনকারীর নিজের ছবি <em>*</em> <small>(JPG/PNG, সর্বোচ্চ ৫ MB)</small></span><input type="file" name="applicant_photo" accept="image/jpeg,image/png,.jpg,.jpeg,.png" required><small>সাম্প্রতিক পরিষ্কার ছবি আপলোড করুন।</small>@error('applicant_photo')<small class="error">{{ $message }}</small>@enderror</label>
+                <label class="field"><span>NID / জন্ম নিবন্ধনের ছবি অথবা PDF <em>*</em> <small>(সর্বোচ্চ ১.৮ MB · বড় ছবি স্বয়ংক্রিয়ভাবে কমানো হবে)</small></span><input type="file" name="identity_document" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required><small>JPG, PNG অথবা PDF গ্রহণযোগ্য।</small>@error('identity_document')<small class="error">{{ $message }}</small>@enderror</label>
+                <label class="field field-wide"><span>আবেদনকারীর নিজের ছবি <em>*</em> <small>(JPG/PNG, সর্বোচ্চ ১.৮ MB · বড় ছবি স্বয়ংক্রিয়ভাবে কমানো হবে)</small></span><input type="file" name="applicant_photo" accept="image/jpeg,image/png,.jpg,.jpeg,.png" required><small>সাম্প্রতিক পরিষ্কার ছবি আপলোড করুন।</small>@error('applicant_photo')<small class="error">{{ $message }}</small>@enderror</label>
             </div>
         </section>
 
@@ -209,13 +214,107 @@
     });
     memberSearch.addEventListener('focus', () => { if (memberSearch.value.trim().length >= 2) memberSearch.dispatchEvent(new Event('input')); });
     document.querySelectorAll('.borrower-option').forEach(button => button.addEventListener('click', () => setType(button.dataset.borrower)));
-    let submitting = false;
+    // Upload safety: server accepts max 2 MB per file / 8 MB per request.
+    const MAX_FILE = 1800 * 1024;
+    const MAX_TOTAL = 6.5 * 1024 * 1024;
+    const formAlert = document.getElementById('formAlert');
     const submitButton = form.querySelector('.submit-button');
+    function showFormAlert(message) {
+        if (!formAlert) { window.alert(message); return; }
+        formAlert.textContent = message;
+        formAlert.hidden = false;
+        formAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function clearFormAlert() {
+        if (!formAlert) return;
+        formAlert.hidden = true;
+        formAlert.textContent = '';
+    }
+    function compressImage(file, maxDim, quality) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error('read'));
+            reader.onload = () => {
+                const img = new Image();
+                img.onerror = () => reject(new Error('decode'));
+                img.onload = () => {
+                    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.max(1, Math.round(img.width * scale));
+                    canvas.height = Math.max(1, Math.round(img.height * scale));
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    canvas.toBlob(blob => {
+                        if (!blob) { reject(new Error('encode')); return; }
+                        const name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+                        resolve(new File([blob], name, { type: 'image/jpeg', lastModified: Date.now() }));
+                    }, 'image/jpeg', quality);
+                };
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+    [['identity_document', 'NID/জন্ম নিবন্ধনের ছবি'], ['applicant_photo', 'আবেদনকারীর ছবি']].forEach(([name, label]) => {
+        const input = form.querySelector('input[name="' + name + '"]');
+        if (!input) return;
+        input.addEventListener('change', async () => {
+            clearFormAlert();
+            let file = input.files && input.files[0];
+            if (!file || file.size <= MAX_FILE) return;
+            if (file.type === 'application/pdf' || !file.type.startsWith('image/')) {
+                showFormAlert(label + ' সর্বোচ্চ ১.৮ MB হতে পারে। দয়া করে ছোট ফাইল আপলোড করুন।');
+                input.value = '';
+                return;
+            }
+            if (submitButton) submitButton.disabled = true;
+            try {
+                let quality = 0.78;
+                let maxDim = 1600;
+                while (file.size > MAX_FILE && quality > 0.45) {
+                    file = await compressImage(file, maxDim, quality);
+                    quality -= 0.12;
+                    maxDim = Math.max(900, maxDim - 300);
+                }
+                if (file.size > MAX_FILE) {
+                    showFormAlert(label + ' অনেক বড় — স্বয়ংক্রিয়ভাবে ১.৮ MB-এ নামানো যাচ্ছে না। দয়া করে ছবিটি ক্রপ করে আবার আপলোড করুন।');
+                    input.value = '';
+                    return;
+                }
+                const transfer = new DataTransfer();
+                transfer.items.add(file);
+                input.files = transfer.files;
+            } catch (error) {
+                showFormAlert(label + ' প্রক্রিয়া করা যায়নি। দয়া করে অন্য ছবি আপলোড করুন।');
+                input.value = '';
+            } finally {
+                if (submitButton) submitButton.disabled = false;
+            }
+        });
+    });
+    let submitting = false;
     form.addEventListener('submit', event => {
         if (typeInput.value === 'member' && !memberId.value) {
             event.preventDefault(); memberSearch.focus(); memberResults.hidden = false;
             return;
         }
+        const files = ['identity_document', 'applicant_photo']
+            .map(name => form.querySelector('input[name="' + name + '"]'))
+            .filter(Boolean)
+            .map(input => input.files && input.files[0])
+            .filter(Boolean);
+        const oversized = files.find(file => file.size > MAX_FILE);
+        if (oversized) {
+            event.preventDefault();
+            showFormAlert('আপলোড করা ফাইল সার্ভারের সীমার (১.৮ MB) চেয়ে বড়। দয়া করে ছোট ছবি/PDF দিয়ে আবার চেষ্টা করুন।');
+            return;
+        }
+        const totalSize = files.reduce((sum, file) => sum + file.size, 0);
+        if (totalSize > MAX_TOTAL) {
+            event.preventDefault();
+            showFormAlert('মোট আপলোডের আকার বেশি। দয়া করে ছোট ফাইল ব্যবহার করুন।');
+            return;
+        }
+        clearFormAlert();
         if (submitting) { event.preventDefault(); return; }
         submitting = true;
         if (submitButton) {
