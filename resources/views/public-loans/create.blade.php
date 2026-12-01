@@ -36,10 +36,6 @@
         <style>
             .form-alert{display:block;margin:0 0 16px;padding:11px 14px;border-radius:10px;background:#fff1f0;border:1px solid #ffc9c4;color:#b42318;font-size:13px;font-weight:600;line-height:1.6}
             .form-alert[hidden]{display:none}
-            .login-hint-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border:1px solid #cfe0f7;background:#f2f8ff;border-radius:11px;color:#254366;font-size:13px;line-height:1.6}
-            .login-hint-panel[hidden]{display:none}
-            .login-hint-panel strong{color:#1769d2}
-            .login-hint-panel a{display:inline-flex;align-items:center;padding:8px 13px;border-radius:8px;background:#1769d2;color:#fff;text-decoration:none;font-weight:700;white-space:nowrap;font-size:12px}
             .public-heading[hidden]{display:none}
             .instruction-trigger{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border:1px solid #cfe0f7;border-radius:9px;background:#f2f8ff;color:#1769d2;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
             .instruction-trigger:hover{background:#e3f0ff}
@@ -58,6 +54,30 @@
             .radio-card:has(input:checked){border-color:#1769d2;background:#eef6ff;color:#1769d2}
             .radio-card input:focus-visible+.radio-mark{box-shadow:0 0 0 3px rgba(59,130,246,.2)}
             @media(max-width:650px){.radio-cards{gap:6px}.radio-card{min-height:42px;padding:7px 6px;font-size:11px;gap:4px}.radio-mark{width:15px;height:15px;flex-basis:15px;font-size:9px}}
+            .instruction-modal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:18px}
+            .instruction-modal[hidden]{display:none}
+            .instruction-backdrop{position:absolute;inset:0;background:rgba(10,25,45,.58);backdrop-filter:blur(2px)}
+            .instruction-dialog{position:relative;width:min(100%,640px);max-height:90vh;display:flex;flex-direction:column;background:#fff;border-radius:16px;box-shadow:0 24px 70px rgba(10,25,45,.32);overflow:hidden}
+            .instruction-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 20px 14px;border-bottom:1px solid #edf1f6;background:linear-gradient(135deg,#f2f8ff,#fff)}
+            .instruction-head .eyebrow{display:inline-block;color:#1769d2;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+            .instruction-head h2{margin:4px 0 0;color:#14284a;font-size:18px;line-height:1.4}
+            .instruction-close{flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;border:1px solid #dbe5f1;border-radius:9px;background:#fff;color:#475569;font-size:15px;cursor:pointer}
+            .instruction-close:hover{background:#f1f5f9;color:#14284a}
+            .instruction-body{overflow-y:auto;padding:4px 20px 10px}
+            .instruction-block{padding:14px 0;border-bottom:1px dashed #e2e8f0}
+            .instruction-block:last-child{border-bottom:0}
+            .instruction-block h3{display:flex;align-items:center;gap:9px;margin:0 0 9px;color:#14284a;font-size:14px}
+            .instruction-block h3 span{display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:#1769d2;color:#fff;font-size:12px;font-weight:800}
+            .instruction-block ul{margin:0;padding-left:21px;color:#475569;font-size:12px;line-height:1.8}
+            .instruction-block li+li{margin-top:4px}
+            .instruction-block.warning{margin:12px 0;padding:12px 14px;border:1px solid #ffd9c2;border-radius:11px;background:#fff8f3}
+            .instruction-block.warning h3 span{background:#d97706}
+            .instruction-block a{color:#1769d2;font-weight:800;text-decoration:none}
+            .instruction-block a:hover{text-decoration:underline}
+            .instruction-foot{padding:12px 20px 16px;border-top:1px solid #edf1f6;text-align:right;background:#fbfdff}
+            .instruction-done{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:10px 18px;border:0;border-radius:9px;background:#1769d2;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+            .instruction-done:hover{background:#1259ad}
+            @media(max-width:520px){.instruction-modal{padding:10px}.instruction-dialog{max-height:92vh;border-radius:12px}.instruction-head{padding:14px}.instruction-head h2{font-size:16px}.instruction-body{padding:2px 14px 8px}.instruction-block h3{font-size:13px}.instruction-block ul{font-size:11px;line-height:1.7;padding-left:18px}.instruction-foot{padding:10px 14px 12px}.instruction-done{width:100%}}
         </style>
         <div id="formAlert" class="form-alert" role="alert" hidden></div>
 
@@ -67,12 +87,6 @@
                 <button type="button" class="borrower-option is-selected" data-borrower="external" aria-pressed="true">● বহিরাগত</button>
                 <button type="button" class="borrower-option" data-borrower="member" aria-pressed="false">▣ সমিতির সদস্য</button>
             </div>
-            @if(!$portalCustomer)
-            <div class="login-hint-panel" id="loginHintPanel" hidden>
-                <span>আগে লোন নিয়েছেন? <strong>লগইন করে ড্যাশবোর্ড থেকে</strong> নতুন আবেদন পাঠাতে পারবেন — পুরনো লোন ও রসিদও সেখানে দেখা যাবে।</span>
-                <a href="{{ route('external-loans.login') }}">লগইন করুন →</a>
-            </div>
-            @endif
             <input type="hidden" name="borrower_type" id="borrowerType" value="{{ old('borrower_type', 'external') }}">
             <div id="memberApplicantFields" class="member-applicant-fields" hidden>
                 <label class="field"><span>সদস্য খুঁজুন <em>*</em></span><input id="memberSearch" type="search" autocomplete="off" placeholder="সদস্যের নাম, সদস্য আইডি বা মোবাইল নম্বর লিখুন">
@@ -145,6 +159,60 @@
         @error('agree')<small class="error consent-error">{{ $message }}</small>@enderror
         <button class="submit-button" type="submit">আবেদন জমা দিয়ে রসিদ দেখুন <span>→</span></button>
     </form>
+
+    <div class="instruction-modal" id="instructionModal" role="dialog" aria-modal="true" aria-labelledby="instructionModalTitle" hidden>
+        <div class="instruction-backdrop" data-close-instruction></div>
+        <div class="instruction-dialog" role="document">
+            <div class="instruction-head">
+                <div>
+                    <span class="eyebrow">অনলাইন আবেদন · নির্দেশনা</span>
+                    <h2 id="instructionModalTitle">লোনের আবেদনের আগে জেনে নিন</h2>
+                    <div class="step-pill" style="margin-top:10px"><span><b>১</b> তথ্য দিন</span><i>›</i><span><b>২</b> রসিদ নিন</span></div>
+                </div>
+                <button type="button" class="instruction-close" data-close-instruction aria-label="বন্ধ করুন">✕</button>
+            </div>
+            <div class="instruction-body">
+                <section class="instruction-block">
+                    <h3><span>১</span> কে আবেদন করতে পারবেন</h3>
+                    <ul>
+                        <li>সমিতির সদস্যরা আবেদন করতে পারবেন।</li>
+                        <li>বহিরাগতরা নিজের তথ্য দিয়ে আবেদন করতে পারবেন।</li>
+                    </ul>
+                </section>
+                <section class="instruction-block">
+                    <h3><span>২</span> যা প্রস্তুত রাখবেন</h3>
+                    <ul>
+                        <li>NID কার্ডের সামনের ও পেছনের ছবি (না থাকলে জন্ম নিবন্ধনের ছবি)</li>
+                        <li>সচল মোবাইল নম্বর</li>
+                        <li>বর্তমান ও স্থায়ী ঠিকানা</li>
+                        <li>পাসপোর্ট সাইজের ছবি</li>
+                        <li>জামিনদারের তথ্য (প্রযোজ্য হলে)</li>
+                    </ul>
+                </section>
+                <section class="instruction-block">
+                    <h3><span>৩</span> আবেদনের ধাপ</h3>
+                    <ul>
+                        <li><strong>তথ্য দিন:</strong> ফর্মের সব ঘর সঠিকভাবে পূরণ করুন।</li>
+                        <li><strong>রসিদ নিন:</strong> জমা দেওয়ার পর রসিদ সংরক্ষণ করুন।</li>
+                        <li><strong>যাচাই ও অনুমোদন:</strong> সমিতি আবেদন যাচাই করে সিদ্ধান্ত জানাবে।</li>
+                        <li><strong>বিতরণ:</strong> অনুমোদনের পর bKash / Nagad / ব্যাংকে টাকা পাঠানো হবে।</li>
+                    </ul>
+                </section>
+                <section class="instruction-block warning">
+                    <h3><span>৪</span> সতর্কতা</h3>
+                    <ul>
+                        <li>অ্যাকাউন্ট নম্বর ভালো করে মিলিয়ে দিন। ভুল নম্বরে পাঠানো টাকার দায় সমিতির নয়।</li>
+                        <li>ভুল বা অসম্পূর্ণ তথ্য দিলে আবেদন বাতিল হতে পারে।</li>
+                        <li>আগে লোন নিয়ে থাকলে <a href="{{ route('external-loans.login') }}">লগইন করে ড্যাশবোর্ড</a> থেকে আবেদন করুন।</li>
+                    </ul>
+                </section>
+            </div>
+            <div class="instruction-foot">
+                <button type="button" class="instruction-done" data-close-instruction>বুঝেছি, ফর্ম পূরণ করুন →</button>
+            </div>
+        </div>
+    </div>
+
     <footer>নিরাপদ অনলাইন আবেদন · আবেদন নম্বর ও রসিদ সংরক্ষণ করুন</footer>
 </main>
 @if($portalCustomer)</main></div>@endif
@@ -242,16 +310,30 @@
     });
     memberSearch.addEventListener('focus', () => { if (memberSearch.value.trim().length >= 2) memberSearch.dispatchEvent(new Event('input')); });
     document.querySelectorAll('.borrower-option[data-borrower]').forEach(button => button.addEventListener('click', () => setType(button.dataset.borrower)));
-    const loginHintPanel = document.getElementById('loginHintPanel');
     const instructionBtn = document.getElementById('instructionBtn');
-    const instructionHeading = document.getElementById('instructionHeading');
-    if (instructionBtn && instructionHeading) {
+    const instructionModal = document.getElementById('instructionModal');
+    const closeInstruction = () => {
+        if (!instructionModal || instructionModal.hidden) return;
+        instructionModal.hidden = true;
+        document.body.style.overflow = '';
+        if (instructionBtn) {
+            instructionBtn.setAttribute('aria-expanded', 'false');
+            instructionBtn.focus();
+        }
+    };
+    if (instructionBtn && instructionModal) {
         instructionBtn.addEventListener('click', () => {
-            const show = instructionHeading.hidden;
-            instructionHeading.hidden = !show;
-            if (loginHintPanel) loginHintPanel.hidden = !show;
-            instructionBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
-            if (show) instructionHeading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            instructionModal.hidden = false;
+            document.body.style.overflow = 'hidden';
+            instructionBtn.setAttribute('aria-expanded', 'true');
+            const closeButton = instructionModal.querySelector('.instruction-close');
+            if (closeButton) closeButton.focus();
+        });
+        instructionModal.querySelectorAll('[data-close-instruction]').forEach(element => {
+            element.addEventListener('click', closeInstruction);
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeInstruction();
         });
     }
     // Upload safety: server accepts max 2 MB per file / 8 MB per request.
