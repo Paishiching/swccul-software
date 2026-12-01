@@ -27,7 +27,7 @@
 
     <div class="public-heading" id="instructionHeading" hidden>
         <div><span class="eyebrow">অনলাইন আবেদন</span><h1>লোনের আবেদন</h1><p>সদস্য অথবা বহিরাগত হিসেবে আবেদন জমা দিন। আবেদনটি যাচাই ও অনুমোদনের জন্য সমিতিতে পাঠানো হবে।</p></div>
-        <div class="step-pill"><b>১</b> তথ্য দিন <i>›</i> <b>২</b> রসিদ নিন</div>
+        <div class="step-pill"><span><b>১</b> তথ্য দিন</span><i>›</i><span><b>২</b> রসিদ নিন</span></div>
     </div>
 
     <form class="request-card" method="POST" action="{{ route('public-loans.store') }}" enctype="multipart/form-data">
@@ -36,7 +36,6 @@
         <style>
             .form-alert{display:block;margin:0 0 16px;padding:11px 14px;border-radius:10px;background:#fff1f0;border:1px solid #ffc9c4;color:#b42318;font-size:13px;font-weight:600;line-height:1.6}
             .form-alert[hidden]{display:none}
-            .borrower-option.login-trigger{border-color:#1769d2;color:#1769d2;background:#eef6ff}
             .login-hint-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border:1px solid #cfe0f7;background:#f2f8ff;border-radius:11px;color:#254366;font-size:13px;line-height:1.6}
             .login-hint-panel[hidden]{display:none}
             .login-hint-panel strong{color:#1769d2}
@@ -48,6 +47,17 @@
             .nid-pair .field span,.amount-pair .field span{font-size:11px;line-height:1.5}
             .nid-pair .field small:not(.error),.amount-pair .field small:not(.error){font-size:9px}
             @media(max-width:650px){.instruction-trigger{padding:6px 8px;font-size:10px}.pair-grid{gap:10px 8px!important}.nid-pair .field input[type=file]{padding:7px 5px;font-size:10px}.nid-pair .field span,.amount-pair .field span{font-size:10px}}
+            .step-pill{display:inline-flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;white-space:nowrap}
+            .step-pill>span{display:inline-flex;align-items:center;gap:8px}
+            @media(max-width:650px){.step-pill{gap:6px;padding:8px 10px;font-size:11px}.step-pill>span{gap:5px}}
+            .radio-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+            .radio-card{position:relative;display:flex;align-items:center;gap:6px;min-height:44px;padding:8px 10px;border:1px solid #d4deea;border-radius:9px;background:#fbfcfe;cursor:pointer;font-size:12px;font-weight:700;color:#334155}
+            .radio-card input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;border:0}
+            .radio-mark{display:grid;place-items:center;width:18px;height:18px;flex:0 0 18px;border:1.5px solid #cbd5e1;border-radius:50%;color:transparent;font-size:11px;background:#fff}
+            .radio-card input:checked+.radio-mark{background:#1769d2;border-color:#1769d2;color:#fff}
+            .radio-card:has(input:checked){border-color:#1769d2;background:#eef6ff;color:#1769d2}
+            .radio-card input:focus-visible+.radio-mark{box-shadow:0 0 0 3px rgba(59,130,246,.2)}
+            @media(max-width:650px){.radio-cards{gap:6px}.radio-card{min-height:42px;padding:7px 6px;font-size:11px;gap:4px}.radio-mark{width:15px;height:15px;flex-basis:15px;font-size:9px}}
         </style>
         <div id="formAlert" class="form-alert" role="alert" hidden></div>
 
@@ -56,9 +66,6 @@
             <div class="borrower-options" role="group" aria-label="আবেদনকারীর ধরন">
                 <button type="button" class="borrower-option is-selected" data-borrower="external" aria-pressed="true">● বহিরাগত</button>
                 <button type="button" class="borrower-option" data-borrower="member" aria-pressed="false">▣ সমিতির সদস্য</button>
-                @if(!$portalCustomer)
-                <button type="button" class="borrower-option login-trigger" id="loginHintBtn">↪ লগইন / ড্যাশবোর্ড</button>
-                @endif
             </div>
             @if(!$portalCustomer)
             <div class="login-hint-panel" id="loginHintPanel" hidden>
@@ -113,8 +120,17 @@
         <section class="form-section" id="referrerSection">
             <div class="section-title"><span class="section-icon">🏦</span><div><h2>লোনের টাকা গ্রহণের তথ্য</h2><p>অনুমোদিত হলে কোন মাধ্যমে টাকা নিতে চান তা দিন</p></div></div>
             <div class="field-grid">
-                <label class="field"><span>টাকা গ্রহণের মাধ্যম <em>*</em></span><select name="requested_disbursement_method" required><option value="">মাধ্যম নির্বাচন করুন</option><option value="bkash" @selected(old('requested_disbursement_method') === 'bkash')>bKash</option><option value="nagad" @selected(old('requested_disbursement_method') === 'nagad')>Nagad</option><option value="bank" @selected(old('requested_disbursement_method') === 'bank')>Bank</option></select>@error('requested_disbursement_method')<small class="error">{{ $message }}</small>@enderror</label>
-                <label class="field"><span>মোবাইল / ব্যাংক অ্যাকাউন্ট নম্বর <em>*</em></span><input name="requested_disbursement_account" value="{{ old('requested_disbursement_account') }}" maxlength="80" required placeholder="যে নম্বর/অ্যাকাউন্টে টাকা নিতে চান">@error('requested_disbursement_account')<small class="error">{{ $message }}</small>@enderror</label>
+                <div class="field-grid pair-grid disbursement-pair">
+                    <div class="field"><span>টাকা গ্রহণের মাধ্যম <em>*</em></span>
+                        <div class="radio-cards" role="radiogroup" aria-label="টাকা গ্রহণের মাধ্যম">
+                            <label class="radio-card"><input type="radio" name="requested_disbursement_method" value="bkash" @checked(old('requested_disbursement_method') === 'bkash') required><span class="radio-mark">✓</span><span>bKash</span></label>
+                            <label class="radio-card"><input type="radio" name="requested_disbursement_method" value="nagad" @checked(old('requested_disbursement_method') === 'nagad') required><span class="radio-mark">✓</span><span>Nagad</span></label>
+                            <label class="radio-card"><input type="radio" name="requested_disbursement_method" value="bank" @checked(old('requested_disbursement_method') === 'bank') required><span class="radio-mark">✓</span><span>Bank</span></label>
+                        </div>
+                        @error('requested_disbursement_method')<small class="error">{{ $message }}</small>@enderror
+                    </div>
+                    <label class="field"><span>মোবাইল / ব্যাংক অ্যাকাউন্ট নম্বর <em>*</em></span><input name="requested_disbursement_account" value="{{ old('requested_disbursement_account') }}" maxlength="80" required placeholder="যে নম্বর/অ্যাকাউন্টে টাকা নিতে চান">@error('requested_disbursement_account')<small class="error">{{ $message }}</small>@enderror</label>
+                </div>
             </div>
         </section>
 
@@ -226,14 +242,7 @@
     });
     memberSearch.addEventListener('focus', () => { if (memberSearch.value.trim().length >= 2) memberSearch.dispatchEvent(new Event('input')); });
     document.querySelectorAll('.borrower-option[data-borrower]').forEach(button => button.addEventListener('click', () => setType(button.dataset.borrower)));
-    const loginHintBtn = document.getElementById('loginHintBtn');
     const loginHintPanel = document.getElementById('loginHintPanel');
-    if (loginHintBtn && loginHintPanel) {
-        loginHintBtn.addEventListener('click', () => {
-            loginHintPanel.hidden = !loginHintPanel.hidden;
-            if (!loginHintPanel.hidden) loginHintPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        });
-    }
     const instructionBtn = document.getElementById('instructionBtn');
     const instructionHeading = document.getElementById('instructionHeading');
     if (instructionBtn && instructionHeading) {
