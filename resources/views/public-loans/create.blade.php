@@ -25,7 +25,7 @@
         <div><strong>সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট ইউনিয়ন লিঃ</strong><span>স্থান: ঢেবাপাড়া, কাউখালী, রাঙ্গামাটি পার্বত্য জেলা</span></div>
     </header>
 
-    <div class="public-heading">
+    <div class="public-heading" id="instructionHeading" hidden>
         <div><span class="eyebrow">অনলাইন আবেদন</span><h1>লোনের আবেদন</h1><p>সদস্য অথবা বহিরাগত হিসেবে আবেদন জমা দিন। আবেদনটি যাচাই ও অনুমোদনের জন্য সমিতিতে পাঠানো হবে।</p></div>
         <div class="step-pill"><b>১</b> তথ্য দিন <i>›</i> <b>২</b> রসিদ নিন</div>
     </div>
@@ -41,11 +41,18 @@
             .login-hint-panel[hidden]{display:none}
             .login-hint-panel strong{color:#1769d2}
             .login-hint-panel a{display:inline-flex;align-items:center;padding:8px 13px;border-radius:8px;background:#1769d2;color:#fff;text-decoration:none;font-weight:700;white-space:nowrap;font-size:12px}
+            .public-heading[hidden]{display:none}
+            .instruction-trigger{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border:1px solid #cfe0f7;border-radius:9px;background:#f2f8ff;color:#1769d2;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+            .instruction-trigger:hover{background:#e3f0ff}
+            .pair-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 14px!important}
+            .nid-pair .field span,.amount-pair .field span{font-size:11px;line-height:1.5}
+            .nid-pair .field small:not(.error),.amount-pair .field small:not(.error){font-size:9px}
+            @media(max-width:650px){.instruction-trigger{padding:6px 8px;font-size:10px}.pair-grid{gap:10px 8px!important}.nid-pair .field input[type=file]{padding:7px 5px;font-size:10px}.nid-pair .field span,.amount-pair .field span{font-size:10px}}
         </style>
         <div id="formAlert" class="form-alert" role="alert" hidden></div>
 
         <section class="form-section borrower-picker">
-            <div class="section-title"><span class="section-icon">👥</span><div><h2>আবেদনকারীর ধরন</h2><p>বহিরাগত অথবা সমিতির সদস্য নির্বাচন করুন</p></div></div>
+            <div class="section-title"><span class="section-icon">👥</span><div><h2>আবেদনকারীর ধরন</h2><p>বহিরাগত অথবা সমিতির সদস্য নির্বাচন করুন</p></div><button type="button" class="instruction-trigger" id="instructionBtn" aria-expanded="false">ⓘ নির্দেশনা দেখুন</button></div>
             <div class="borrower-options" role="group" aria-label="আবেদনকারীর ধরন">
                 <button type="button" class="borrower-option is-selected" data-borrower="external" aria-pressed="true">● বহিরাগত</button>
                 <button type="button" class="borrower-option" data-borrower="member" aria-pressed="false">▣ সমিতির সদস্য</button>
@@ -78,8 +85,10 @@
                 <label class="field"><span>NID / জন্ম নিবন্ধন নম্বর <em>*</em></span><input name="external_nid" value="{{ old('external_nid') }}" maxlength="30" required placeholder="পরিচয়পত্রের নম্বর">@error('external_nid')<small class="error">{{ $message }}</small>@enderror</label>
                 <label class="field"><span>বর্তমান ঠিকানা <em>*</em></span><input name="external_address" value="{{ old('external_address') }}" maxlength="500" required autocomplete="street-address" placeholder="গ্রাম/এলাকা, উপজেলা, জেলা">@error('external_address')<small class="error">{{ $message }}</small>@enderror</label>
                 <label class="field"><span>পরিচয়পত্রের ধরন <em>*</em></span><select name="identity_document_type" required><option value="nid" @selected(old('identity_document_type', 'nid') === 'nid')>জাতীয় পরিচয়পত্র (NID)</option><option value="birth_certificate" @selected(old('identity_document_type') === 'birth_certificate')>জন্ম নিবন্ধন</option></select>@error('identity_document_type')<small class="error">{{ $message }}</small>@enderror</label>
-                <label class="field"><span>NID / জন্ম নিবন্ধনের <strong>সামনের</strong> ছবি অথবা PDF <em>*</em> <small>(সর্বোচ্চ ১.৮ MB · বড় ছবি স্বয়ংক্রিয়ভাবে কমানো হবে)</small></span><input type="file" name="identity_document" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required><small>JPG, PNG অথবা PDF গ্রহণযোগ্য।</small>@error('identity_document')<small class="error">{{ $message }}</small>@enderror</label>
-                <label class="field"><span>NID / জন্ম নিবন্ধনের <strong>পেছনের</strong> ছবি <small>(ঐচ্ছিক · সর্বোচ্চ ১.৮ MB)</small></span><input type="file" name="identity_document_back" accept=".jpg,.jpeg,.png,image/jpeg,image/png"><small>পেছনের ছবি দিলে যাচাই সহজ হবে। বড় ছবি স্বয়ংক্রিয়ভাবে কমানো হবে।</small>@error('identity_document_back')<small class="error">{{ $message }}</small>@enderror</label>
+                <div class="field-grid pair-grid nid-pair">
+                    <label class="field"><span>NID / জন্ম নিবন্ধনের <strong>সামনের</strong> ছবি অথবা PDF <em>*</em> <small>(সর্বোচ্চ ১.৮ MB · বড় ছবি স্বয়ংক্রিয়ভাবে কমানো হবে)</small></span><input type="file" name="identity_document" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required><small>JPG, PNG অথবা PDF গ্রহণযোগ্য।</small>@error('identity_document')<small class="error">{{ $message }}</small>@enderror</label>
+                    <label class="field"><span>NID / জন্ম নিবন্ধনের <strong>পেছনের</strong> ছবি <small>(ঐচ্ছিক · সর্বোচ্চ ১.৮ MB)</small></span><input type="file" name="identity_document_back" accept=".jpg,.jpeg,.png,image/jpeg,image/png"><small>পেছনের ছবি দিলে যাচাই সহজ হবে। বড় ছবি স্বয়ংক্রিয়ভাবে কমানো হবে।</small>@error('identity_document_back')<small class="error">{{ $message }}</small>@enderror</label>
+                </div>
                 <label class="field field-wide"><span>আবেদনকারীর নিজের ছবি <em>*</em> <small>(JPG/PNG, সর্বোচ্চ ১.৮ MB · বড় ছবি স্বয়ংক্রিয়ভাবে কমানো হবে)</small></span><input type="file" name="applicant_photo" accept="image/jpeg,image/png,.jpg,.jpeg,.png" required><small>সাম্প্রতিক পরিষ্কার ছবি আপলোড করুন।</small>@error('applicant_photo')<small class="error">{{ $message }}</small>@enderror</label>
             </div>
         </section>
@@ -87,8 +96,10 @@
         <section class="form-section">
             <div class="section-title"><span class="section-icon">৳</span><div><h2>লোনের তথ্য</h2><p>আবেদনের পরিমাণ ও পরিশোধের মেয়াদ দিন</p></div></div>
             <div class="field-grid">
-                <label class="field"><span>কত টাকা লোন চান <em>*</em></span><div class="input-suffix"><span>৳</span><input id="principal" name="principal_amount" type="number" min="100" max="100000000" step="1" value="{{ old('principal_amount') }}" required placeholder="যেমন ৫০,০০০"></div>@error('principal_amount')<small class="error">{{ $message }}</small>@enderror</label>
-                <label class="field"><span>পরিশোধের মেয়াদ <em>*</em></span><select id="months" name="duration_months" required><option value="">মেয়াদ নির্বাচন করুন</option>@foreach($termRates as $month => $rate)<option value="{{ $month }}" data-rate="{{ $rate }}" @selected(old('duration_months') == $month)>{{ $month }} মাস</option>@endforeach</select>@error('duration_months')<small class="error">{{ $message }}</small>@enderror</label>
+                <div class="field-grid pair-grid amount-pair">
+                    <label class="field"><span>কত টাকা লোন চান <em>*</em></span><div class="input-suffix"><span>৳</span><input id="principal" name="principal_amount" type="number" min="100" max="100000000" step="1" value="{{ old('principal_amount') }}" required placeholder="যেমন ৫০,০০০"></div>@error('principal_amount')<small class="error">{{ $message }}</small>@enderror</label>
+                    <label class="field"><span>পরিশোধের মেয়াদ <em>*</em></span><select id="months" name="duration_months" required><option value="">মেয়াদ নির্বাচন করুন</option>@foreach($termRates as $month => $rate)<option value="{{ $month }}" data-rate="{{ $rate }}" @selected(old('duration_months') == $month)>{{ $month }} মাস</option>@endforeach</select>@error('duration_months')<small class="error">{{ $message }}</small>@enderror</label>
+                </div>
                 <label class="field"><span>এই মেয়াদের মুনাফার হার</span><input id="profitRateDisplay" value="—" readonly><small>সমিতি নির্ধারিত হার; আবেদনকারী পরিবর্তন করতে পারবেন না।</small></label>
                 <label class="field"><span>লোন নেওয়ার কারণ <em>*</em></span><input name="purpose" value="{{ old('purpose') }}" maxlength="500" required placeholder="সংক্ষেপে কারণ লিখুন">@error('purpose')<small class="error">{{ $message }}</small>@enderror</label>
             </div>
@@ -221,6 +232,17 @@
         loginHintBtn.addEventListener('click', () => {
             loginHintPanel.hidden = !loginHintPanel.hidden;
             if (!loginHintPanel.hidden) loginHintPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+    }
+    const instructionBtn = document.getElementById('instructionBtn');
+    const instructionHeading = document.getElementById('instructionHeading');
+    if (instructionBtn && instructionHeading) {
+        instructionBtn.addEventListener('click', () => {
+            const show = instructionHeading.hidden;
+            instructionHeading.hidden = !show;
+            if (loginHintPanel) loginHintPanel.hidden = !show;
+            instructionBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
+            if (show) instructionHeading.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
     }
     // Upload safety: server accepts max 2 MB per file / 8 MB per request.
