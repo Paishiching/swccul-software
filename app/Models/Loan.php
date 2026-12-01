@@ -11,7 +11,7 @@ class Loan extends Model
 
     protected $fillable = [
         'loan_id', 'member_id', 'borrower_type',
-        'external_name', 'external_phone', 'external_nid', 'identity_document_type', 'identity_document_path', 'applicant_photo_path', 'external_address', 'public_application_token',
+        'external_name', 'external_phone', 'external_nid', 'identity_document_type', 'identity_document_path', 'identity_document_back_path', 'applicant_photo_path', 'external_address', 'public_application_token',
         'principal_amount', 'interest_rate', 'profit_rate_basis', 'referrer_member_id', 'referral_bonus_rate', 'referral_bonus_amount', 'referral_transaction_id',
         'duration_months', 'monthly_installment', 'total_payable',
         'paid_amount', 'remaining_amount', 'status', 'purpose',

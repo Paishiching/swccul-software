@@ -72,6 +72,7 @@ class PublicLoanRequestController extends Controller
             'referrer_member_id' => [$type === 'external' ? 'required' : 'nullable', 'integer', 'exists:members,id'],
             'identity_document_type' => [$type === 'external' ? 'required' : 'nullable', 'in:nid,birth_certificate'],
             'identity_document' => [$type === 'external' ? 'required' : 'nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:1800'],
+            'identity_document_back' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:1800'],
             'applicant_photo' => [$type === 'external' ? 'required' : 'nullable', 'image', 'mimes:jpg,jpeg,png', 'max:1800'],
             'agree' => 'accepted',
         ], [
@@ -81,6 +82,7 @@ class PublicLoanRequestController extends Controller
             'identity_document_type.required' => 'পরিচয়পত্রের ধরন নির্বাচন করুন।',
             'identity_document.required' => 'NID অথবা জন্ম নিবন্ধনের ছবি/PDF আপলোড করুন।',
             'identity_document.max' => 'NID/জন্ম নিবন্ধনের ফাইল সর্বোচ্চ ১.৮ MB হতে পারে। ছোট ছবি বা PDF আপলোড করুন।',
+            'identity_document_back.max' => 'NID/জন্ম নিবন্ধনের পেছনের ছবি সর্বোচ্চ ১.৮ MB হতে পারে। ছোট ছবি আপলোড করুন।',
             'applicant_photo.required' => 'আবেদনকারীর নিজের ছবি আপলোড করুন।',
             'applicant_photo.max' => 'আবেদনকারীর ছবি সর্বোচ্চ ১.৮ MB হতে পারে। ছোট ছবি আপলোড করুন।',
             'external_address.required' => 'বর্তমান ঠিকানা লিখুন।',
@@ -120,6 +122,7 @@ class PublicLoanRequestController extends Controller
         );
 
         $documentPath = $request->file('identity_document')?->store('loans/identity-documents', 'local');
+        $documentBackPath = $request->file('identity_document_back')?->store('loans/identity-documents', 'local');
         $photoPath = $request->file('applicant_photo')?->store('loans/applicant-photos', 'local');
         $loan = Loan::create([
             'borrower_type' => $type,
@@ -130,6 +133,7 @@ class PublicLoanRequestController extends Controller
             'external_address' => $type === 'external' ? $validated['external_address'] : null,
             'identity_document_type' => $validated['identity_document_type'] ?? null,
             'identity_document_path' => $documentPath,
+            'identity_document_back_path' => $documentBackPath,
             'applicant_photo_path' => $photoPath,
             'public_application_token' => Str::random(64),
             'principal_amount' => $validated['principal_amount'],

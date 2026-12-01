@@ -185,6 +185,7 @@ Route::middleware([
     Route::get('loans/due-list',     [LoanController::class, 'dueList'])->name('loans.due-list');
     Route::post('loans/pay',         [LoanController::class, 'pay'])->name('loans.pay');
     Route::get('loans/{loan}/identity-document', [LoanController::class, 'identityDocument'])->name('loans.identity-document');
+    Route::get('loans/{loan}/identity-document-back', [LoanController::class, 'identityDocumentBack'])->name('loans.identity-document-back');
     Route::get('loans/{loan}/applicant-photo', [LoanController::class, 'applicantPhoto'])->name('loans.applicant-photo');
     Route::resource('loans', LoanController::class);
     Route::patch('loans/{loan}/approve', [LoanController::class, 'approve'])->name('loans.approve');

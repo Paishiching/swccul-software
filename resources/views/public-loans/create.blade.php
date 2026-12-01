@@ -50,6 +50,11 @@
         <style>
             .form-alert{display:block;margin:0 0 16px;padding:11px 14px;border-radius:10px;background:#fff1f0;border:1px solid #ffc9c4;color:#b42318;font-size:13px;font-weight:600;line-height:1.6}
             .form-alert[hidden]{display:none}
+            .borrower-option.login-trigger{border-color:#1769d2;color:#1769d2;background:#eef6ff}
+            .login-hint-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border:1px solid #cfe0f7;background:#f2f8ff;border-radius:11px;color:#254366;font-size:13px;line-height:1.6}
+            .login-hint-panel[hidden]{display:none}
+            .login-hint-panel strong{color:#1769d2}
+            .login-hint-panel a{display:inline-flex;align-items:center;padding:8px 13px;border-radius:8px;background:#1769d2;color:#fff;text-decoration:none;font-weight:700;white-space:nowrap;font-size:12px}
         </style>
         <div id="formAlert" class="form-alert" role="alert" hidden></div>
 
@@ -58,6 +63,11 @@
             <div class="borrower-options" role="group" aria-label="আবেদনকারীর ধরন">
                 <button type="button" class="borrower-option is-selected" data-borrower="external" aria-pressed="true">● বহিরাগত</button>
                 <button type="button" class="borrower-option" data-borrower="member" aria-pressed="false">▣ সমিতির সদস্য</button>
+                <button type="button" class="borrower-option login-trigger" id="loginHintBtn">↪ লগইন / ড্যাশবোর্ড</button>
+            </div>
+            <div class="login-hint-panel" id="loginHintPanel" hidden>
+                <span>আগে লোন নিয়েছেন? <strong>লগইন করে ড্যাশবোর্ড থেকে</strong> নতুন আবেদন পাঠাতে পারবেন — পুরনো লোন ও রসিদও সেখানে দেখা যাবে।</span>
+                <a href="{{ route('external-loans.login') }}">লগইন করুন →</a>
             </div>
             <input type="hidden" name="borrower_type" id="borrowerType" value="{{ old('borrower_type', 'external') }}">
             <div id="memberApplicantFields" class="member-applicant-fields" hidden>
@@ -78,7 +88,8 @@
                 <label class="field"><span>NID / জন্ম নিবন্ধন নম্বর <em>*</em></span><input name="external_nid" value="{{ old('external_nid') }}" maxlength="30" required placeholder="পরিচয়পত্রের নম্বর">@error('external_nid')<small class="error">{{ $message }}</small>@enderror</label>
                 <label class="field"><span>বর্তমান ঠিকানা <em>*</em></span><input name="external_address" value="{{ old('external_address') }}" maxlength="500" required autocomplete="street-address" placeholder="গ্রাম/এলাকা, উপজেলা, জেলা">@error('external_address')<small class="error">{{ $message }}</small>@enderror</label>
                 <label class="field"><span>পরিচয়পত্রের ধরন <em>*</em></span><select name="identity_document_type" required><option value="nid" @selected(old('identity_document_type', 'nid') === 'nid')>জাতীয় পরিচয়পত্র (NID)</option><option value="birth_certificate" @selected(old('identity_document_type') === 'birth_certificate')>জন্ম নিবন্ধন</option></select>@error('identity_document_type')<small class="error">{{ $message }}</small>@enderror</label>
-                <label class="field"><span>NID / জন্ম নিবন্ধনের ছবি অথবা PDF <em>*</em> <small>(সর্বোচ্চ ১.৮ MB · বড় ছবি স্বয়ংক্রিয়ভাবে কমানো হবে)</small></span><input type="file" name="identity_document" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required><small>JPG, PNG অথবা PDF গ্রহণযোগ্য।</small>@error('identity_document')<small class="error">{{ $message }}</small>@enderror</label>
+                <label class="field"><span>NID / জন্ম নিবন্ধনের <strong>সামনের</strong> ছবি অথবা PDF <em>*</em> <small>(সর্বোচ্চ ১.৮ MB · বড় ছবি স্বয়ংক্রিয়ভাবে কমানো হবে)</small></span><input type="file" name="identity_document" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required><small>JPG, PNG অথবা PDF গ্রহণযোগ্য।</small>@error('identity_document')<small class="error">{{ $message }}</small>@enderror</label>
+                <label class="field"><span>NID / জন্ম নিবন্ধনের <strong>পেছনের</strong> ছবি <small>(ঐচ্ছিক · সর্বোচ্চ ১.৮ MB)</small></span><input type="file" name="identity_document_back" accept=".jpg,.jpeg,.png,image/jpeg,image/png"><small>পেছনের ছবি দিলে যাচাই সহজ হবে। বড় ছবি স্বয়ংক্রিয়ভাবে কমানো হবে।</small>@error('identity_document_back')<small class="error">{{ $message }}</small>@enderror</label>
                 <label class="field field-wide"><span>আবেদনকারীর নিজের ছবি <em>*</em> <small>(JPG/PNG, সর্বোচ্চ ১.৮ MB · বড় ছবি স্বয়ংক্রিয়ভাবে কমানো হবে)</small></span><input type="file" name="applicant_photo" accept="image/jpeg,image/png,.jpg,.jpeg,.png" required><small>সাম্প্রতিক পরিষ্কার ছবি আপলোড করুন।</small>@error('applicant_photo')<small class="error">{{ $message }}</small>@enderror</label>
             </div>
         </section>
@@ -213,7 +224,15 @@
         }, 220);
     });
     memberSearch.addEventListener('focus', () => { if (memberSearch.value.trim().length >= 2) memberSearch.dispatchEvent(new Event('input')); });
-    document.querySelectorAll('.borrower-option').forEach(button => button.addEventListener('click', () => setType(button.dataset.borrower)));
+    document.querySelectorAll('.borrower-option[data-borrower]').forEach(button => button.addEventListener('click', () => setType(button.dataset.borrower)));
+    const loginHintBtn = document.getElementById('loginHintBtn');
+    const loginHintPanel = document.getElementById('loginHintPanel');
+    if (loginHintBtn && loginHintPanel) {
+        loginHintBtn.addEventListener('click', () => {
+            loginHintPanel.hidden = !loginHintPanel.hidden;
+            if (!loginHintPanel.hidden) loginHintPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+    }
     // Upload safety: server accepts max 2 MB per file / 8 MB per request.
     const MAX_FILE = 1800 * 1024;
     const MAX_TOTAL = 6.5 * 1024 * 1024;
@@ -254,7 +273,7 @@
             reader.readAsDataURL(file);
         });
     }
-    [['identity_document', 'NID/জন্ম নিবন্ধনের ছবি'], ['applicant_photo', 'আবেদনকারীর ছবি']].forEach(([name, label]) => {
+    [['identity_document', 'NID/জন্ম নিবন্ধনের সামনের ছবি'], ['identity_document_back', 'NID/জন্ম নিবন্ধনের পেছনের ছবি'], ['applicant_photo', 'আবেদনকারীর ছবি']].forEach(([name, label]) => {
         const input = form.querySelector('input[name="' + name + '"]');
         if (!input) return;
         input.addEventListener('change', async () => {
@@ -268,12 +287,14 @@
             }
             if (submitButton) submitButton.disabled = true;
             try {
-                let quality = 0.78;
-                let maxDim = 1600;
-                while (file.size > MAX_FILE && quality > 0.45) {
+                let quality = 0.82;
+                let maxDim = 2000;
+                let attempts = 0;
+                while (file.size > MAX_FILE && attempts < 8) {
                     file = await compressImage(file, maxDim, quality);
-                    quality -= 0.12;
-                    maxDim = Math.max(900, maxDim - 300);
+                    attempts++;
+                    quality = Math.max(0.32, quality - 0.1);
+                    maxDim = Math.max(480, Math.round(maxDim * 0.8));
                 }
                 if (file.size > MAX_FILE) {
                     showFormAlert(label + ' অনেক বড় — স্বয়ংক্রিয়ভাবে ১.৮ MB-এ নামানো যাচ্ছে না। দয়া করে ছবিটি ক্রপ করে আবার আপলোড করুন।');
@@ -297,7 +318,7 @@
             event.preventDefault(); memberSearch.focus(); memberResults.hidden = false;
             return;
         }
-        const files = ['identity_document', 'applicant_photo']
+        const files = ['identity_document', 'identity_document_back', 'applicant_photo']
             .map(name => form.querySelector('input[name="' + name + '"]'))
             .filter(Boolean)
             .map(input => input.files && input.files[0])

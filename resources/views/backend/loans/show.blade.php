@@ -226,6 +226,23 @@
                                 </span>
                             </div>
                         @endif
+                        @if($loan->identity_document_back_path)
+                            @php
+                                $docBackExt = strtolower(pathinfo($loan->identity_document_back_path, PATHINFO_EXTENSION));
+                                $docBackIsImage = in_array($docBackExt, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true);
+                            @endphp
+                            <div class="info-row">
+                                <span class="info-key">পরিচয়পত্র (পেছন)</span>
+                                <span class="info-val">
+                                    <a class="doc-link" href="{{ route('backend.loans.identity-document-back', $loan) }}" target="_blank" rel="noopener">
+                                        @if($docBackIsImage)
+                                            <img class="doc-thumb" src="{{ route('backend.loans.identity-document-back', $loan) }}" alt="পরিচয়পত্রের পেছনের ছবি" loading="lazy">
+                                        @endif
+                                        <span>পেছনের ছবি দেখুন</span>
+                                    </a>
+                                </span>
+                            </div>
+                        @endif
                         @if($loan->applicant_photo_path)
                             <div class="info-row">
                                 <span class="info-key">আবেদনকারীর ছবি</span>
