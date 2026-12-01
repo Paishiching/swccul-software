@@ -5,6 +5,20 @@
 @section('content')
     <div class="content">
             <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-settings-index.css') }}">
+            <style>
+                .payment-switch{display:flex;align-items:flex-start;gap:11px;margin:2px 0 16px;padding:13px 14px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg3);cursor:pointer}
+                .payment-switch input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px}
+                .payment-switch-ui{position:relative;flex:0 0 42px;width:42px;height:24px;margin-top:1px;border-radius:999px;background:#b8c4d2;transition:background .18s}
+                .payment-switch-ui::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,31,51,.28);transition:transform .18s}
+                .payment-switch input:checked + .payment-switch-ui{background:var(--blue)}
+                .payment-switch input:checked + .payment-switch-ui::after{transform:translateX(18px)}
+                .payment-switch input:focus-visible + .payment-switch-ui{box-shadow:0 0 0 3px rgba(47,129,247,.22)}
+                .payment-switch-text{display:grid;gap:3px;min-width:0}
+                .payment-switch-text strong{font-size:12px;color:var(--text)}
+                .payment-switch-text small{font-size:10px;line-height:1.55;color:var(--text3)}
+                .payment-bank-fields{transition:opacity .18s}
+                .payment-bank-fields.is-off{opacity:.55}
+            </style>
 
         @if(session('success'))
             <div class="alert alert-success"><i class="fas fa-check-circle"></i> {{ session('success') }}</div>
@@ -33,6 +47,9 @@
             </button>
             <button class="tab-btn" onclick="switchTab('loan', this)">
                 <i class="fas fa-hand-holding-usd"></i> ঋণ
+            </button>
+            <button class="tab-btn" onclick="switchTab('payment', this)">
+                <i class="fas fa-wallet"></i> পেমেন্ট
             </button>
         </div>
 
@@ -346,6 +363,77 @@
                 </div>
             </div>
 
+            {{-- Payment Settings --}}
+            <div class="tab-pane" id="tab-payment">
+                @php
+                    $paymentBkash = old('payment_bkash_number', \App\Models\Setting::get('payment_bkash_number', '01617763027'));
+                    $paymentNagad = old('payment_nagad_number', \App\Models\Setting::get('payment_nagad_number', '01690068136'));
+                    $paymentBankEnabled = old('payment_bank_enabled', \App\Models\Setting::get('payment_bank_enabled', '0')) === '1';
+                    $paymentBankAccountName = old('payment_bank_account_name', \App\Models\Setting::get('payment_bank_account_name', 'Pashiching Marma'));
+                    $paymentBankName = old('payment_bank_name', \App\Models\Setting::get('payment_bank_name', 'IFIC BANK'));
+                    $paymentBankBranch = old('payment_bank_branch', \App\Models\Setting::get('payment_bank_branch', 'Motijheel'));
+                    $paymentBankDivision = old('payment_bank_division', \App\Models\Setting::get('payment_bank_division', 'Dhaka'));
+                    $paymentBankAccountNumber = old('payment_bank_account_number', \App\Models\Setting::get('payment_bank_account_number', '0124323242'));
+                @endphp
+                <div class="section-card">
+                    <div class="section-head">
+                        <i class="fas fa-wallet"></i>
+                        <span>লোন আদায়ের পেমেন্ট তথ্য</span>
+                    </div>
+                    <div class="section-body">
+                        <p style="font-size:12px;color:var(--text3);margin:0 0 14px;line-height:1.7">পাবলিক “লোন আদায়” পেজে গ্রাহককে টাকা পাঠানোর জন্য এই তথ্যগুলো দেখানো হবে। bKash ও Nagad সবসময় দেখা যাবে; ব্যাংক তথ্য শুধু নিচের সুইচ চালু থাকলে দেখা যাবে।</p>
+
+                        <div class="f-row">
+                            <div class="f-col">
+                                <label class="f-label">bKash নম্বর</label>
+                                <input type="text" name="payment_bkash_number" value="{{ $paymentBkash }}" class="f-input" placeholder="01XXXXXXXXX" inputmode="tel">
+                            </div>
+                            <div class="f-col">
+                                <label class="f-label">Nagad নম্বর</label>
+                                <input type="text" name="payment_nagad_number" value="{{ $paymentNagad }}" class="f-input" placeholder="01XXXXXXXXX" inputmode="tel">
+                            </div>
+                        </div>
+
+                        <label class="payment-switch">
+                            <input type="hidden" name="payment_bank_enabled" value="0">
+                            <input type="checkbox" id="paymentBankEnabled" name="payment_bank_enabled" value="1" @checked($paymentBankEnabled)>
+                            <span class="payment-switch-ui" aria-hidden="true"></span>
+                            <span class="payment-switch-text">
+                                <strong>পাবলিক পেজে ব্যাংক তথ্য দেখান</strong>
+                                <small>চালু থাকলে ব্যাংকের তথ্যও দেখা যাবে। বন্ধ থাকলে শুধু bKash ও Nagad দেখাবে।</small>
+                            </span>
+                        </label>
+
+                        <div class="payment-bank-fields {{ $paymentBankEnabled ? '' : 'is-off' }}" id="paymentBankFields">
+                            <div class="f-row">
+                                <div class="f-col">
+                                    <label class="f-label">হিসাবের নাম</label>
+                                    <input type="text" name="payment_bank_account_name" value="{{ $paymentBankAccountName }}" class="f-input" placeholder="যেমন: Pashiching Marma">
+                                </div>
+                                <div class="f-col">
+                                    <label class="f-label">ব্যাংকের নাম</label>
+                                    <input type="text" name="payment_bank_name" value="{{ $paymentBankName }}" class="f-input" placeholder="যেমন: IFIC BANK">
+                                </div>
+                            </div>
+                            <div class="f-row">
+                                <div class="f-col">
+                                    <label class="f-label">শাখা</label>
+                                    <input type="text" name="payment_bank_branch" value="{{ $paymentBankBranch }}" class="f-input" placeholder="যেমন: Motijheel">
+                                </div>
+                                <div class="f-col">
+                                    <label class="f-label">বিভাগ</label>
+                                    <input type="text" name="payment_bank_division" value="{{ $paymentBankDivision }}" class="f-input" placeholder="যেমন: Dhaka">
+                                </div>
+                                <div class="f-col">
+                                    <label class="f-label">হিসাব নম্বর</label>
+                                    <input type="text" name="payment_bank_account_number" value="{{ $paymentBankAccountNumber }}" class="f-input" placeholder="অ্যাকাউন্ট নম্বর" inputmode="numeric">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             {{-- Save Button --}}
             <div style="display:flex;justify-content:flex-end;padding-top:4px">
                 <button type="submit" class="btn-submit">
@@ -387,6 +475,14 @@
 
         function removeTermRateRow(button) {
             button.closest('.term-rate-row').remove();
+        }
+
+        const paymentBankEnabled = document.getElementById('paymentBankEnabled');
+        const paymentBankFields = document.getElementById('paymentBankFields');
+        if (paymentBankEnabled && paymentBankFields) {
+            const syncPaymentBankFields = () => paymentBankFields.classList.toggle('is-off', !paymentBankEnabled.checked);
+            paymentBankEnabled.addEventListener('change', syncPaymentBankFields);
+            syncPaymentBankFields();
         }
     </script>
 @endsection

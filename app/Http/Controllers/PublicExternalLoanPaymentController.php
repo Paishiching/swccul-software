@@ -26,10 +26,25 @@ class PublicExternalLoanPaymentController extends Controller
         return preg_replace('/\D+/', '', $phone);
     }
 
+    private function paymentChannels(): array
+    {
+        return [
+            'bkash' => Setting::get('payment_bkash_number', '01617763027'),
+            'nagad' => Setting::get('payment_nagad_number', '01690068136'),
+            'bank_enabled' => Setting::get('payment_bank_enabled', '0') === '1',
+            'bank_account_name' => Setting::get('payment_bank_account_name', 'Pashiching Marma'),
+            'bank_name' => Setting::get('payment_bank_name', 'IFIC BANK'),
+            'bank_branch' => Setting::get('payment_bank_branch', 'Motijheel'),
+            'bank_division' => Setting::get('payment_bank_division', 'Dhaka'),
+            'bank_account_number' => Setting::get('payment_bank_account_number', '0124323242'),
+        ];
+    }
+
     public function create()
     {
         $logo = $this->logo();
-        return view('public-loans.public-payment', compact('logo'));
+        $payment = $this->paymentChannels();
+        return view('public-loans.public-payment', compact('logo', 'payment'));
     }
 
     public function search(Request $request)

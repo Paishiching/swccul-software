@@ -4,6 +4,81 @@
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>বহিরাগত লোন আদায়</title>
     <link rel="stylesheet" href="{{ asset('resources/css/pages/public/public-external-loan-collect.css') }}">
+    <style>
+        .page-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+        .btn-info{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border:1px solid #bcd5f5;border-radius:var(--r);background:#eef6ff;color:var(--blue);font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+        .btn-info:hover{background:#e0efff;border-color:#9dc3ee}
+        .payment-address-card{margin-bottom:16px;padding:16px;border:1px solid var(--border);border-radius:var(--rl);background:linear-gradient(135deg,#fff,#f7fbff);box-shadow:0 4px 14px rgba(23,32,51,.035)}
+        .payment-address-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:13px}
+        .payment-address-head h2{margin:2px 0 4px;font-size:15px;color:var(--text)}
+        .payment-address-head p{margin:0;max-width:620px;font-size:11px;line-height:1.6;color:var(--text3)}
+        .address-eyebrow{display:inline-block;color:var(--blue);font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+        .payment-channel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+        .payment-channel-grid.has-bank{grid-template-columns:repeat(3,minmax(0,1fr))}
+        .payment-channel{display:flex;flex-direction:column;gap:4px;min-width:0;padding:12px 13px;border:1px solid #dbe5f1;border-radius:11px;background:#fff}
+        .payment-channel.bkash{border-color:#f3c6d8;background:linear-gradient(135deg,#fff,#fff5f9)}
+        .payment-channel.nagad{border-color:#f2d8ad;background:linear-gradient(135deg,#fff,#fff9ed)}
+        .payment-channel.bank{border-color:#bcd9c8;background:linear-gradient(135deg,#fff,#f3fbf6)}
+        .channel-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+        .channel-name{font-size:11px;font-weight:800;letter-spacing:.02em;color:#7a3d55}
+        .nagad .channel-name{color:#8a5b12}
+        .bank .channel-name{color:#17613a}
+        .channel-type{padding:2px 7px;border-radius:999px;background:#f3f6fa;color:#7b8797;font-size:9px;font-weight:700}
+        .payment-channel strong{color:var(--text);font-size:17px;letter-spacing:.02em;overflow-wrap:anywhere}
+        .payment-channel small{color:var(--text3);font-size:9px}
+        .copy-number{align-self:flex-start;margin-top:4px;padding:4px 9px;border:1px solid #dbe5f1;border-radius:7px;background:#fff;color:var(--text2);font:inherit;font-size:9px;font-weight:700;cursor:pointer}
+        .copy-number:hover{background:#f1f5f9;color:var(--text)}
+        .bank-details{display:grid;gap:3px;margin:2px 0 0;padding:0;color:var(--text2);font-size:9px;line-height:1.5}
+        .bank-details div{display:flex;justify-content:space-between;gap:6px}
+        .bank-details dt{color:var(--text3);white-space:nowrap}
+        .bank-details dd{margin:0;color:var(--text);font-weight:700;text-align:right}
+        .payment-address-note{margin:11px 0 0;padding:7px 9px;border-left:3px solid #f0b46a;border-radius:0 7px 7px 0;background:#fff8ed;color:#7b5a24;font-size:10px;line-height:1.6}
+        .section-head .section-icon + span{font-size:13px;font-weight:700;color:var(--text)}
+        .section-head .head-info-link{margin-left:auto;padding:4px 8px;border:1px solid #cfe0f7;border-radius:7px;background:#fff;color:var(--blue);font:inherit;font-size:9px;font-weight:700;cursor:pointer;white-space:nowrap}
+        .section-head .head-info-link:hover{background:#eef6ff}
+        .help-list{display:grid;gap:7px;margin:8px 0 11px;padding:0;list-style:none}
+        .help-list li{position:relative;padding-left:14px;color:var(--text2);font-size:10px;line-height:1.65}
+        .help-list li::before{content:"•";position:absolute;left:2px;top:-1px;color:var(--blue);font-size:14px}
+        .help-link{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border:1px solid #cfe0f7;border-radius:7px;background:#f2f8ff;color:var(--blue);font:inherit;font-size:10px;font-weight:700;cursor:pointer}
+        .help-link:hover{background:#e0efff}
+        .collection-modal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:18px}
+        .collection-modal[hidden]{display:none}
+        .collection-modal-backdrop{position:absolute;inset:0;background:rgba(10,25,45,.58);backdrop-filter:blur(2px)}
+        .collection-modal-dialog{position:relative;display:flex;flex-direction:column;width:min(100%,680px);max-height:90vh;overflow:hidden;border-radius:16px;background:#fff;box-shadow:0 24px 70px rgba(10,25,45,.32)}
+        .collection-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 20px 14px;border-bottom:1px solid #edf1f6;background:linear-gradient(135deg,#f2f8ff,#fff)}
+        .modal-eyebrow{display:inline-block;color:var(--blue);font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+        .collection-modal-head h2{margin:4px 0 0;color:#14284a;font-size:18px;line-height:1.4}
+        .collection-modal-head p{margin:4px 0 0;color:var(--text3);font-size:10px;line-height:1.55}
+        .collection-modal-close{flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;border:1px solid #dbe5f1;border-radius:9px;background:#fff;color:#475569;font-size:15px;cursor:pointer}
+        .collection-modal-close:hover{background:#f1f5f9;color:#14284a}
+        .collection-modal-body{overflow-y:auto;padding:4px 20px 10px}
+        .guide-section{padding:14px 0;border-bottom:1px dashed #e2e8f0}
+        .guide-section:last-child{border-bottom:0}
+        .guide-section h3{display:flex;align-items:center;gap:9px;margin:0 0 9px;color:#14284a;font-size:14px}
+        .guide-section h3 span{display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;font-weight:800}
+        .guide-section ul,.guide-section ol{margin:0;padding-left:21px;color:#475569;font-size:12px;line-height:1.8}
+        .guide-section li+li{margin-top:4px}
+        .guide-section.warning{margin:12px 0;padding:12px 14px;border:1px solid #ffd9c2;border-radius:11px;background:#fff8f3}
+        .guide-section.warning h3 span{background:#d97706}
+        .guide-section a{color:var(--blue);font-weight:800;text-decoration:none}
+        .guide-section a:hover{text-decoration:underline}
+        .guide-pay-list{display:grid;gap:7px}
+        .guide-pay-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;border:1px solid #e2e8f0;border-radius:9px;background:#fbfcfe}
+        .guide-pay-row b{min-width:52px;color:#7a3d55;font-size:11px}
+        .guide-pay-row.nagad b{color:#8a5b12}
+        .guide-pay-row.bank b{color:#17613a}
+        .guide-pay-row strong{color:var(--text);font-size:12px;letter-spacing:.02em}
+        .guide-pay-row small{color:var(--text3);font-size:9px}
+        .guide-pay-row.bank{align-items:flex-start;flex-direction:column;gap:4px}
+        .guide-bank-lines{display:grid;gap:2px;color:var(--text2);font-size:10px;line-height:1.55}
+        .collection-modal-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px 16px;border-top:1px solid #edf1f6;background:#fbfdff}
+        .collection-modal-login{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:9px 14px;border:1px solid #cfe0f7;border-radius:9px;background:#eef6ff;color:var(--blue);font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap}
+        .collection-modal-login:hover{background:#e0efff}
+        .collection-modal-done{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;margin-left:auto;padding:10px 18px;border:0;border-radius:9px;background:var(--blue);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+        .collection-modal-done:hover{background:#0b56c2}
+        @media(max-width:900px){.payment-channel-grid.has-bank{grid-template-columns:repeat(2,minmax(0,1fr))}.payment-channel.bank{grid-column:1/-1}}
+        @media(max-width:560px){.page-actions{width:100%}.page-actions .btn-info,.page-actions .btn-cancel{flex:1 1 0;padding:8px 8px;font-size:10px}.payment-address-card{padding:12px}.payment-address-head{flex-direction:column;gap:9px}.payment-address-head .btn-info{width:100%}.payment-channel-grid,.payment-channel-grid.has-bank{grid-template-columns:1fr}.payment-channel.bank{grid-column:auto}.collection-modal{padding:10px}.collection-modal-dialog{max-height:92vh;border-radius:12px}.collection-modal-head{padding:14px}.collection-modal-head h2{font-size:16px}.collection-modal-body{padding:2px 14px 8px}.guide-section h3{font-size:13px}.guide-section ul,.guide-section ol{padding-left:18px;font-size:11px;line-height:1.7}.collection-modal-foot{padding:10px 14px 12px;gap:7px}.collection-modal-login,.collection-modal-done{flex:1 1 0;min-width:0;padding:9px 8px;font-size:10px;white-space:normal;text-align:center}}
+    </style>
 </head>
 <body>
 <main class="public-collect-page">
@@ -14,14 +89,55 @@
 
     <div class="page-header">
         <div><h1 class="page-title">লোন আদায়</h1><p class="page-sub">বহিরাগত ঋণগ্রহীতার কিস্তি ও বকেয়া জমার অনুরোধ পাঠান</p></div>
-        <a href="{{ route('external-loans.login') }}" class="btn-cancel">গ্রাহক লগইন</a>
+        <div class="page-actions">
+            <button type="button" class="btn-info" data-collection-info>ⓘ আদায়ের তথ্য</button>
+            <a href="{{ route('external-loans.login') }}" class="btn-cancel">গ্রাহক লগইন</a>
+        </div>
     </div>
 
     @if($errors->any())<div class="loan-collect-error"><strong>তথ্যগুলো ঠিক করে আবার চেষ্টা করুন:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 
+    <section class="payment-address-card" aria-label="পেমেন্ট পাঠানোর ঠিকানা">
+        <div class="payment-address-head">
+            <div>
+                <span class="address-eyebrow">সমিতির পেমেন্ট অ্যাকাউন্ট</span>
+                <h2>টাকা পাঠানোর ঠিকানা</h2>
+                <p>নিচের যেকোনো মাধ্যমে কিস্তি বা বকেয়া পাঠাতে পারেন। টাকা পাঠিয়ে নিচের ফর্মে অনুরোধ জমা দিন—কমিটি যাচাই করে হিসাব আপডেট করবে।</p>
+            </div>
+            <button type="button" class="btn-info" data-collection-info>ⓘ নির্দেশনা দেখুন</button>
+        </div>
+        <div class="payment-channel-grid {{ $payment['bank_enabled'] ? 'has-bank' : '' }}">
+            <article class="payment-channel bkash">
+                <div class="channel-top"><span class="channel-name">bKash</span><span class="channel-type">পার্সোনাল</span></div>
+                <strong>{{ $payment['bkash'] }}</strong>
+                <small>টাকা পাঠানোর নম্বর</small>
+                <button type="button" class="copy-number" data-copy="{{ $payment['bkash'] }}">কপি করুন</button>
+            </article>
+            <article class="payment-channel nagad">
+                <div class="channel-top"><span class="channel-name">Nagad</span><span class="channel-type">পার্সোনাল</span></div>
+                <strong>{{ $payment['nagad'] }}</strong>
+                <small>টাকা পাঠানোর নম্বর</small>
+                <button type="button" class="copy-number" data-copy="{{ $payment['nagad'] }}">কপি করুন</button>
+            </article>
+            @if($payment['bank_enabled'])
+            <article class="payment-channel bank">
+                <div class="channel-top"><span class="channel-name">ব্যাংক</span><span class="channel-type">অ্যাকাউন্ট</span></div>
+                <strong>{{ $payment['bank_name'] }}</strong>
+                <dl class="bank-details">
+                    <div><dt>হিসাবের নাম</dt><dd>{{ $payment['bank_account_name'] }}</dd></div>
+                    <div><dt>শাখা</dt><dd>{{ $payment['bank_branch'] }}, {{ $payment['bank_division'] }}</dd></div>
+                    <div><dt>হিসাব নম্বর</dt><dd>{{ $payment['bank_account_number'] }}</dd></div>
+                </dl>
+                <button type="button" class="copy-number" data-copy="{{ $payment['bank_account_number'] }}">অ্যাকাউন্ট নম্বর কপি</button>
+            </article>
+            @endif
+        </div>
+        <p class="payment-address-note">টাকা পাঠানোর পর ট্রানজেকশন আইডি / রেফারেন্স নম্বর সংরক্ষণ করুন এবং নিচের ফর্মে অনুরোধ জমা দিন। অনুমোদনের আগে কিস্তি হিসাবে যোগ হবে না।</p>
+    </section>
+
     <div class="loan-collect-layout">
         <section class="section-card">
-            <div class="section-head"><span class="section-icon">▣</span><span>আদায়ের তথ্য</span></div>
+            <div class="section-head"><span class="section-icon">▣</span><span>আদায়ের তথ্য</span><button type="button" class="head-info-link" data-collection-info>নির্দেশনা দেখুন</button></div>
             <div class="section-body">
                 <form method="POST" action="{{ route('public-loan-payments.store') }}" enctype="multipart/form-data" id="publicPaymentForm">
                     @csrf<input class="payment-honeypot" name="website" tabindex="-1" autocomplete="off">
@@ -37,7 +153,7 @@
                     <div id="paymentDetails" hidden>
                         <div id="selectedLoan" class="loan-summary" hidden></div>
                         <div class="f-row"><div class="f-col"><label class="f-label" for="paymentPlan">কিস্তি জমার ধরন <span class="req">*</span></label><select name="payment_plan" id="paymentPlan" class="f-input f-select" required><option value="one_month">১ মাসের কিস্তি</option><option value="two_months">২ মাস একসাথে</option><option value="partial">আংশিক জমা</option></select></div><div class="f-col"><label class="f-label" for="partialAmount">জমার পরিমাণ (৳) <span class="req">*</span></label><input type="number" name="partial_amount" id="partialAmount" class="f-input amount-input" min="1" step="0.01" inputmode="decimal" placeholder="৳ পরিমাণ লিখুন" required readonly><small id="amountHelp" class="field-help">নির্বাচিত কিস্তির পরিমাণ স্বয়ংক্রিয়ভাবে বসবে।</small>@error('partial_amount')<small class="field-error">{{ $message }}</small>@enderror</div></div>
-                        <div class="f-row"><div class="f-col"><label class="f-label" for="paymentMethod">পেমেন্ট মাধ্যম <span class="req">*</span></label><select name="payment_method" id="paymentMethod" class="f-input f-select" required><option value="">মাধ্যম বাছুন</option><option value="bkash" @selected(old('payment_method') === 'bkash')>bKash</option><option value="nagad" @selected(old('payment_method') === 'nagad')>Nagad</option><option value="bank" @selected(old('payment_method') === 'bank')>ব্যাংক</option><option value="cash" @selected(old('payment_method') === 'cash')>নগদ</option></select></div><div class="f-col"><label class="f-label" for="paymentDate">তারিখ <span class="req">*</span></label><input type="date" name="transaction_date" id="paymentDate" value="{{ old('transaction_date', now()->toDateString()) }}" max="{{ now()->toDateString() }}" required class="f-input"></div></div>
+                        <div class="f-row"><div class="f-col"><label class="f-label" for="paymentMethod">পেমেন্ট মাধ্যম <span class="req">*</span></label><select name="payment_method" id="paymentMethod" class="f-input f-select" required><option value="">মাধ্যম বাছুন</option><option value="bkash" @selected(old('payment_method') === 'bkash')>bKash</option><option value="nagad" @selected(old('payment_method') === 'nagad')>Nagad</option>@if($payment['bank_enabled'])<option value="bank" @selected(old('payment_method') === 'bank')>ব্যাংক</option>@endif</select></div><div class="f-col"><label class="f-label" for="paymentDate">তারিখ <span class="req">*</span></label><input type="date" name="transaction_date" id="paymentDate" value="{{ old('transaction_date', now()->toDateString()) }}" max="{{ now()->toDateString() }}" required class="f-input"></div></div>
                         <div class="f-row"><div class="f-col"><label class="f-label" for="senderNumber">যে নম্বর / অ্যাকাউন্ট থেকে পাঠিয়েছেন</label><input name="sender_number" id="senderNumber" value="{{ old('sender_number') }}" maxlength="30" class="f-input" placeholder="ঐচ্ছিক"></div><div class="f-col"><label class="f-label" for="reference">মন্তব্য / রেফারেন্স</label><input name="reference" id="reference" value="{{ old('reference') }}" maxlength="100" class="f-input" placeholder="TxnID বা মন্তব্য"></div></div>
                         <div class="f-row"><div class="f-col full"><label class="f-label" for="paymentProof">পেমেন্টের প্রমাণ <small>(ঐচ্ছিক, সর্বোচ্চ ৫ MB)</small></label><input name="payment_proof" id="paymentProof" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" class="f-input">@error('payment_proof')<small class="field-error">{{ $message }}</small>@enderror</div></div>
                         <small class="field-help approval-help">কমিটি যাচাই ও অনুমোদনের পরই কিস্তি লোনের হিসাবে যোগ হবে।</small>
@@ -48,10 +164,87 @@
             </div>
         </section>
 
-        <aside class="loan-collect-help"><span class="help-icon">ⓘ</span><h3>রসিদ ও হিসাব</h3><p>১ মাস, ২ মাস একসাথে অথবা নিজের সামর্থ্য অনুযায়ী আংশিক টাকা জমা দিতে পারবেন।</p><p>আংশিক জমার অঙ্ক বর্তমান বকেয়ার বেশি হতে পারবে না।</p><p>অনুরোধ পাঠালে একটি নম্বরযুক্ত রসিদ তৈরি হবে। অনুমোদনের পর কিস্তির পরিশোধিত অঙ্ক ও বকেয়া আপডেট হবে।</p></aside>
+        <aside class="loan-collect-help">
+            <span class="help-icon">ⓘ</span>
+            <h3>রসিদ ও হিসাব</h3>
+            <ul class="help-list">
+                <li>১ মাস, ২ মাস একসাথে অথবা নিজের সামর্থ্য অনুযায়ী আংশিক টাকা জমা দিতে পারবেন।</li>
+                <li>আংশিক জমার অঙ্ক বর্তমান বকেয়ার বেশি হতে পারবে না।</li>
+                <li>অনুরোধ পাঠালে নম্বরযুক্ত রসিদ তৈরি হবে; সেটি সংরক্ষণ করুন।</li>
+                <li>কমিটি অনুমোদনের পর কিস্তির পরিশোধিত অঙ্ক ও বকেয়া আপডেট হবে।</li>
+            </ul>
+            <button type="button" class="help-link" data-collection-info>বিস্তারিত নির্দেশনা →</button>
+        </aside>
     </div>
     <footer class="page-foot">অনুরোধ পাঠানোর পর রসিদ দেখা ও সংরক্ষণ করা যাবে।</footer>
 </main>
+
+<div class="collection-modal" id="collectionInfoModal" role="dialog" aria-modal="true" aria-labelledby="collectionInfoTitle" hidden>
+    <div class="collection-modal-backdrop" data-close-collection-info></div>
+    <div class="collection-modal-dialog" role="document">
+        <div class="collection-modal-head">
+            <div>
+                <span class="modal-eyebrow">লোন আদায় · নির্দেশনা</span>
+                <h2 id="collectionInfoTitle">আদায়ের তথ্য ও রসিদ</h2>
+                <p>টাকা পাঠানো, অনুরোধ জমা দেওয়া ও রসিদ সংরক্ষণের নিয়ম এক জায়গায় দেখে নিন।</p>
+            </div>
+            <button type="button" class="collection-modal-close" data-close-collection-info aria-label="বন্ধ করুন">✕</button>
+        </div>
+        <div class="collection-modal-body">
+            <section class="guide-section">
+                <h3><span>১</span> টাকা পাঠানোর ঠিকানা</h3>
+                <div class="guide-pay-list">
+                    <div class="guide-pay-row"><b>bKash</b><strong>{{ $payment['bkash'] }}</strong><small>পার্সোনাল নম্বর</small></div>
+                    <div class="guide-pay-row nagad"><b>Nagad</b><strong>{{ $payment['nagad'] }}</strong><small>পার্সোনাল নম্বর</small></div>
+                    @if($payment['bank_enabled'])
+                    <div class="guide-pay-row bank">
+                        <b>ব্যাংক</b>
+                        <strong>{{ $payment['bank_name'] }}</strong>
+                        <div class="guide-bank-lines">
+                            <span>হিসাবের নাম: {{ $payment['bank_account_name'] }}</span>
+                            <span>শাখা: {{ $payment['bank_branch'] }}, {{ $payment['bank_division'] }}</span>
+                            <span>হিসাব নম্বর: {{ $payment['bank_account_number'] }}</span>
+                        </div>
+                    </div>
+                    @endif
+                </div>
+            </section>
+            <section class="guide-section">
+                <h3><span>২</span> রসিদ ও হিসাব</h3>
+                <ul>
+                    <li><strong>কিস্তি:</strong> ১ মাস অথবা ২ মাস একসাথে জমা দিতে পারবেন।</li>
+                    <li><strong>আংশিক জমা:</strong> নিজের সামর্থ্য অনুযায়ী টাকা দিতে পারবেন; তবে বর্তমান বকেয়ার বেশি নয়।</li>
+                    <li>অনুরোধ পাঠালে একটি <strong>নম্বরযুক্ত রসিদ</strong> তৈরি হবে—সেটি সংরক্ষণ করুন।</li>
+                    <li>কমিটি যাচাই ও অনুমোদনের পর কিস্তির পরিশোধিত অঙ্ক ও বকেয়া স্বয়ংক্রিয়ভাবে আপডেট হবে।</li>
+                    <li>পুরনো লোন ও রসিদ দেখতে <a href="{{ route('external-loans.login') }}">লগইন করে ড্যাশবোর্ডে</a> যান।</li>
+                </ul>
+            </section>
+            <section class="guide-section">
+                <h3><span>৩</span> যেভাবে অনুরোধ জমা দেবেন</h3>
+                <ol>
+                    <li>উপরের ঠিকানায় টাকা পাঠিয়ে <strong>ট্রানজেকশন আইডি / রেফারেন্স</strong> সংরক্ষণ করুন।</li>
+                    <li>নিচের ফর্মে লোন নম্বর, নাম বা মোবাইল নম্বর দিয়ে আপনার লোন খুঁজুন।</li>
+                    <li>লোন নির্বাচন করে কিস্তির ধরন ও জমার পরিমাণ নিশ্চিত করুন।</li>
+                    <li>পেমেন্ট মাধ্যম, তারিখ, প্রেরকের নম্বর ও রেফারেন্স দিন; চাইলে পেমেন্টের প্রমাণ যোগ করুন।</li>
+                    <li><strong>“যাচাইয়ের জন্য জমা দিন”</strong> চাপুন এবং রসিদ সংরক্ষণ করুন।</li>
+                </ol>
+            </section>
+            <section class="guide-section warning">
+                <h3><span>৪</span> সতর্কতা</h3>
+                <ul>
+                    <li>টাকা পাঠানোর আগে নম্বর ও পরিমাণ ভালো করে মিলিয়ে নিন।</li>
+                    <li>ভুল নম্বরে পাঠানো টাকার দায় সমিতির নয়; এমন হলে দ্রুত অফিসে জানান।</li>
+                    <li>একই ট্রানজেকশন নম্বর দিয়ে একাধিকবার অনুরোধ পাঠানো যাবে না।</li>
+                    <li>অনুমোদনের আগে কিস্তি পরিশোধ হিসেবে চূড়ান্ত হবে না।</li>
+                </ul>
+            </section>
+        </div>
+        <div class="collection-modal-foot">
+            <a class="collection-modal-login" href="{{ route('external-loans.login') }}">↪ গ্রাহক লগইন</a>
+            <button type="button" class="collection-modal-done" data-close-collection-info>বুঝেছি, ফর্মে ফিরে যাই →</button>
+        </div>
+    </div>
+</div>
 <script>
 (() => {
     const loanSearch = document.getElementById('loanSearch');
@@ -193,6 +386,55 @@
             submitPaymentButton.innerHTML = '<span aria-hidden="true">⏳</span> পাঠানো হচ্ছে…';
         }
     });
+    const infoModal = document.getElementById('collectionInfoModal');
+    const infoTriggers = [...document.querySelectorAll('[data-collection-info]')];
+    let lastInfoTrigger = null;
+    const openInfo = trigger => {
+        if (!infoModal) return;
+        lastInfoTrigger = trigger || null;
+        infoModal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        const closeButton = infoModal.querySelector('.collection-modal-close');
+        if (closeButton) closeButton.focus();
+    };
+    const closeInfo = () => {
+        if (!infoModal || infoModal.hidden) return;
+        infoModal.hidden = true;
+        document.body.style.overflow = '';
+        if (lastInfoTrigger) lastInfoTrigger.focus();
+    };
+    infoTriggers.forEach(trigger => trigger.addEventListener('click', () => openInfo(trigger)));
+    if (infoModal) {
+        infoModal.querySelectorAll('[data-close-collection-info]').forEach(element => element.addEventListener('click', closeInfo));
+        document.addEventListener('keydown', event => { if (event.key === 'Escape') closeInfo(); });
+    }
+
+    const copyText = async text => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(text);
+        }
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+    };
+    document.querySelectorAll('[data-copy]').forEach(button => {
+        button.addEventListener('click', async () => {
+            const original = button.textContent;
+            try {
+                await copyText(button.dataset.copy || '');
+                button.textContent = 'কপি হয়েছে ✓';
+            } catch (error) {
+                button.textContent = 'কপি করা যায়নি';
+            }
+            setTimeout(() => { button.textContent = original; }, 1800);
+        });
+    });
+
     clearSelection();
 })();
 </script>

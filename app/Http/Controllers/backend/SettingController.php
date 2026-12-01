@@ -33,6 +33,14 @@ class SettingController extends Controller
             'external_loan_term_rates' => 'required|array|min:1',
             'external_loan_term_rates.*.months' => 'required|integer|min:1|max:120|distinct',
             'external_loan_term_rates.*.rate' => 'required|numeric|min:0|max:100',
+            'payment_bkash_number' => 'nullable|string|max:30',
+            'payment_nagad_number' => 'nullable|string|max:30',
+            'payment_bank_enabled' => 'nullable|in:0,1',
+            'payment_bank_account_name' => 'nullable|string|max:100',
+            'payment_bank_name' => 'nullable|string|max:100',
+            'payment_bank_branch' => 'nullable|string|max:100',
+            'payment_bank_division' => 'nullable|string|max:100',
+            'payment_bank_account_number' => 'nullable|string|max:50',
         ]);
 
         foreach ([
