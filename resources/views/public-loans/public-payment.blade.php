@@ -58,6 +58,14 @@
         .destination-bank div{display:flex;justify-content:space-between;gap:8px}
         .destination-bank span:first-child{color:var(--text3)}
         .destination-bank strong{color:var(--text);text-align:right}
+        .pay-method-options{display:flex;flex-wrap:wrap;gap:6px;margin-top:1px}
+        .pay-method-option{position:relative;flex:1 1 70px;min-width:0}
+        .pay-method-option input{position:absolute;opacity:0;width:1px;height:1px}
+        .pay-method-box{display:flex;align-items:center;justify-content:center;gap:4px;min-height:40px;padding:8px;border:1px solid #dbe5f1;border-radius:9px;background:#fff;color:#475569;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s,color .15s,box-shadow .15s}
+        .pay-method-option input:checked + .pay-method-box{border-color:var(--blue);background:#eef6ff;color:var(--blue);box-shadow:0 0 0 2px rgba(47,129,247,.14)}
+        .pay-method-option input:focus-visible + .pay-method-box{box-shadow:0 0 0 3px rgba(47,129,247,.28)}
+        .pay-method-check{display:none;font-size:10px;font-weight:900}
+        .pay-method-option input:checked + .pay-method-box .pay-method-check{display:inline}
         .collection-modal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:18px}
         .collection-modal[hidden]{display:none}
         .collection-modal-backdrop{position:absolute;inset:0;background:rgba(10,25,45,.58);backdrop-filter:blur(2px)}
@@ -94,7 +102,7 @@
         .collection-modal-done{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;margin-left:auto;padding:10px 18px;border:0;border-radius:9px;background:var(--blue);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
         .collection-modal-done:hover{background:#0b56c2}
         @media(max-width:900px){.payment-channel-grid.has-bank{grid-template-columns:repeat(2,minmax(0,1fr))}.payment-channel.bank{grid-column:1/-1}}
-        @media(max-width:560px){.page-actions{width:100%}.page-actions .btn-info,.page-actions .btn-cancel{flex:1 1 0;padding:8px 8px;font-size:10px}.payment-address-card{padding:12px}.payment-address-head{flex-direction:column;gap:9px}.payment-address-head .btn-info{width:100%}.payment-channel-grid,.payment-channel-grid.has-bank{grid-template-columns:1fr}.payment-channel.bank{grid-column:auto}.collection-modal{padding:10px}.collection-modal-dialog{max-height:92vh;border-radius:12px}.collection-modal-head{padding:14px}.collection-modal-head h2{font-size:16px}.collection-modal-body{padding:2px 14px 8px}.guide-section h3{font-size:13px}.guide-section ul,.guide-section ol{padding-left:18px;font-size:11px;line-height:1.7}.collection-modal-foot{padding:10px 14px 12px;gap:7px}.collection-modal-login,.collection-modal-done{flex:1 1 0;min-width:0;padding:9px 8px;font-size:10px;white-space:normal;text-align:center}}
+        @media(max-width:560px){.page-actions{width:100%}.page-actions .btn-info,.page-actions .btn-cancel{flex:1 1 0;padding:8px 8px;font-size:10px}.payment-address-card{padding:12px}.payment-address-head{flex-direction:column;gap:9px}.payment-address-head .btn-info{width:100%}.payment-channel-grid,.payment-channel-grid.has-bank{grid-template-columns:1fr}.payment-channel.bank{grid-column:auto}.collection-modal{padding:10px}.collection-modal-dialog{max-height:92vh;border-radius:12px}.collection-modal-head{padding:14px}.collection-modal-head h2{font-size:16px}.collection-modal-body{padding:2px 14px 8px}.guide-section h3{font-size:13px}.guide-section ul,.guide-section ol{padding-left:18px;font-size:11px;line-height:1.7}.collection-modal-foot{padding:10px 14px 12px;gap:7px}.collection-modal-login,.collection-modal-done{flex:1 1 0;min-width:0;padding:9px 8px;font-size:10px;white-space:normal;text-align:center}.f-row.pair-keep{flex-wrap:nowrap}.f-row.pair-keep>.f-col{min-width:0;flex:1 1 0}.f-row.pair-keep .f-label{font-size:10px;line-height:1.45}.pay-method-box{min-height:38px;padding:7px 4px;font-size:10px}}
     </style>
 </head>
 <body>
@@ -106,9 +114,6 @@
 
     <div class="page-header">
         <div><h1 class="page-title">লোন আদায়</h1><p class="page-sub">বহিরাগত ঋণগ্রহীতার কিস্তি ও বকেয়া জমার অনুরোধ পাঠান</p></div>
-        <div class="page-actions">
-            <a href="{{ route('external-loans.login') }}" class="btn-cancel">গ্রাহক লগইন</a>
-        </div>
     </div>
 
     @if($errors->any())<div class="loan-collect-error"><strong>তথ্যগুলো ঠিক করে আবার চেষ্টা করুন:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
@@ -130,8 +135,8 @@
 
                     <div id="paymentDetails" hidden>
                         <div id="selectedLoan" class="loan-summary" hidden></div>
-                        <div class="f-row"><div class="f-col"><label class="f-label" for="paymentPlan">কিস্তি জমার ধরন <span class="req">*</span></label><select name="payment_plan" id="paymentPlan" class="f-input f-select" required><option value="one_month">১ মাসের কিস্তি</option><option value="two_months">২ মাস একসাথে</option><option value="partial">আংশিক জমা</option></select></div><div class="f-col"><label class="f-label" for="partialAmount">জমার পরিমাণ (৳) <span class="req">*</span></label><input type="number" name="partial_amount" id="partialAmount" class="f-input amount-input" min="1" step="0.01" inputmode="decimal" placeholder="৳ পরিমাণ লিখুন" required readonly><small id="amountHelp" class="field-help">নির্বাচিত কিস্তির পরিমাণ স্বয়ংক্রিয়ভাবে বসবে।</small>@error('partial_amount')<small class="field-error">{{ $message }}</small>@enderror</div></div>
-                        <div class="f-row"><div class="f-col"><label class="f-label" for="paymentMethod">পেমেন্ট মাধ্যম <span class="req">*</span></label><select name="payment_method" id="paymentMethod" class="f-input f-select" required><option value="">মাধ্যম বাছুন</option><option value="bkash" @selected(old('payment_method') === 'bkash')>bKash</option><option value="nagad" @selected(old('payment_method') === 'nagad')>Nagad</option>@if($payment['bank_enabled'])<option value="bank" @selected(old('payment_method') === 'bank')>ব্যাংক</option>@endif</select></div><div class="f-col"><label class="f-label" for="paymentDate">তারিখ <span class="req">*</span></label><input type="date" name="transaction_date" id="paymentDate" value="{{ old('transaction_date', now()->toDateString()) }}" max="{{ now()->toDateString() }}" required class="f-input"></div></div>
+                        <div class="f-row pair-keep"><div class="f-col"><label class="f-label" for="paymentPlan">কিস্তি জমার ধরন <span class="req">*</span></label><select name="payment_plan" id="paymentPlan" class="f-input f-select" required><option value="one_month">১ মাসের কিস্তি</option><option value="two_months">২ মাস একসাথে</option><option value="partial">আংশিক জমা</option></select></div><div class="f-col"><label class="f-label" for="partialAmount">জমার পরিমাণ (৳) <span class="req">*</span></label><input type="number" name="partial_amount" id="partialAmount" class="f-input amount-input" min="1" step="0.01" inputmode="decimal" placeholder="৳ পরিমাণ লিখুন" required readonly><small id="amountHelp" class="field-help">নির্বাচিত কিস্তির পরিমাণ স্বয়ংক্রিয়ভাবে বসবে।</small>@error('partial_amount')<small class="field-error">{{ $message }}</small>@enderror</div></div>
+                        <div class="f-row pair-keep"><div class="f-col"><span class="f-label">পেমেন্ট মাধ্যম <span class="req">*</span></span><div class="pay-method-options" id="paymentMethod" role="radiogroup" aria-label="পেমেন্ট মাধ্যম"><label class="pay-method-option"><input type="radio" name="payment_method" value="bkash" required @checked(old('payment_method') === 'bkash')><span class="pay-method-box">bKash <span class="pay-method-check" aria-hidden="true">✓</span></span></label><label class="pay-method-option"><input type="radio" name="payment_method" value="nagad" @checked(old('payment_method') === 'nagad')><span class="pay-method-box">Nagad <span class="pay-method-check" aria-hidden="true">✓</span></span></label>@if($payment['bank_enabled'])<label class="pay-method-option"><input type="radio" name="payment_method" value="bank" @checked(old('payment_method') === 'bank')><span class="pay-method-box">ব্যাংক <span class="pay-method-check" aria-hidden="true">✓</span></span></label>@endif</div>@error('payment_method')<small class="field-error">{{ $message }}</small>@enderror</div><div class="f-col"><label class="f-label" for="paymentDate">তারিখ <span class="req">*</span></label><input type="date" name="transaction_date" id="paymentDate" value="{{ old('transaction_date', now()->toDateString()) }}" max="{{ now()->toDateString() }}" required class="f-input"></div></div>
 
                         <div class="payment-destination" id="paymentDestination" aria-live="polite" hidden>
                             <div class="payment-destination-panel" data-pay-panel="bkash" hidden>
@@ -157,7 +162,7 @@
                             </div>
                             @endif
                         </div>
-                        <div class="f-row"><div class="f-col"><label class="f-label" for="senderNumber">যে নম্বর / অ্যাকাউন্ট থেকে পাঠিয়েছেন</label><input name="sender_number" id="senderNumber" value="{{ old('sender_number') }}" maxlength="30" class="f-input" placeholder="ঐচ্ছিক"></div><div class="f-col"><label class="f-label" for="reference">মন্তব্য / রেফারেন্স</label><input name="reference" id="reference" value="{{ old('reference') }}" maxlength="100" class="f-input" placeholder="TxnID বা মন্তব্য"></div></div>
+                        <div class="f-row pair-keep"><div class="f-col"><label class="f-label" for="senderNumber">যে নম্বর / অ্যাকাউন্ট থেকে পাঠিয়েছেন</label><input name="sender_number" id="senderNumber" value="{{ old('sender_number') }}" maxlength="30" class="f-input" placeholder="ঐচ্ছিক"></div><div class="f-col"><label class="f-label" for="reference">মন্তব্য / রেফারেন্স</label><input name="reference" id="reference" value="{{ old('reference') }}" maxlength="100" class="f-input" placeholder="TxnID বা মন্তব্য"></div></div>
                         <div class="f-row"><div class="f-col full"><label class="f-label" for="paymentProof">পেমেন্টের প্রমাণ <small>(ঐচ্ছিক, সর্বোচ্চ ৫ MB)</small></label><input name="payment_proof" id="paymentProof" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" class="f-input">@error('payment_proof')<small class="field-error">{{ $message }}</small>@enderror</div></div>
                         <small class="field-help approval-help">কমিটি যাচাই ও অনুমোদনের পরই কিস্তি লোনের হিসাবে যোগ হবে।</small>
                     </div>
@@ -401,17 +406,37 @@
     }
 
     const copyText = async text => {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            return navigator.clipboard.writeText(text);
+        if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (error) {
+                // Permission denied or unfocused document: fall back to execCommand.
+            }
         }
         const area = document.createElement('textarea');
         area.value = text;
-        area.style.position = 'fixed';
-        area.style.opacity = '0';
+        area.setAttribute('readonly', '');
+        area.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;';
         document.body.appendChild(area);
+        const selection = document.getSelection();
+        const previousRange = selection && selection.rangeCount ? selection.getRangeAt(0) : null;
+        area.focus();
         area.select();
-        document.execCommand('copy');
+        area.setSelectionRange(0, text.length);
+        let copied = false;
+        try {
+            copied = document.execCommand('copy');
+        } catch (error) {
+            copied = false;
+        }
         area.remove();
+        if (previousRange && selection) {
+            selection.removeAllRanges();
+            selection.addRange(previousRange);
+        }
+        if (!copied) throw new Error('copy failed');
+        return true;
     };
     document.querySelectorAll('[data-copy]').forEach(button => {
         button.addEventListener('click', async () => {
@@ -426,18 +451,17 @@
         });
     });
 
-    const paymentMethodField = document.getElementById('paymentMethod');
+    const paymentMethodFields = [...document.querySelectorAll('input[name="payment_method"]')];
     const paymentDestination = document.getElementById('paymentDestination');
     const destinationPanels = [...document.querySelectorAll('[data-pay-panel]')];
+    const selectedPaymentMethod = () => (paymentMethodFields.find(field => field.checked) || {}).value || '';
     const syncPaymentDestination = () => {
-        const method = paymentMethodField ? paymentMethodField.value : '';
+        const method = selectedPaymentMethod();
         destinationPanels.forEach(panel => { panel.hidden = panel.dataset.payPanel !== method; });
         if (paymentDestination) paymentDestination.hidden = !method;
     };
-    if (paymentMethodField) {
-        paymentMethodField.addEventListener('change', syncPaymentDestination);
-        syncPaymentDestination();
-    }
+    paymentMethodFields.forEach(field => field.addEventListener('change', syncPaymentDestination));
+    syncPaymentDestination();
 
     clearSelection();
 })();
