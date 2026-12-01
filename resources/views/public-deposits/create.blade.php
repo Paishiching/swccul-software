@@ -12,12 +12,12 @@
     .form-alert{padding:11px 13px;margin-bottom:12px;border-radius:11px;font-size:11px;box-shadow:0 4px 12px rgba(180,35,24,.05)}
     .deposit-form{display:grid;gap:13px;overflow:visible;background:transparent;border:0;border-radius:0;box-shadow:none}
     .form-section{padding:18px 20px;background:#fff;border:1px solid #dfe6ef;border-radius:16px;border-bottom:0;box-shadow:0 6px 20px rgba(23,32,51,.035)}
-    .section-heading{gap:10px;margin-bottom:15px;align-items:flex-start}
+    .section-heading{gap:10px;margin-bottom:15px;align-items:center}
     .section-heading>span{flex:0 0 32px;width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#1264d8,#3f8ef0);color:#fff;font-size:13px;box-shadow:0 5px 12px rgba(18,100,216,.2)}
     .section-heading .heading-main{flex:1;min-width:0}
     .section-heading h2{font-size:15px;line-height:1.35}
     .section-heading p{margin-top:3px;font-size:10.5px;line-height:1.55;color:#8490a0}
-    .head-info-link{display:inline-flex;align-items:center;gap:4px;margin-left:5px;padding:3px 8px;border:1px solid #cfe0f7;border-radius:7px;background:#f2f8ff;color:#1264d8;font:inherit;font-size:9.5px;font-weight:700;line-height:1.3;cursor:pointer;vertical-align:middle;transition:background .15s}
+    .head-info-link{display:inline-flex;align-items:center;gap:4px;margin-left:auto;flex:0 0 auto;align-self:center;padding:5px 10px;border:1px solid #cfe0f7;border-radius:7px;background:#f2f8ff;color:#1264d8;font:inherit;font-size:9.5px;font-weight:700;line-height:1.3;cursor:pointer;white-space:nowrap;transition:background .15s}
     .head-info-link:hover{background:#e0efff}
     .field-grid{gap:12px 15px}
     .field-grid label{font-size:11.5px;line-height:1.45;gap:6px}
@@ -32,7 +32,7 @@
     .pair-row>label{min-width:0}
     .field-grid .file-input{font-size:10px;padding:8px 8px;min-height:40px;line-height:1.3}
     .field-grid .file-input::file-selector-button{margin-right:6px;padding:4px 7px;border:1px solid #d5dfeb;border-radius:7px;background:#f4f8fd;color:#245b9d;font:inherit;font-size:9.5px;font-weight:700;cursor:pointer}
-    .payment-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px}
+    .payment-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,108px));justify-content:start;gap:6px}
     .field-grid .pay-choice{position:relative;display:block;font-weight:400}
     .pay-choice input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
     .pay-choice-box{position:relative;display:flex;align-items:center;justify-content:center;padding:8px 5px;border:1px solid #dbe5f1;border-radius:9px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
@@ -50,7 +50,6 @@
     .destination-head i{width:7px;height:7px;border-radius:50%;background:#e2136e}
     .destination-panel[data-pay-panel=nagad] .destination-head i{background:#f58220}
     .destination-panel[data-pay-panel=bank] .destination-head i{background:#16803a}
-    .destination-panel[data-pay-panel=cash] .destination-head i{background:#1264d8}
     .destination-value{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
     .destination-value code{padding:4px 8px;border:1px solid #dbe5f1;border-radius:7px;background:#fff;color:#14284a;font-family:inherit;font-size:14px;font-weight:800;letter-spacing:.02em}
     .destination-copy{padding:4px 8px;border:1px solid #cfe0f7;border-radius:7px;background:#fff;color:#1264d8;font:inherit;font-size:9px;font-weight:700;cursor:pointer;transition:background .15s}
@@ -160,8 +159,9 @@
                 <span>১</span>
                 <div class="heading-main">
                     <h2>সদস্যের তথ্য</h2>
-                    <p>নিবন্ধিত সদস্য খুঁজে নির্বাচন করুন <button type="button" class="head-info-link" data-guide-open>ⓘ নির্দেশনা</button></p>
+                    <p>নিবন্ধিত সদস্য খুঁজে নির্বাচন করুন</p>
                 </div>
+                <button type="button" class="head-info-link" data-guide-open>ⓘ নির্দেশনা দেখুন</button>
             </div>
             <div class="field-grid">
                 <label class="wide member-picker-label">সদস্য খুঁজুন <em>*</em><input id="memberSearch" type="search" autocomplete="off" placeholder="সদস্যের নাম বা আইডি লিখে খুঁজুন" aria-controls="memberResults" aria-expanded="false"><div id="memberResults" class="member-results" role="listbox" hidden></div><small id="memberSearchHint" class="field-hint">নাম বা সদস্য আইডি লিখে তালিকা থেকে নির্বাচন করুন; ফোন নম্বর স্বয়ংক্রিয়ভাবে যুক্ত হবে।</small></label>
@@ -190,8 +190,7 @@
                 <div class="wide">
                     <span class="field-label">টাকা জমার মাধ্যম <em>*</em></span>
                     <div class="payment-choice-grid" role="radiogroup" aria-label="টাকা জমার মাধ্যম">
-                        <label class="pay-choice"><input type="radio" name="payment_method" value="cash" required @checked(old('payment_method') === 'cash')><span class="pay-choice-box"><span class="pay-choice-name">নগদ</span><span class="pay-choice-tick" aria-hidden="true">✓</span></span></label>
-                        <label class="pay-choice"><input type="radio" name="payment_method" value="bkash" @checked(old('payment_method') === 'bkash')><span class="pay-choice-box"><span class="pay-choice-name">bKash</span><span class="pay-choice-tick" aria-hidden="true">✓</span></span></label>
+                        <label class="pay-choice"><input type="radio" name="payment_method" value="bkash" required @checked(old('payment_method') === 'bkash')><span class="pay-choice-box"><span class="pay-choice-name">bKash</span><span class="pay-choice-tick" aria-hidden="true">✓</span></span></label>
                         <label class="pay-choice"><input type="radio" name="payment_method" value="nagad" @checked(old('payment_method') === 'nagad')><span class="pay-choice-box"><span class="pay-choice-name">Nagad</span><span class="pay-choice-tick" aria-hidden="true">✓</span></span></label>
                         @if($payment['bank_enabled'])
                         <label class="pay-choice"><input type="radio" name="payment_method" value="bank" @checked(old('payment_method') === 'bank')><span class="pay-choice-box"><span class="pay-choice-name">ব্যাংক</span><span class="pay-choice-tick" aria-hidden="true">✓</span></span></label>
@@ -200,10 +199,6 @@
                     @error('payment_method')<small class="field-error">{{ $message }}</small>@enderror
 
                     <div class="payment-destination" id="paymentDestination" aria-live="polite">
-                        <div class="destination-panel" data-pay-panel="cash">
-                            <div class="destination-head"><i aria-hidden="true"></i> অফিসে নগদ জমা</div>
-                            <p class="destination-note">সোসাইটির অফিসে সরাসরি টাকা জমা দিয়ে রসিদ সংগ্রহ করুন।</p>
-                        </div>
                         <div class="destination-panel" data-pay-panel="bkash">
                             <div class="destination-head"><i aria-hidden="true"></i> bKash নম্বরে টাকা পাঠান</div>
                             <div class="destination-value"><code>{{ $payment['bkash'] }}</code><button type="button" class="destination-copy" data-copy="{{ $payment['bkash'] }}">কপি করুন</button></div>
