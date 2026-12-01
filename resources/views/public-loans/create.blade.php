@@ -30,20 +30,6 @@
         <div class="step-pill"><b>১</b> তথ্য দিন <i>›</i> <b>২</b> রসিদ নিন</div>
     </div>
 
-    @if(!$portalCustomer)
-    <style>
-        .loan-login-hint{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:12px 16px;border:1px solid #cfe0f7;background:#f2f8ff;border-radius:12px;color:#254366;font-size:13px;line-height:1.6}
-        .loan-login-hint strong{color:#1769d2}
-        .loan-login-hint a{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:9px;background:#1769d2;color:#fff;text-decoration:none;font-weight:700;white-space:nowrap;font-size:13px}
-        .loan-login-hint a:hover{background:#1259ad}
-        @media(max-width:480px){.loan-login-hint{padding:12px}.loan-login-hint a{width:100%;justify-content:center}}
-    </style>
-    <div class="loan-login-hint">
-        <span>আগে লোন নিয়েছেন? <strong>লগইন করে ড্যাশবোর্ড থেকে</strong> নতুন আবেদন পাঠাতে পারবেন — পুরনো লোন ও রসিদও সেখানে দেখা যাবে।</span>
-        <a href="{{ route('external-loans.login') }}">লগইন করুন <span aria-hidden="true">→</span></a>
-    </div>
-    @endif
-
     <form class="request-card" method="POST" action="{{ route('public-loans.store') }}" enctype="multipart/form-data">
         @csrf
         <input class="honeypot" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -63,12 +49,16 @@
             <div class="borrower-options" role="group" aria-label="আবেদনকারীর ধরন">
                 <button type="button" class="borrower-option is-selected" data-borrower="external" aria-pressed="true">● বহিরাগত</button>
                 <button type="button" class="borrower-option" data-borrower="member" aria-pressed="false">▣ সমিতির সদস্য</button>
+                @if(!$portalCustomer)
                 <button type="button" class="borrower-option login-trigger" id="loginHintBtn">↪ লগইন / ড্যাশবোর্ড</button>
+                @endif
             </div>
+            @if(!$portalCustomer)
             <div class="login-hint-panel" id="loginHintPanel" hidden>
                 <span>আগে লোন নিয়েছেন? <strong>লগইন করে ড্যাশবোর্ড থেকে</strong> নতুন আবেদন পাঠাতে পারবেন — পুরনো লোন ও রসিদও সেখানে দেখা যাবে।</span>
                 <a href="{{ route('external-loans.login') }}">লগইন করুন →</a>
             </div>
+            @endif
             <input type="hidden" name="borrower_type" id="borrowerType" value="{{ old('borrower_type', 'external') }}">
             <div id="memberApplicantFields" class="member-applicant-fields" hidden>
                 <label class="field"><span>সদস্য খুঁজুন <em>*</em></span><input id="memberSearch" type="search" autocomplete="off" placeholder="সদস্যের নাম, সদস্য আইডি বা মোবাইল নম্বর লিখুন">
