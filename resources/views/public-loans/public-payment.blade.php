@@ -445,9 +445,18 @@
                 await copyText(button.dataset.copy || '');
                 button.textContent = 'কপি হয়েছে ✓';
             } catch (error) {
-                button.textContent = 'কপি করা যায়নি';
+                // Last resort: select the number so the user can press Ctrl+C.
+                const code = button.parentElement.querySelector('code');
+                if (code) {
+                    const range = document.createRange();
+                    range.selectNodeContents(code);
+                    const selection = window.getSelection();
+                    selection.removeAllRanges();
+                    selection.addRange(range);
+                }
+                button.textContent = 'সিলেক্ট হয়েছে — Ctrl+C';
             }
-            setTimeout(() => { button.textContent = original; }, 1800);
+            setTimeout(() => { button.textContent = original; }, 2400);
         });
     });
 

@@ -13,14 +13,29 @@ use Illuminate\Validation\ValidationException;
 
 class PublicMemberDepositController extends Controller
 {
+    private function paymentChannels(): array
+    {
+        return [
+            'bkash' => Setting::get('payment_bkash_number', '01617763027'),
+            'nagad' => Setting::get('payment_nagad_number', '01690068136'),
+            'bank_enabled' => Setting::get('payment_bank_enabled', '0') === '1',
+            'bank_account_name' => Setting::get('payment_bank_account_name', 'Pashiching Marma'),
+            'bank_name' => Setting::get('payment_bank_name', 'IFIC BANK'),
+            'bank_branch' => Setting::get('payment_bank_branch', 'Motijheel'),
+            'bank_division' => Setting::get('payment_bank_division', 'Dhaka'),
+            'bank_account_number' => Setting::get('payment_bank_account_number', '0124323242'),
+        ];
+    }
+
     public function create()
     {
         $logoPath = Setting::get('logo_main');
         $logo = $logoPath && Storage::disk('public')->exists($logoPath)
             ? Storage::disk('public')->url($logoPath)
             : asset('assets/logo/society-receipt-logo.jpg');
+        $payment = $this->paymentChannels();
 
-        return view('public-deposits.create', compact('logo'));
+        return view('public-deposits.create', compact('logo', 'payment'));
     }
 
     public function searchMembers(Request $request)
