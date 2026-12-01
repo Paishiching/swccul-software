@@ -74,10 +74,12 @@
             .instruction-block.warning h3 span{background:#d97706}
             .instruction-block a{color:#1769d2;font-weight:800;text-decoration:none}
             .instruction-block a:hover{text-decoration:underline}
-            .instruction-foot{padding:12px 20px 16px;border-top:1px solid #edf1f6;text-align:right;background:#fbfdff}
-            .instruction-done{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:10px 18px;border:0;border-radius:9px;background:#1769d2;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+            .instruction-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px 16px;border-top:1px solid #edf1f6;background:#fbfdff}
+            .instruction-login{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:9px 14px;border:1px solid #cfe0f7;border-radius:9px;background:#eef6ff;color:#1769d2;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap}
+            .instruction-login:hover{background:#e0efff}
+            .instruction-done{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;margin-left:auto;padding:10px 18px;border:0;border-radius:9px;background:#1769d2;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
             .instruction-done:hover{background:#1259ad}
-            @media(max-width:520px){.instruction-modal{padding:10px}.instruction-dialog{max-height:92vh;border-radius:12px}.instruction-head{padding:14px}.instruction-head h2{font-size:16px}.instruction-body{padding:2px 14px 8px}.instruction-block h3{font-size:13px}.instruction-block ul{font-size:11px;line-height:1.7;padding-left:18px}.instruction-foot{padding:10px 14px 12px}.instruction-done{width:100%}}
+            @media(max-width:520px){.instruction-modal{padding:10px}.instruction-dialog{max-height:92vh;border-radius:12px}.instruction-head{padding:14px}.instruction-head h2{font-size:16px}.instruction-body{padding:2px 14px 8px}.instruction-block h3{font-size:13px}.instruction-block ul{font-size:11px;line-height:1.7;padding-left:18px}.instruction-foot{padding:10px 14px 12px;gap:7px}.instruction-login,.instruction-done{flex:1 1 0;min-width:0;padding:9px 8px;font-size:10px;white-space:normal;text-align:center}}
         </style>
         <div id="formAlert" class="form-alert" role="alert" hidden></div>
 
@@ -208,6 +210,9 @@
                 </section>
             </div>
             <div class="instruction-foot">
+                @if(!$portalCustomer)
+                <a class="instruction-login" href="{{ route('external-loans.login') }}">↪ লগইন করুন</a>
+                @endif
                 <button type="button" class="instruction-done" data-close-instruction>বুঝেছি, ফর্ম পূরণ করুন →</button>
             </div>
         </div>
