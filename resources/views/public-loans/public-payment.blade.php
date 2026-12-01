@@ -41,6 +41,23 @@
         .help-list li::before{content:"•";position:absolute;left:2px;top:-1px;color:var(--blue);font-size:14px}
         .help-link{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border:1px solid #cfe0f7;border-radius:7px;background:#f2f8ff;color:var(--blue);font:inherit;font-size:10px;font-weight:700;cursor:pointer}
         .help-link:hover{background:#e0efff}
+        .loan-collect-layout.single-column{grid-template-columns:minmax(0,1fr)}
+        .payment-destination{margin:-2px 0 12px;padding:12px 13px;border:1px solid #cfe0f7;border-radius:10px;background:linear-gradient(135deg,#f7fbff,#fff);box-shadow:0 2px 8px rgba(18,100,216,.06)}
+        .payment-destination[hidden],.payment-destination-panel[hidden]{display:none!important}
+        .payment-destination-panel{display:grid;gap:6px}
+        .destination-head{display:flex;align-items:center;gap:7px;color:#14284a;font-size:11px;font-weight:800}
+        .destination-head i{width:8px;height:8px;border-radius:50%;background:#e2136e}
+        .payment-destination-panel[data-pay-panel=nagad] .destination-head i{background:#f58220}
+        .payment-destination-panel[data-pay-panel=bank] .destination-head i{background:#16803a}
+        .destination-value{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+        .destination-value code{padding:5px 9px;border:1px solid #dbe5f1;border-radius:7px;background:#fff;color:#14284a;font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.02em}
+        .destination-copy{padding:5px 9px;border:1px solid #cfe0f7;border-radius:7px;background:#fff;color:var(--blue);font:inherit;font-size:9px;font-weight:700;cursor:pointer}
+        .destination-copy:hover{background:#eef6ff}
+        .destination-note{margin:0;color:var(--text3);font-size:10px;line-height:1.6}
+        .destination-bank{display:grid;gap:3px;color:var(--text2);font-size:10px;line-height:1.55}
+        .destination-bank div{display:flex;justify-content:space-between;gap:8px}
+        .destination-bank span:first-child{color:var(--text3)}
+        .destination-bank strong{color:var(--text);text-align:right}
         .collection-modal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:18px}
         .collection-modal[hidden]{display:none}
         .collection-modal-backdrop{position:absolute;inset:0;background:rgba(10,25,45,.58);backdrop-filter:blur(2px)}
@@ -90,52 +107,13 @@
     <div class="page-header">
         <div><h1 class="page-title">লোন আদায়</h1><p class="page-sub">বহিরাগত ঋণগ্রহীতার কিস্তি ও বকেয়া জমার অনুরোধ পাঠান</p></div>
         <div class="page-actions">
-            <button type="button" class="btn-info" data-collection-info>ⓘ আদায়ের তথ্য</button>
             <a href="{{ route('external-loans.login') }}" class="btn-cancel">গ্রাহক লগইন</a>
         </div>
     </div>
 
     @if($errors->any())<div class="loan-collect-error"><strong>তথ্যগুলো ঠিক করে আবার চেষ্টা করুন:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 
-    <section class="payment-address-card" aria-label="পেমেন্ট পাঠানোর ঠিকানা">
-        <div class="payment-address-head">
-            <div>
-                <span class="address-eyebrow">সমিতির পেমেন্ট অ্যাকাউন্ট</span>
-                <h2>টাকা পাঠানোর ঠিকানা</h2>
-                <p>নিচের যেকোনো মাধ্যমে কিস্তি বা বকেয়া পাঠাতে পারেন। টাকা পাঠিয়ে নিচের ফর্মে অনুরোধ জমা দিন—কমিটি যাচাই করে হিসাব আপডেট করবে।</p>
-            </div>
-            <button type="button" class="btn-info" data-collection-info>ⓘ নির্দেশনা দেখুন</button>
-        </div>
-        <div class="payment-channel-grid {{ $payment['bank_enabled'] ? 'has-bank' : '' }}">
-            <article class="payment-channel bkash">
-                <div class="channel-top"><span class="channel-name">bKash</span><span class="channel-type">পার্সোনাল</span></div>
-                <strong>{{ $payment['bkash'] }}</strong>
-                <small>টাকা পাঠানোর নম্বর</small>
-                <button type="button" class="copy-number" data-copy="{{ $payment['bkash'] }}">কপি করুন</button>
-            </article>
-            <article class="payment-channel nagad">
-                <div class="channel-top"><span class="channel-name">Nagad</span><span class="channel-type">পার্সোনাল</span></div>
-                <strong>{{ $payment['nagad'] }}</strong>
-                <small>টাকা পাঠানোর নম্বর</small>
-                <button type="button" class="copy-number" data-copy="{{ $payment['nagad'] }}">কপি করুন</button>
-            </article>
-            @if($payment['bank_enabled'])
-            <article class="payment-channel bank">
-                <div class="channel-top"><span class="channel-name">ব্যাংক</span><span class="channel-type">অ্যাকাউন্ট</span></div>
-                <strong>{{ $payment['bank_name'] }}</strong>
-                <dl class="bank-details">
-                    <div><dt>হিসাবের নাম</dt><dd>{{ $payment['bank_account_name'] }}</dd></div>
-                    <div><dt>শাখা</dt><dd>{{ $payment['bank_branch'] }}, {{ $payment['bank_division'] }}</dd></div>
-                    <div><dt>হিসাব নম্বর</dt><dd>{{ $payment['bank_account_number'] }}</dd></div>
-                </dl>
-                <button type="button" class="copy-number" data-copy="{{ $payment['bank_account_number'] }}">অ্যাকাউন্ট নম্বর কপি</button>
-            </article>
-            @endif
-        </div>
-        <p class="payment-address-note">টাকা পাঠানোর পর ট্রানজেকশন আইডি / রেফারেন্স নম্বর সংরক্ষণ করুন এবং নিচের ফর্মে অনুরোধ জমা দিন। অনুমোদনের আগে কিস্তি হিসাবে যোগ হবে না।</p>
-    </section>
-
-    <div class="loan-collect-layout">
+    <div class="loan-collect-layout single-column">
         <section class="section-card">
             <div class="section-head"><span class="section-icon">▣</span><span>আদায়ের তথ্য</span><button type="button" class="head-info-link" data-collection-info>নির্দেশনা দেখুন</button></div>
             <div class="section-body">
@@ -154,6 +132,31 @@
                         <div id="selectedLoan" class="loan-summary" hidden></div>
                         <div class="f-row"><div class="f-col"><label class="f-label" for="paymentPlan">কিস্তি জমার ধরন <span class="req">*</span></label><select name="payment_plan" id="paymentPlan" class="f-input f-select" required><option value="one_month">১ মাসের কিস্তি</option><option value="two_months">২ মাস একসাথে</option><option value="partial">আংশিক জমা</option></select></div><div class="f-col"><label class="f-label" for="partialAmount">জমার পরিমাণ (৳) <span class="req">*</span></label><input type="number" name="partial_amount" id="partialAmount" class="f-input amount-input" min="1" step="0.01" inputmode="decimal" placeholder="৳ পরিমাণ লিখুন" required readonly><small id="amountHelp" class="field-help">নির্বাচিত কিস্তির পরিমাণ স্বয়ংক্রিয়ভাবে বসবে।</small>@error('partial_amount')<small class="field-error">{{ $message }}</small>@enderror</div></div>
                         <div class="f-row"><div class="f-col"><label class="f-label" for="paymentMethod">পেমেন্ট মাধ্যম <span class="req">*</span></label><select name="payment_method" id="paymentMethod" class="f-input f-select" required><option value="">মাধ্যম বাছুন</option><option value="bkash" @selected(old('payment_method') === 'bkash')>bKash</option><option value="nagad" @selected(old('payment_method') === 'nagad')>Nagad</option>@if($payment['bank_enabled'])<option value="bank" @selected(old('payment_method') === 'bank')>ব্যাংক</option>@endif</select></div><div class="f-col"><label class="f-label" for="paymentDate">তারিখ <span class="req">*</span></label><input type="date" name="transaction_date" id="paymentDate" value="{{ old('transaction_date', now()->toDateString()) }}" max="{{ now()->toDateString() }}" required class="f-input"></div></div>
+
+                        <div class="payment-destination" id="paymentDestination" aria-live="polite" hidden>
+                            <div class="payment-destination-panel" data-pay-panel="bkash" hidden>
+                                <div class="destination-head"><i aria-hidden="true"></i> bKash নম্বরে টাকা পাঠান</div>
+                                <div class="destination-value"><code>{{ $payment['bkash'] }}</code><button type="button" class="destination-copy" data-copy="{{ $payment['bkash'] }}">কপি করুন</button></div>
+                                <p class="destination-note">Send Money করে টাকা পাঠিয়ে ট্রানজেকশন আইডি সংরক্ষণ করুন।</p>
+                            </div>
+                            <div class="payment-destination-panel" data-pay-panel="nagad" hidden>
+                                <div class="destination-head"><i aria-hidden="true"></i> Nagad নম্বরে টাকা পাঠান</div>
+                                <div class="destination-value"><code>{{ $payment['nagad'] }}</code><button type="button" class="destination-copy" data-copy="{{ $payment['nagad'] }}">কপি করুন</button></div>
+                                <p class="destination-note">Send Money করে টাকা পাঠিয়ে ট্রানজেকশন আইডি সংরক্ষণ করুন।</p>
+                            </div>
+                            @if($payment['bank_enabled'])
+                            <div class="payment-destination-panel" data-pay-panel="bank" hidden>
+                                <div class="destination-head"><i aria-hidden="true"></i> ব্যাংক অ্যাকাউন্টে টাকা পাঠান</div>
+                                <div class="destination-bank">
+                                    <div><span>ব্যাংক</span><strong>{{ $payment['bank_name'] }}</strong></div>
+                                    <div><span>হিসাবের নাম</span><strong>{{ $payment['bank_account_name'] }}</strong></div>
+                                    <div><span>শাখা</span><strong>{{ $payment['bank_branch'] }}, {{ $payment['bank_division'] }}</strong></div>
+                                    <div><span>হিসাব নম্বর</span><strong>{{ $payment['bank_account_number'] }}</strong></div>
+                                </div>
+                                <div class="destination-value"><code>{{ $payment['bank_account_number'] }}</code><button type="button" class="destination-copy" data-copy="{{ $payment['bank_account_number'] }}">অ্যাকাউন্ট নম্বর কপি</button></div>
+                            </div>
+                            @endif
+                        </div>
                         <div class="f-row"><div class="f-col"><label class="f-label" for="senderNumber">যে নম্বর / অ্যাকাউন্ট থেকে পাঠিয়েছেন</label><input name="sender_number" id="senderNumber" value="{{ old('sender_number') }}" maxlength="30" class="f-input" placeholder="ঐচ্ছিক"></div><div class="f-col"><label class="f-label" for="reference">মন্তব্য / রেফারেন্স</label><input name="reference" id="reference" value="{{ old('reference') }}" maxlength="100" class="f-input" placeholder="TxnID বা মন্তব্য"></div></div>
                         <div class="f-row"><div class="f-col full"><label class="f-label" for="paymentProof">পেমেন্টের প্রমাণ <small>(ঐচ্ছিক, সর্বোচ্চ ৫ MB)</small></label><input name="payment_proof" id="paymentProof" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" class="f-input">@error('payment_proof')<small class="field-error">{{ $message }}</small>@enderror</div></div>
                         <small class="field-help approval-help">কমিটি যাচাই ও অনুমোদনের পরই কিস্তি লোনের হিসাবে যোগ হবে।</small>
@@ -163,18 +166,6 @@
                 </form>
             </div>
         </section>
-
-        <aside class="loan-collect-help">
-            <span class="help-icon">ⓘ</span>
-            <h3>রসিদ ও হিসাব</h3>
-            <ul class="help-list">
-                <li>১ মাস, ২ মাস একসাথে অথবা নিজের সামর্থ্য অনুযায়ী আংশিক টাকা জমা দিতে পারবেন।</li>
-                <li>আংশিক জমার অঙ্ক বর্তমান বকেয়ার বেশি হতে পারবে না।</li>
-                <li>অনুরোধ পাঠালে নম্বরযুক্ত রসিদ তৈরি হবে; সেটি সংরক্ষণ করুন।</li>
-                <li>কমিটি অনুমোদনের পর কিস্তির পরিশোধিত অঙ্ক ও বকেয়া আপডেট হবে।</li>
-            </ul>
-            <button type="button" class="help-link" data-collection-info>বিস্তারিত নির্দেশনা →</button>
-        </aside>
     </div>
     <footer class="page-foot">অনুরোধ পাঠানোর পর রসিদ দেখা ও সংরক্ষণ করা যাবে।</footer>
 </main>
@@ -222,10 +213,10 @@
             <section class="guide-section">
                 <h3><span>৩</span> যেভাবে অনুরোধ জমা দেবেন</h3>
                 <ol>
-                    <li>উপরের ঠিকানায় টাকা পাঠিয়ে <strong>ট্রানজেকশন আইডি / রেফারেন্স</strong> সংরক্ষণ করুন।</li>
-                    <li>নিচের ফর্মে লোন নম্বর, নাম বা মোবাইল নম্বর দিয়ে আপনার লোন খুঁজুন।</li>
+                    <li>ফর্মে লোন নম্বর, নাম বা মোবাইল নম্বর দিয়ে আপনার লোন খুঁজুন।</li>
                     <li>লোন নির্বাচন করে কিস্তির ধরন ও জমার পরিমাণ নিশ্চিত করুন।</li>
-                    <li>পেমেন্ট মাধ্যম, তারিখ, প্রেরকের নম্বর ও রেফারেন্স দিন; চাইলে পেমেন্টের প্রমাণ যোগ করুন।</li>
+                    <li><strong>পেমেন্ট মাধ্যম</strong> বেছে নিন—নম্বর/অ্যাকাউন্ট পাশে দেখাবে, কপি করে টাকা পাঠান।</li>
+                    <li>তারিখ, প্রেরকের নম্বর ও <strong>ট্রানজেকশন আইডি / রেফারেন্স</strong> দিন; চাইলে পেমেন্টের প্রমাণ যোগ করুন।</li>
                     <li><strong>“যাচাইয়ের জন্য জমা দিন”</strong> চাপুন এবং রসিদ সংরক্ষণ করুন।</li>
                 </ol>
             </section>
@@ -434,6 +425,19 @@
             setTimeout(() => { button.textContent = original; }, 1800);
         });
     });
+
+    const paymentMethodField = document.getElementById('paymentMethod');
+    const paymentDestination = document.getElementById('paymentDestination');
+    const destinationPanels = [...document.querySelectorAll('[data-pay-panel]')];
+    const syncPaymentDestination = () => {
+        const method = paymentMethodField ? paymentMethodField.value : '';
+        destinationPanels.forEach(panel => { panel.hidden = panel.dataset.payPanel !== method; });
+        if (paymentDestination) paymentDestination.hidden = !method;
+    };
+    if (paymentMethodField) {
+        paymentMethodField.addEventListener('change', syncPaymentDestination);
+        syncPaymentDestination();
+    }
 
     clearSelection();
 })();
