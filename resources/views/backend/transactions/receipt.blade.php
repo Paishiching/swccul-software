@@ -6,7 +6,64 @@
 
     <div class="content">
 
-            <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-transactions-receipt.css') }}">
+        <link rel="stylesheet" href="{{ asset('resources/css/pages/backend/backend-transactions-receipt.css') }}">
+
+        <style>
+            .txn-invoice-wrap{max-width:820px;margin:0 auto}
+            .txn-invoice{max-width:780px;margin:0 auto;background:#fff;color:#172033;border:1px solid #d9e1ec;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px #10254a12}
+            .txn-invoice .txn-brand{display:flex;align-items:center;gap:16px;padding:20px 24px;background:#1769d2;color:#fff}
+            .txn-invoice .txn-brand img{width:70px;height:70px;object-fit:contain;border-radius:50%;background:#fff;flex:0 0 70px}
+            .txn-invoice .txn-brand strong,.txn-invoice .txn-brand span{display:block;color:#fff}
+            .txn-invoice .txn-brand strong{font-size:17px;line-height:1.45}
+            .txn-invoice .txn-brand span{font-size:12px;margin-top:5px;opacity:.85}
+            .txn-invoice .txn-title{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 24px;border-bottom:1px solid #e4eaf2}
+            .txn-invoice .txn-title h1{font-size:18px;margin:0 0 5px;color:#172033}
+            .txn-invoice .txn-title p{font-size:12px;margin:0;color:#64748b}
+            .txn-invoice .txn-status{padding:7px 11px;border-radius:30px;white-space:nowrap;background:#fff2c9;color:#8a5a00;font-size:11px;font-weight:700}
+            .txn-invoice .txn-status.approved{background:#dcfce7;color:#15803d}
+            .txn-invoice .txn-status.rejected{background:#fee2e2;color:#b91c1c}
+            .txn-invoice .txn-notice{margin:14px 24px 0;padding:11px 13px;background:#fff7df;border:1px solid #f2d27a;border-radius:9px;font-size:12px;line-height:1.6}
+            .txn-invoice .txn-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0;padding:10px 24px}
+            .txn-invoice .txn-grid>div{min-width:0;padding:11px 8px;border-bottom:1px solid #edf1f6}
+            .txn-invoice .txn-grid>div.full{grid-column:1/-1}
+            .txn-invoice .txn-grid dt{font-size:10px;color:#738198}
+            .txn-invoice .txn-grid dd{margin:5px 0 0;font-size:13px;font-weight:700;overflow-wrap:anywhere;color:#172033}
+            .txn-invoice .txn-summary{padding:14px 24px 8px}
+            .txn-invoice .txn-summary h2{margin:0 0 9px;font-size:13px;color:#172033}
+            .txn-invoice .txn-summary table{width:100%;border-collapse:collapse;font-size:11px}
+            .txn-invoice .txn-summary th,.txn-invoice .txn-summary td{border:1px solid #ccd6e3;padding:9px 10px;text-align:left}
+            .txn-invoice .txn-summary th{background:#f0f3f7;font-weight:700}
+            .txn-invoice .txn-summary .amount{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+            .txn-invoice .txn-summary tfoot td{font-weight:800;background:#f4f6f9}
+            .txn-invoice .txn-signatures{display:flex;justify-content:space-between;gap:30px;padding:42px 32px 28px;color:#42516a;font-size:11px}
+            .txn-invoice .signature-item{position:relative;width:40%;text-align:center;padding-top:8px;border-top:1px solid #77849a}
+            .txn-invoice .signature-item img{position:absolute;width:min(112px,72%);height:48px;object-fit:contain;left:50%;bottom:calc(100% - 10px);transform:translateX(-50%);pointer-events:none}
+            .txn-invoice .txn-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 24px;background:#f4f6f9;color:#8793a4;font-size:10px}
+            .receipt-wrap{background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+            .receipt-exporting-image .receipt-image-excluded{display:none!important}
+            .receipt-exporting-image .receipt-actions{display:none!important}
+            @media(max-width:560px){
+                .txn-invoice .txn-brand{padding:15px}
+                .txn-invoice .txn-brand img{width:56px;height:56px;flex-basis:56px}
+                .txn-invoice .txn-brand strong{font-size:13px}
+                .txn-invoice .txn-brand span{font-size:10px}
+                .txn-invoice .txn-title{padding:16px;align-items:flex-start;flex-direction:column}
+                .txn-invoice .txn-grid{padding:8px 14px}
+                .txn-invoice .txn-grid dd{font-size:11px}
+                .txn-invoice .txn-notice{margin:12px 14px 0}
+                .txn-invoice .txn-summary{padding:12px 14px 6px}
+                .txn-invoice .txn-summary th,.txn-invoice .txn-summary td{padding:8px 6px;font-size:10px}
+                .txn-invoice .txn-signatures{padding:22px 18px 24px}
+                .txn-invoice .txn-foot{padding:12px 14px;align-items:flex-start;flex-direction:column}
+            }
+            @media print{
+                .txn-invoice{width:100%;max-width:none;border:0;border-radius:0;box-shadow:none}
+                .txn-invoice .receipt-image-excluded{display:none!important}
+                .txn-invoice .txn-brand,.txn-invoice .txn-foot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+                .txn-invoice .txn-summary tr{break-inside:avoid}
+                .receipt-wrap{border:0!important;background:#fff!important;box-shadow:none!important;border-radius:0!important}
+            }
+        </style>
 
         {{-- Page Header --}}
         <div class="page-header">
@@ -74,264 +131,193 @@
         @if((($memberPortalReceipt ?? false) && $transaction) || request()->filled('receipt_number') || request()->filled('transaction_id'))
             @if($transaction)
 
-                {{-- ✅ Found --}}
+                @php
+                    $configuredLogo = \App\Models\Setting::get('logo_main');
+                    $receiptLogo = $configuredLogo && \Illuminate\Support\Facades\Storage::disk('public')->exists($configuredLogo)
+                        ? \Illuminate\Support\Facades\Storage::disk('public')->url($configuredLogo)
+                        : asset('assets/logo/society-receipt-logo.jpg');
+
+                    $receiptLoan = $transaction->loan;
+                    $profitAmount = $receiptLoan ? max(0, (float) $receiptLoan->total_payable - (float) $receiptLoan->principal_amount) : null;
+                    $memberName = optional($transaction->member)->name_bn
+                        ?: optional($transaction->member)->name
+                        ?: ($receiptLoan?->borrower_type === 'external' ? $receiptLoan?->external_name : null);
+                    $memberName = $memberName ?: '—';
+                    $memberCode = optional($transaction->member)->member_id
+                        ?? ($receiptLoan?->borrower_type === 'external' ? 'বহিরাগত' : '—');
+                    $methodMap = ['cash' => 'নগদ', 'bkash' => 'bKash', 'nagad' => 'Nagad', 'bank' => 'ব্যাংক'];
+                    $methodLabel = $methodMap[$transaction->payment_method] ?? ($transaction->payment_method ?: '—');
+                    $typeLabels = [
+                        'deposit'          => 'জমা',
+                        'withdraw'         => 'উত্তোলন',
+                        'loan_installment' => 'ঋণ কিস্তি',
+                        'monthly_savings'  => 'মাসিক সঞ্চয়',
+                        'loan_disburse'    => 'ঋণ বিতরণ',
+                        'referral_bonus'   => 'রেফারেন্স বোনাস',
+                        'admission_fee'    => 'ভর্তি ফি',
+                        'loan_penalty'     => 'লোনের জরিমানা',
+                        'share_penalty'    => 'শেয়ারের জরিমানা',
+                    ];
+                    $typeLabel = $typeLabels[$transaction->type] ?? $transaction->type;
+                    $statusText = $transaction->status === 'pending'
+                        ? 'অনুমোদনের অপেক্ষায়'
+                        : ($transaction->status === 'paid' ? 'সম্পন্ন' : 'বাতিল');
+                    $statusClass = $transaction->status === 'paid' ? 'approved' : ($transaction->status === 'pending' ? '' : 'rejected');
+                    $titleText = $receiptLoan
+                        ? ($transaction->type === 'loan_disburse' ? 'লোন বিতরণের রসিদ' : 'লোনের লেনদেন রসিদ')
+                        : 'লেনদেনের রসিদ';
+                    $noticeText = $transaction->status === 'pending'
+                        ? 'এই রসিদটি অনুমোদনের অপেক্ষায় আছে। অনুমোদনের পর এটি চূড়ান্ত রসিদ হিসেবে গণ্য হবে।'
+                        : ($transaction->status === 'paid'
+                            ? 'এই রসিদটি সিস্টেম-জেনারেটেড; লেনদেনের প্রমাণ হিসেবে সংরক্ষণ করুন।'
+                            : 'এই লেনদেনটি বাতিল/প্রত্যাখ্যাত হয়েছে। বিস্তারিত জানতে অফিসে যোগাযোগ করুন।');
+                    $transactionDate = \Carbon\Carbon::parse($transaction->transaction_date)->format('d M Y');
+                    $identityNumber = $receiptLoan
+                        ? ($receiptLoan->borrower_type === 'external' ? $receiptLoan->external_nid : $receiptLoan->member?->nid)
+                        : null;
+                    $maskedNid = $identityNumber
+                        ? str_repeat('•', max(0, strlen($identityNumber) - 4)) . substr($identityNumber, -4)
+                        : 'দেওয়া হয়নি';
+                @endphp
+
                 <div id="printArea">
                     <div class="receipt-wrap">
 
-                        @php
-                            $configuredLogo = \App\Models\Setting::get('logo_main');
-                            $receiptLogo = $configuredLogo && \Illuminate\Support\Facades\Storage::disk('public')->exists($configuredLogo)
-                                ? \Illuminate\Support\Facades\Storage::disk('public')->url($configuredLogo)
-                                : asset('assets/logo/society-receipt-logo.jpg');
-                        @endphp
+                        <div class="txn-invoice-wrap">
+                            <article class="txn-invoice" id="txnInvoice">
 
-                        {{-- Receipt Header --}}
-                        <div class="receipt-header">
-                            <div class="receipt-brand">
-                                <img class="receipt-logo" src="{{ $receiptLogo }}" alt="সমিতির লোগো">
-                                <div>
-                                    <div class="receipt-org">সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট ইউনিয়ন লিঃ</div>
-                                    <div class="receipt-org-sub">ওয়াপাড়া, কাপ্তাই, রাঙামাটি</div>
+                                <header class="txn-brand">
+                                    <img src="{{ $receiptLogo }}" alt="সমিতির লোগো">
+                                    <div>
+                                        <strong>সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট ইউনিয়ন লিঃ</strong>
+                                        <span>স্থান: ঢেবাপাড়া, কাউখালী, রাঙ্গামাটি পার্বত্য জেলা</span>
+                                    </div>
+                                </header>
+
+                                <div class="txn-title">
+                                    <div>
+                                        <h1>{{ $titleText }}</h1>
+                                        <p>রসিদ নম্বর: <b>{{ $transaction->receipt_number }}</b></p>
+                                    </div>
+                                    <span class="txn-status receipt-image-excluded {{ $statusClass }}">{{ $statusText }}</span>
                                 </div>
-                            </div>
-                            <div class="receipt-title-row">
-                                <span class="receipt-title">
-                                    <i class="fas {{ $transaction->status === 'pending' ? 'fa-clock' : 'fa-circle-check' }}"></i>
-                                    <span>{{ $transaction->status === 'pending' ? 'অনুমোদনের অপেক্ষায়' : 'অফিসিয়াল রসিদ' }}</span>
-                                </span>
-                                <span class="receipt-number">{{ $transaction->receipt_number }}</span>
-                            </div>
-                        </div>
 
-                        {{-- Receipt Body --}}
-                        <div class="receipt-body">
+                                <div class="txn-notice receipt-image-excluded">{{ $noticeText }}</div>
 
-                            {{-- Amount --}}
-                            <div class="amount-strip">
-                                <div>
-                                    <div class="amount-lbl" data-bn="পরিমাণ" data-en="Amount">পরিমাণ</div>
-                                    <div class="amount-val">৳{{ number_format($transaction->amount, 2) }}</div>
-                                </div>
-                                <div style="text-align:right">
-                                    @php
-                                        $typeLabels = [
-                                            'deposit'          => ['bn' => 'জমা',          'cls' => 'badge-green'],
-                                            'withdraw'         => ['bn' => 'উত্তোলন',      'cls' => 'badge-red'],
-                                            'loan_installment' => ['bn' => 'ঋণ কিস্তি',    'cls' => 'badge-purple'],
-                                            'monthly_savings'  => ['bn' => 'মাসিক সঞ্চয়', 'cls' => 'badge-teal'],
-                                            'loan_disburse'    => ['bn' => 'ঋণ বিতরণ',     'cls' => 'badge-blue'],
-                                            'referral_bonus'   => ['bn' => 'রেফারেন্স বোনাস', 'cls' => 'badge-green'],
-                                            'admission_fee'    => ['bn' => 'ভর্তি ফি',      'cls' => 'badge-yellow'],
-                                            'loan_penalty'     => ['bn' => 'লোনের জরিমানা', 'cls' => 'badge-red'],
-                                            'share_penalty'    => ['bn' => 'শেয়ারের জরিমানা', 'cls' => 'badge-yellow'],
-                                        ];
-                                        $tl = $typeLabels[$transaction->type] ?? ['bn' => $transaction->type, 'cls' => 'badge-blue'];
-                                    @endphp
-                                    <span class="badge {{ $tl['cls'] }}">{{ $tl['bn'] }}</span>
-                                    <div style="font-size:10px;color:var(--text3);margin-top:4px">
-                                        {{ \Carbon\Carbon::parse($transaction->transaction_date)->format('d M Y') }}
-                                    </div>
-                                </div>
-                            </div>
-
-                            @php
-                                $receiptLoan = $transaction->loan;
-                                $profitAmount = $receiptLoan ? max(0, (float) $receiptLoan->total_payable - (float) $receiptLoan->principal_amount) : null;
-                                $memberName = optional($transaction->member)->name_bn
-                                    ?: optional($transaction->member)->name
-                                    ?: ($receiptLoan?->borrower_type === 'external' ? $receiptLoan?->external_name : null);
-                                $methodMap = ['cash' => 'নগদ', 'bkash' => 'bKash', 'nagad' => 'Nagad', 'bank' => 'ব্যাংক'];
-                            @endphp
-
-                            @if($receiptLoan)
-                                <div class="loan-summary" aria-label="লোনের হিসাব">
-                                    <div class="loan-summary-item">
-                                        <span>মূল লোন</span>
-                                        <strong>৳{{ number_format($receiptLoan->principal_amount, 2) }}</strong>
-                                    </div>
-                                    <div class="loan-summary-item">
-                                        <span>মোট পরিশোধযোগ্য</span>
-                                        <strong>৳{{ number_format($receiptLoan->total_payable, 2) }}</strong>
-                                    </div>
-                                    <div class="loan-summary-item loan-paid">
-                                        <span>এ পর্যন্ত জমা</span>
-                                        <strong>৳{{ number_format($receiptLoan->paid_amount, 2) }}</strong>
-                                    </div>
-                                    <div class="loan-summary-item loan-remaining">
-                                        <span>এখনো বাকি</span>
-                                        <strong>৳{{ number_format($receiptLoan->remaining_amount, 2) }}</strong>
-                                    </div>
-                                </div>
-                            @endif
-
-                            {{-- বিস্তারিত বিবরণ টেবিল (প্রিন্টেও আসবে) --}}
-                            <table class="receipt-info-table" aria-label="লেনদেনের বিস্তারিত বিবরণ">
-                                <tbody>
-                                    <tr>
-                                        <th data-bn="সদস্য আইডি" data-en="Member ID">সদস্য আইডি</th>
-                                        <td class="mono">{{ optional($transaction->member)->member_id ?? ($receiptLoan?->borrower_type === 'external' ? 'বহিরাগত' : '—') }}</td>
-                                    </tr>
-                                    <tr>
-                                        <th data-bn="সদস্যের নাম" data-en="Member Name">সদস্যের নাম</th>
-                                        <td>{{ $memberName ?: '—' }}</td>
-                                    </tr>
+                                <dl class="txn-grid receipt-image-excluded">
+                                    <div><dt>সদস্য আইডি</dt><dd>{{ $memberCode }}</dd></div>
+                                    <div><dt>সদস্যের নাম</dt><dd>{{ $memberName }}</dd></div>
+                                    <div><dt>লেনদেনের ধরন</dt><dd>{{ $typeLabel }}</dd></div>
+                                    <div><dt>পেমেন্ট মাধ্যম</dt><dd>{{ $methodLabel }}</dd></div>
                                     @if($receiptLoan)
-                                        <tr>
-                                            <th>লোন নম্বর</th>
-                                            <td class="mono">{{ $receiptLoan->loan_id }}</td>
-                                        </tr>
+                                        <div><dt>লোন নম্বর</dt><dd>{{ $receiptLoan->loan_id }}</dd></div>
+                                        <div><dt>পরিশোধের মেয়াদ</dt><dd>{{ $receiptLoan->duration_months }} মাস</dd></div>
+                                        <div><dt>ঋণগ্রহীতা</dt><dd>{{ $receiptLoan->borrower_type === 'external' ? ($receiptLoan->external_name ?: '—') : ($receiptLoan->member?->name_bn ?: $receiptLoan->member?->name ?: '—') }}</dd></div>
                                         @if($receiptLoan->referrer)
-                                            <tr>
-                                                <th>ঋণগ্রহীতা</th>
-                                                <td>{{ $receiptLoan->borrower_type === 'external' ? $receiptLoan->external_name : ($receiptLoan->member?->name_bn ?: $receiptLoan->member?->name) }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>রেফারেন্স সদস্য</th>
-                                                <td>{{ $receiptLoan->referrer->name_bn ?: $receiptLoan->referrer->name }} ({{ $receiptLoan->referrer->member_id }})</td>
-                                            </tr>
+                                            <div><dt>রেফারেন্স সদস্য</dt><dd>{{ $receiptLoan->referrer->name_bn ?: $receiptLoan->referrer->name }} ({{ $receiptLoan->referrer->member_id }})</dd></div>
                                         @endif
                                     @endif
-                                    <tr>
-                                        <th data-bn="পেমেন্ট মাধ্যম" data-en="Payment Method">পেমেন্ট মাধ্যম</th>
-                                        <td>{{ $methodMap[$transaction->payment_method] ?? $transaction->payment_method }}</td>
-                                    </tr>
-                                    <tr>
-                                        <th data-bn="স্ট্যাটাস" data-en="Status">স্ট্যাটাস</th>
-                                        <td>
-                                            @if($transaction->status === 'paid')
-                                                <span class="badge badge-green"><i class="fas fa-check" style="font-size:8px"></i> সম্পন্ন</span>
-                                            @elseif($transaction->status === 'pending')
-                                                <span class="badge badge-yellow">অপেক্ষমাণ</span>
-                                            @else
-                                                <span class="badge badge-red">বাতিল</span>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                    @if($transaction->reference)
-                                        <tr>
-                                            <th data-bn="রেফারেন্স" data-en="Reference">রেফারেন্স</th>
-                                            <td class="mono">{{ $transaction->reference }}</td>
-                                        </tr>
-                                    @endif
-                                    <tr>
-                                        <th data-bn="লেনদেন ID" data-en="Transaction ID">লেনদেন ID</th>
-                                        <td class="mono">{{ $transaction->txn_id ?? '—' }}</td>
-                                    </tr>
+                                    <div><dt>লেনদেন ID</dt><dd>{{ $transaction->txn_id ?? '—' }}</dd></div>
+                                    <div><dt>লেনদেনের তারিখ</dt><dd>{{ $transactionDate }}</dd></div>
                                     @if($receiptLoan)
-                                        <tr class="highlight">
-                                            <th>লাভের পরিমাণ{{ $receiptLoan->referrer ? ' · বোনাস হার' : '' }}</th>
-                                            <td class="mono">৳{{ number_format($profitAmount, 2) }}@if($receiptLoan->referrer) · {{ number_format((float) $receiptLoan->referral_bonus_rate, 2) }}%@endif</td>
-                                        </tr>
+                                        <div><dt>জাতীয় পরিচয়পত্র</dt><dd>{{ $maskedNid }}</dd></div>
+                                        <div><dt>লোন নেওয়ার কারণ</dt><dd>{{ $receiptLoan->purpose ?: '—' }}</dd></div>
                                     @endif
-                                </tbody>
-                            </table>
+                                    @if($transaction->reference)
+                                        <div><dt>রেফারেন্স</dt><dd>{{ $transaction->reference }}</dd></div>
+                                    @endif
+                                    @if($transaction->balance_after !== null && !$receiptLoan)
+                                        <div><dt>সঞ্চয় ব্যালেন্স</dt><dd>৳{{ number_format($transaction->balance_after, 2) }}</dd></div>
+                                    @endif
+                                    @if($transaction->note)
+                                        <div class="full"><dt>মন্তব্য</dt><dd>{{ $transaction->note }}</dd></div>
+                                    @endif
+                                    <div><dt>রেকর্ড করেছেন</dt><dd>{{ optional($transaction->creator)->name ?? 'System' }} · {{ $transaction->created_at ? $transaction->created_at->format('d M Y, h:i A') : '—' }}</dd></div>
+                                    @if($transaction->approver)
+                                        <div><dt>অনুমোদন করেছেন</dt><dd>{{ $transaction->approver->name }} · {{ $transaction->approved_at?->format('d M Y, h:i A') }}</dd></div>
+                                    @endif
+                                </dl>
 
-                            <table class="offline-receipt-table">
-                                <thead><tr><th>বিবরণ</th><th>তারিখ</th><th>টাকা</th></tr></thead>
-                                <tbody><tr>
-                                    <td>{{ $tl['bn'] }}</td>
-                                    <td>{{ \Carbon\Carbon::parse($transaction->transaction_date)->format('d/m/Y') }}</td>
-                                    <td>৳ {{ number_format($transaction->amount, 2) }}</td>
-                                </tr></tbody>
-                                <tfoot><tr><th colspan="2">মোট</th><th>৳ {{ number_format($transaction->amount, 2) }}</th></tr></tfoot>
-                            </table>
+                                @if($receiptLoan)
+                                    <section class="txn-summary">
+                                        <h2>লোনের বিবরণ</h2>
+                                        <table>
+                                            <thead><tr><th>বিবরণ</th><th>তথ্য</th><th class="amount">টাকা</th></tr></thead>
+                                            <tbody>
+                                                <tr><td>আবেদনকারীর নাম</td><td colspan="2">{{ $memberName }}</td></tr>
+                                                <tr>
+                                                    <td>{{ $transaction->type === 'loan_disburse' ? 'বিতরণকৃত লোন' : 'মূল লোন' }}</td>
+                                                    <td>{{ $transactionDate }}</td>
+                                                    <td class="amount">৳{{ number_format($receiptLoan->principal_amount, 2) }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>লাভের পরিমাণ{{ $receiptLoan->referrer ? ' · বোনাস হার' : '' }}</td>
+                                                    <td>{{ $receiptLoan->referrer ? number_format((float) $receiptLoan->referral_bonus_rate, 2) . '%' : '—' }}</td>
+                                                    <td class="amount">৳{{ number_format($profitAmount, 2) }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>মাসিক কিস্তি</td>
+                                                    <td>প্রতি মাসে</td>
+                                                    <td class="amount">৳{{ number_format($receiptLoan->monthly_installment, 2) }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>এ পর্যন্ত জমা</td>
+                                                    <td>—</td>
+                                                    <td class="amount">৳{{ number_format($receiptLoan->paid_amount, 2) }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>এখনো বাকি</td>
+                                                    <td>—</td>
+                                                    <td class="amount">৳{{ number_format($receiptLoan->remaining_amount, 2) }}</td>
+                                                </tr>
+                                            </tbody>
+                                            <tfoot><tr><td colspan="2">মোট পরিশোধযোগ্য</td><td class="amount">৳{{ number_format($receiptLoan->total_payable, 2) }}</td></tr></tfoot>
+                                        </table>
+                                    </section>
+                                @else
+                                    <section class="txn-summary">
+                                        <h2>লেনদেনের বিবরণ</h2>
+                                        <table>
+                                            <thead><tr><th>বিবরণ</th><th>তারিখ</th><th class="amount">টাকা</th></tr></thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>{{ $typeLabel }}</td>
+                                                    <td>{{ $transactionDate }}</td>
+                                                    <td class="amount">৳{{ number_format($transaction->amount, 2) }}</td>
+                                                </tr>
+                                            </tbody>
+                                            <tfoot><tr><td colspan="2">মোট</td><td class="amount">৳{{ number_format($transaction->amount, 2) }}</td></tr></tfoot>
+                                        </table>
+                                    </section>
+                                @endif
 
-                            @php
-                                $receiptAmount = (int) floor((float) $transaction->amount);
-                                $ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
-                                $teens = ['Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
-                                $tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
-                                $underThousand = function ($n) use (&$underThousand, $ones, $teens, $tens) {
-                                    $out = '';
-                                    if ($n >= 100) { $out .= $ones[intdiv($n, 100)] . ' Hundred '; $n %= 100; }
-                                    if ($n >= 20) { $out .= $tens[intdiv($n, 10)] . ' '; $n %= 10; }
-                                    if ($n >= 10) { $out .= $teens[$n - 10] . ' '; $n = 0; }
-                                    if ($n > 0) { $out .= $ones[$n] . ' '; }
-                                    return trim($out);
-                                };
-                                $words = '';
-                                foreach ([10000000 => 'Crore', 100000 => 'Lakh', 1000 => 'Thousand', 1 => ''] as $unit => $label) {
-                                    if ($receiptAmount >= $unit) {
-                                        $part = intdiv($receiptAmount, $unit);
-                                        $words .= $underThousand($part) . ($label ? ' ' . $label : '') . ' ';
-                                        $receiptAmount %= $unit;
-                                    }
-                                }
-                            @endphp
-                            <div class="amount-words"><strong>টাকা কথায়:</strong> {{ trim($words) ?: 'Zero' }} Taka Only</div>
-
-                            <div class="receipt-signatures">
-                                <span>প্রদানকারীর স্বাক্ষর</span>
-                                <span class="collector-signature">
-                                    <img src="{{ asset('assets/signatures/collector-signature.png') }}" alt="আদায়কারীর স্বাক্ষর">
-                                    আদায়কারীর স্বাক্ষর
-                                </span>
-                            </div>
-
-                            <hr class="receipt-divider">
-
-                            {{-- Balance After --}}
-                            @if($transaction->balance_after !== null && !$transaction->loan)
-                                <div class="balance-after">
-                                    <i class="fas fa-wallet"></i>
-                                    <span>লেনদেনের পর সঞ্চয় ব্যালেন্স:</span>
-                                    <strong>৳{{ number_format($transaction->balance_after, 2) }}</strong>
+                                <div class="txn-signatures">
+                                    <div class="signature-item">আবেদনকারীর স্বাক্ষর</div>
+                                    <div class="signature-item">
+                                        <img src="{{ asset('assets/signatures/collector-signature.png') }}" alt="আদায়কারীর স্বাক্ষর">
+                                        আদায়কারীর স্বাক্ষর
+                                    </div>
                                 </div>
-                            @endif
 
-                            {{-- Note --}}
-                            @if($transaction->note)
-                                <div class="note-box">
-                                    <div class="nl" data-bn="মন্তব্য" data-en="Note">মন্তব্য</div>
-                                    {{ $transaction->note }}
-                                </div>
-                            @endif
+                                <footer class="txn-foot receipt-image-excluded">
+                                    <span>এই রসিদটি সিস্টেমে তৈরি; রসিদ নম্বরটি সংরক্ষণ করুন।</span>
+                                    <b>{{ $transaction->receipt_number }}</b>
+                                </footer>
 
-                            {{-- Created by --}}
-                            <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--text3);flex-wrap:wrap;gap:6px">
-                                <span>
-                                    <i class="fas fa-user-check" style="margin-right:4px"></i>
-                                    {{ optional($transaction->creator)->name ?? 'System' }}
-                                    <span data-bn="কর্তৃক রেকর্ড করা হয়েছে" data-en="recorded this transaction">কর্তৃক রেকর্ড করা হয়েছে</span>
-                                </span>
-                                <span>
-                                    <i class="fas fa-clock" style="margin-right:4px"></i>
-                                    {{ $transaction->created_at ? $transaction->created_at->format('d M Y, h:i A') : '—' }}
-                                </span>
-                            </div>
-                            @if($transaction->approved_by && $transaction->approver)
-                                <div class="approval-stamp">
-                                    <i class="fas fa-user-check"></i>
-                                    যাচাই ও অনুমোদন করেছেন: <strong>{{ $transaction->approver->name }}</strong>
-                                    <span>· {{ $transaction->approved_at?->format('d M Y, h:i A') }}</span>
-                                </div>
-                            @endif
-
+                            </article>
                         </div>
 
-                        {{-- Receipt Footer --}}
-                        <div class="receipt-footer">
-                            <span class="receipt-footer-text">
-                                <i class="fas fa-shield-alt" style="margin-right:4px"></i>
-                                <span data-bn="এটি একটি সিস্টেম-জেনারেটেড রসিদ" data-en="This is a system-generated receipt">এটি একটি সিস্টেম-জেনারেটেড রসিদ</span>
-                            </span>
-                            <span class="receipt-footer-text receipt-number" style="font-family:var(--mono)">
-                                {{ $transaction->receipt_number }}
-                            </span>
+                        {{-- Action row (no print) --}}
+                        <div class="receipt-actions no-print">
+                            <a href="{{ ($memberPortalReceipt ?? false) ? ($memberReceiptBackUrl ?? route('member.transactions')) : route('backend.transactions.receipt') }}" class="btn-cancel"
+                               onmouseover="this.style.background='var(--bg3)';this.style.color='var(--text)'"
+                               onmouseout="this.style.background='var(--bg2)';this.style.color='var(--text2)'">
+                                <i class="fas fa-search" style="font-size:11px;margin-right:5px"></i>
+                                <span>{{ ($memberPortalReceipt ?? false) ? ($memberReceiptBackLabel ?? 'লেনদেনের ইতিহাস') : 'নতুন খুঁজুন' }}</span>
+                            </a>
+                            <button onclick="window.print()" class="btn-search"><i class="fas fa-file-pdf"></i> PDF / প্রিন্ট</button>
+                            <button type="button" onclick="saveReceiptImage(event)" class="btn-print"><i class="fas fa-image"></i> ছবি সংরক্ষণ</button>
                         </div>
-
-                    </div>
-
-                    {{-- Action row (no print) --}}
-                    <div class="receipt-actions no-print">
-                        <a href="{{ ($memberPortalReceipt ?? false) ? ($memberReceiptBackUrl ?? route('member.transactions')) : route('backend.transactions.receipt') }}" class="btn-cancel"
-                           onmouseover="this.style.background='var(--bg3)';this.style.color='var(--text)'"
-                           onmouseout="this.style.background='var(--bg2)';this.style.color='var(--text2)'">
-                            <i class="fas fa-search" style="font-size:11px;margin-right:5px"></i>
-                            <span>{{ ($memberPortalReceipt ?? false) ? ($memberReceiptBackLabel ?? 'লেনদেনের ইতিহাস') : 'নতুন খুঁজুন' }}</span>
-                        </a>
-                        <button onclick="window.print()" class="btn-search"><i class="fas fa-file-pdf"></i> PDF / প্রিন্ট</button>
-                        <button type="button" onclick="saveReceiptImage(event)" class="btn-print"><i class="fas fa-image"></i> ছবি সংরক্ষণ</button>
                     </div>
                 </div>
 
@@ -376,9 +362,14 @@
 <script>
     async function saveReceiptImage(event) {
         const button = event.currentTarget;
+        const original = button.innerHTML;
+        const receipt = document.querySelector('.receipt-wrap');
         button.disabled = true;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ছবি তৈরি হচ্ছে…';
         try {
-            const canvas = await html2canvas(document.querySelector('.receipt-wrap'), { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+            if (receipt) receipt.classList.add('receipt-exporting-image');
+            if (document.fonts?.ready) await document.fonts.ready;
+            const canvas = await html2canvas(receipt, { scale: Math.min(2, window.devicePixelRatio || 1), backgroundColor: '#ffffff', useCORS: true, logging: false });
             const link = document.createElement('a');
             link.download = 'receipt-{{ $transaction?->receipt_number ?? 'receipt' }}.png';
             link.href = canvas.toDataURL('image/png');
@@ -386,7 +377,9 @@
         } catch (error) {
             alert('ছবি তৈরি করা যায়নি। প্রিন্ট অপশন থেকে PDF হিসেবে সংরক্ষণ করুন।');
         } finally {
+            if (receipt) receipt.classList.remove('receipt-exporting-image');
             button.disabled = false;
+            button.innerHTML = original;
         }
     }
 </script>
