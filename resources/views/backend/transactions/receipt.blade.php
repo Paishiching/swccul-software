@@ -222,12 +222,6 @@
                                             <th>লাভের পরিমাণ{{ $receiptLoan->referrer ? ' · বোনাস হার' : '' }}</th>
                                             <td class="mono">৳{{ number_format($profitAmount, 2) }}@if($receiptLoan->referrer) · {{ number_format((float) $receiptLoan->referral_bonus_rate, 2) }}%@endif</td>
                                         </tr>
-                                        @if($receiptLoan->referrer)
-                                            <tr class="highlight">
-                                                <th>রেফারেন্স বোনাস</th>
-                                                <td class="mono">৳{{ number_format((float) $receiptLoan->referral_bonus_amount, 2) }}</td>
-                                            </tr>
-                                        @endif
                                     @endif
                                 </tbody>
                             </table>
