@@ -284,6 +284,7 @@
                                         <table>
                                             <thead><tr><th>বিবরণ</th><th>তারিখ</th><th class="amount">টাকা</th></tr></thead>
                                             <tbody>
+                                                <tr><td>সদস্যের নাম</td><td colspan="2">{{ $memberName }}</td></tr>
                                                 <tr>
                                                     <td>{{ $typeLabel }}</td>
                                                     <td>{{ $transactionDate }}</td>
