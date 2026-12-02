@@ -365,7 +365,7 @@ class LoanController extends Controller
     public function destroy(Loan $loan)
     {
         $user = auth()->user();
-        abort_unless($user && ($user->hasRole('super-admin') || $user->can('backend.loans.approve')), 403,
+        abort_unless($user && ($user->hasRole('super-admin') || $user->can('backend.loans.approve') || $user->can('backend.loans.reject')), 403,
             'শুধুমাত্র সুপারঅ্যাডমিন বা অনুমোদিত কমিটি সদস্য ঋণ মুছে ফেলতে পারবেন।');
 
         if ((float) $loan->paid_amount > 0 || $loan->disbursementTransaction()->exists()) {
