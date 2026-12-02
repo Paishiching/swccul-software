@@ -134,93 +134,103 @@
                                 </div>
                             </div>
 
-                            @if($transaction->loan)
+                            @php
+                                $receiptLoan = $transaction->loan;
+                                $profitAmount = $receiptLoan ? max(0, (float) $receiptLoan->total_payable - (float) $receiptLoan->principal_amount) : null;
+                                $memberName = optional($transaction->member)->name_bn
+                                    ?: optional($transaction->member)->name
+                                    ?: ($receiptLoan?->borrower_type === 'external' ? $receiptLoan?->external_name : null);
+                                $methodMap = ['cash' => 'নগদ', 'bkash' => 'bKash', 'nagad' => 'Nagad', 'bank' => 'ব্যাংক'];
+                            @endphp
+
+                            @if($receiptLoan)
                                 <div class="loan-summary" aria-label="লোনের হিসাব">
                                     <div class="loan-summary-item">
                                         <span>মূল লোন</span>
-                                        <strong>৳{{ number_format($transaction->loan->principal_amount, 2) }}</strong>
+                                        <strong>৳{{ number_format($receiptLoan->principal_amount, 2) }}</strong>
                                     </div>
                                     <div class="loan-summary-item">
                                         <span>মোট পরিশোধযোগ্য</span>
-                                        <strong>৳{{ number_format($transaction->loan->total_payable, 2) }}</strong>
+                                        <strong>৳{{ number_format($receiptLoan->total_payable, 2) }}</strong>
                                     </div>
                                     <div class="loan-summary-item loan-paid">
                                         <span>এ পর্যন্ত জমা</span>
-                                        <strong>৳{{ number_format($transaction->loan->paid_amount, 2) }}</strong>
+                                        <strong>৳{{ number_format($receiptLoan->paid_amount, 2) }}</strong>
                                     </div>
                                     <div class="loan-summary-item loan-remaining">
                                         <span>এখনো বাকি</span>
-                                        <strong>৳{{ number_format($transaction->loan->remaining_amount, 2) }}</strong>
+                                        <strong>৳{{ number_format($receiptLoan->remaining_amount, 2) }}</strong>
                                     </div>
-                                    @if($transaction->loan->referrer)
-                                        <div class="loan-summary-item">
-                                            <span>ঋণগ্রহীতা</span>
-                                            <strong>{{ $transaction->loan->borrower_type === 'external' ? $transaction->loan->external_name : ($transaction->loan->member?->name_bn ?: $transaction->loan->member?->name) }}</strong>
-                                        </div>
-                                        <div class="loan-summary-item">
-                                            <span>রেফারেন্স সদস্য</span>
-                                            <strong>{{ $transaction->loan->referrer->name_bn ?: $transaction->loan->referrer->name }} ({{ $transaction->loan->referrer->member_id }})</strong>
-                                        </div>
-                                        <div class="loan-summary-item">
-                                            <span>লাভের পরিমাণ · বোনাস হার</span>
-                                            <strong>৳{{ number_format(max(0, (float) $transaction->loan->total_payable - (float) $transaction->loan->principal_amount), 2) }} · {{ number_format((float) $transaction->loan->referral_bonus_rate, 2) }}%</strong>
-                                        </div>
-                                        <div class="loan-summary-item">
-                                            <span>রেফারেন্স বোনাস</span>
-                                            <strong>৳{{ number_format((float) $transaction->loan->referral_bonus_amount, 2) }}</strong>
-                                        </div>
-                                    @endif
                                 </div>
                             @endif
 
-                            {{-- Detail Grid --}}
-                            <div class="detail-grid">
-                                <div class="detail-item">
-                                    <div class="dl" data-bn="সদস্য আইডি" data-en="Member ID">সদস্য আইডি</div>
-                                    <div class="dv mono">{{ optional($transaction->member)->member_id ?? ($transaction->loan?->borrower_type === 'external' ? 'বহিরাগত' : '—') }}</div>
-                                </div>
-                                <div class="detail-item">
-                                    <div class="dl" data-bn="সদস্যের নাম" data-en="Member Name">সদস্যের নাম</div>
-                                    <div class="dv">{{ optional($transaction->member)->name ?? ($transaction->loan?->external_name ?? '—') }}</div>
-                                </div>
-                                @if($transaction->loan)
-                                    <div class="detail-item">
-                                        <div class="dl">লোন নম্বর</div>
-                                        <div class="dv mono">{{ $transaction->loan->loan_id }}</div>
-                                    </div>
-                                @endif
-                                <div class="detail-item">
-                                    <div class="dl" data-bn="পেমেন্ট মাধ্যম" data-en="Payment Method">পেমেন্ট মাধ্যম</div>
-                                    <div class="dv">
-                                        @php
-                                            $methodMap = ['cash' => 'নগদ', 'bkash' => 'bKash', 'nagad' => 'Nagad', 'bank' => 'ব্যাংক'];
-                                        @endphp
-                                        {{ $methodMap[$transaction->payment_method] ?? $transaction->payment_method }}
-                                    </div>
-                                </div>
-                                <div class="detail-item">
-                                    <div class="dl" data-bn="স্ট্যাটাস" data-en="Status">স্ট্যাটাস</div>
-                                    <div class="dv">
-                                        @if($transaction->status === 'paid')
-                                            <span class="badge badge-green"><i class="fas fa-check" style="font-size:8px"></i> সম্পন্ন</span>
-                                        @elseif($transaction->status === 'pending')
-                                            <span class="badge badge-yellow">অপেক্ষমাণ</span>
-                                        @else
-                                            <span class="badge badge-red">বাতিল</span>
+                            {{-- বিস্তারিত বিবরণ টেবিল (প্রিন্টেও আসবে) --}}
+                            <table class="receipt-info-table" aria-label="লেনদেনের বিস্তারিত বিবরণ">
+                                <tbody>
+                                    <tr>
+                                        <th data-bn="সদস্য আইডি" data-en="Member ID">সদস্য আইডি</th>
+                                        <td class="mono">{{ optional($transaction->member)->member_id ?? ($receiptLoan?->borrower_type === 'external' ? 'বহিরাগত' : '—') }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th data-bn="সদস্যের নাম" data-en="Member Name">সদস্যের নাম</th>
+                                        <td>{{ $memberName ?: '—' }}</td>
+                                    </tr>
+                                    @if($receiptLoan)
+                                        <tr>
+                                            <th>লোন নম্বর</th>
+                                            <td class="mono">{{ $receiptLoan->loan_id }}</td>
+                                        </tr>
+                                        @if($receiptLoan->referrer)
+                                            <tr>
+                                                <th>ঋণগ্রহীতা</th>
+                                                <td>{{ $receiptLoan->borrower_type === 'external' ? $receiptLoan->external_name : ($receiptLoan->member?->name_bn ?: $receiptLoan->member?->name) }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>রেফারেন্স সদস্য</th>
+                                                <td>{{ $receiptLoan->referrer->name_bn ?: $receiptLoan->referrer->name }} ({{ $receiptLoan->referrer->member_id }})</td>
+                                            </tr>
                                         @endif
-                                    </div>
-                                </div>
-                                @if($transaction->reference)
-                                    <div class="detail-item">
-                                        <div class="dl" data-bn="রেফারেন্স" data-en="Reference">রেফারেন্স</div>
-                                        <div class="dv mono">{{ $transaction->reference }}</div>
-                                    </div>
-                                @endif
-                                <div class="detail-item">
-                                    <div class="dl" data-bn="লেনদেন ID" data-en="Transaction ID">লেনদেন ID</div>
-                                    <div class="dv mono" style="font-size:11px">{{ $transaction->txn_id ?? '—' }}</div>
-                                </div>
-                            </div>
+                                    @endif
+                                    <tr>
+                                        <th data-bn="পেমেন্ট মাধ্যম" data-en="Payment Method">পেমেন্ট মাধ্যম</th>
+                                        <td>{{ $methodMap[$transaction->payment_method] ?? $transaction->payment_method }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th data-bn="স্ট্যাটাস" data-en="Status">স্ট্যাটাস</th>
+                                        <td>
+                                            @if($transaction->status === 'paid')
+                                                <span class="badge badge-green"><i class="fas fa-check" style="font-size:8px"></i> সম্পন্ন</span>
+                                            @elseif($transaction->status === 'pending')
+                                                <span class="badge badge-yellow">অপেক্ষমাণ</span>
+                                            @else
+                                                <span class="badge badge-red">বাতিল</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                    @if($transaction->reference)
+                                        <tr>
+                                            <th data-bn="রেফারেন্স" data-en="Reference">রেফারেন্স</th>
+                                            <td class="mono">{{ $transaction->reference }}</td>
+                                        </tr>
+                                    @endif
+                                    <tr>
+                                        <th data-bn="লেনদেন ID" data-en="Transaction ID">লেনদেন ID</th>
+                                        <td class="mono">{{ $transaction->txn_id ?? '—' }}</td>
+                                    </tr>
+                                    @if($receiptLoan)
+                                        <tr class="highlight">
+                                            <th>লাভের পরিমাণ{{ $receiptLoan->referrer ? ' · বোনাস হার' : '' }}</th>
+                                            <td class="mono">৳{{ number_format($profitAmount, 2) }}@if($receiptLoan->referrer) · {{ number_format((float) $receiptLoan->referral_bonus_rate, 2) }}%@endif</td>
+                                        </tr>
+                                        @if($receiptLoan->referrer)
+                                            <tr class="highlight">
+                                                <th>রেফারেন্স বোনাস</th>
+                                                <td class="mono">৳{{ number_format((float) $receiptLoan->referral_bonus_amount, 2) }}</td>
+                                            </tr>
+                                        @endif
+                                    @endif
+                                </tbody>
+                            </table>
 
                             <table class="offline-receipt-table">
                                 <thead><tr><th>বিবরণ</th><th>তারিখ</th><th>টাকা</th></tr></thead>

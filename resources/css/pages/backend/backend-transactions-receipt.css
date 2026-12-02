@@ -147,12 +147,13 @@
 
             /* ── Print styles ── */
             @media print {
+                body{margin:0!important;background:#fff!important}
                 body *{visibility:hidden}
                 #printArea, #printArea *{visibility:visible}
                 #printArea{
-                    position:fixed;inset:0;
-                    background:#fff;color:#000;
-                    padding:24px;
+                    position:absolute;top:0;left:0;right:auto;bottom:auto;z-index:1;
+                    width:100%;background:#fff;color:#000;
+                    padding:0;margin:0;
                 }
                 .receipt-header{background:#1a56db !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
                 .no-print{display:none !important}
@@ -166,6 +167,15 @@
             .offline-receipt-table th,.offline-receipt-table td{border:1px solid #9aa3ad;padding:9px 10px;text-align:left}
             .offline-receipt-table th:last-child,.offline-receipt-table td:last-child{text-align:right;white-space:nowrap}
             .offline-receipt-table tfoot th{font-weight:800;background:#f4f6f8}
+
+            /* Receipt info table (screen + print) */
+            .receipt-info-table{width:100%;border-collapse:collapse;margin:0 0 16px;background:#fff;color:#222;font-size:12px}
+            .receipt-info-table th,.receipt-info-table td{border:1px solid #b6bfc9;padding:8px 10px;text-align:left;vertical-align:top}
+            .receipt-info-table th{width:42%;background:#f5f7fa;color:#334155;font-size:10.5px;font-weight:700;letter-spacing:.01em}
+            .receipt-info-table td{color:#111;font-weight:600;overflow-wrap:anywhere}
+            .receipt-info-table td.mono{font-family:var(--mono);font-size:11.5px}
+            .receipt-info-table tr.highlight th{background:#eef6ff;color:#1257a8}
+            .receipt-info-table tr.highlight td{color:#0f4c9a;font-weight:800}
             .amount-words{padding:10px 0;color:#222;font-size:12px;border-bottom:1px solid #c7cdd3}
             .receipt-signatures{display:flex;justify-content:space-between;gap:30px;padding:30px 4px 12px;color:#333;font-size:11px}
             .receipt-signatures span{width:38%;padding-top:7px;border-top:1px solid #555;text-align:center}
@@ -222,6 +232,10 @@
                 .detail-item .dv{overflow-wrap:anywhere}
                 .offline-receipt-table{font-size:11px;table-layout:fixed}
                 .offline-receipt-table th,.offline-receipt-table td{padding:7px 6px;overflow-wrap:anywhere}
+                .receipt-info-table{font-size:11px}
+                .receipt-info-table th,.receipt-info-table td{padding:7px 6px}
+                .receipt-info-table th{width:42%;font-size:10px}
+                .receipt-info-table td.mono{font-size:10.5px}
                 .receipt-signatures{gap:14px;padding:36px 4px 12px}
                 .receipt-signatures span{width:46%;font-size:10px}
                 .collector-signature img{width:min(150px,100%);height:48px}
@@ -247,4 +261,13 @@
             @media print{
                 .loan-summary-item{background:#fff!important;border-color:#aaa!important;break-inside:avoid}
                 .loan-summary-item.loan-paid strong,.loan-summary-item.loan-remaining strong{color:#111!important}
+                .receipt-logo{width:76px!important;height:76px!important;flex-basis:76px!important}
+                .receipt-wrap{border:0!important}
+                .receipt-info-table{break-inside:auto;font-size:11px}
+                .receipt-info-table tr{break-inside:avoid}
+                .receipt-info-table th,.receipt-info-table td{border:1px solid #666!important;color:#111!important;padding:6px 8px}
+                .receipt-info-table th{background:#f2f2f2!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+                .receipt-info-table tr.highlight th{background:#e8f1fb!important;color:#111!important}
+                .receipt-info-table tr.highlight td{color:#111!important}
+                .offline-receipt-table tr{break-inside:avoid}
             }
