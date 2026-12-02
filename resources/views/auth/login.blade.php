@@ -14,12 +14,25 @@
 <div class="glow glow-blue"></div>
 <div class="glow glow-purple"></div>
 
+@php
+    try {
+        $loginLogoPath = \App\Models\Setting::get('logo_login') ?: \App\Models\Setting::get('logo_main');
+    } catch (\Throwable $e) {
+        $loginLogoPath = null;
+    }
+    $loginLogoUrl = $loginLogoPath
+        ? asset('storage/' . $loginLogoPath)
+        : asset('assets/logo/society-receipt-logo.jpg');
+@endphp
+
 <div class="page">
 
     <!-- ══ LEFT PANEL ══ -->
     <div class="left-panel">
         <div class="brand">
-            <div class="brand-icon">🏛️</div>
+            <div class="brand-icon">
+                <img src="{{ $loginLogoUrl }}" alt="সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট ইউনিয়ন লিঃ লোগো">
+            </div>
             <div class="brand-text">
                 <div class="en">সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট ইউনিয়ন <br>লিঃ</div>
             </div>
@@ -66,6 +79,14 @@
     <!-- ══ RIGHT PANEL ══ -->
     <div class="right-panel">
         <div class="login-card">
+
+            {{-- Mobile-only brand (left panel is hidden on small screens) --}}
+            <div class="mobile-brand">
+                <div class="brand-icon">
+                    <img src="{{ $loginLogoUrl }}" alt="সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট ইউনিয়ন লিঃ লোগো">
+                </div>
+                <div class="mobile-brand-text">সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট ইউনিয়ন লিঃ</div>
+            </div>
 
             <div class="card-header">
                 <h2>স্বাগতম 👋</h2>
