@@ -33,7 +33,7 @@
         .receipt-image-excluded{display:block}.receipt-exporting-image .receipt-image-excluded{display:none!important}
         .receipt-actions .receipt-close-button{border-color:#fecaca;background:#fff1f2;color:#be123c}
         @media(max-width:560px){.loan-application-receipt .receipt-brand{padding:15px}.loan-application-receipt .receipt-brand img{width:56px;height:56px}.loan-application-receipt .receipt-brand strong{font-size:13px}.loan-application-receipt .receipt-brand span{font-size:10px}.loan-application-receipt .receipt-title{padding:16px;align-items:flex-start;flex-direction:column}.loan-application-receipt .receipt-grid{padding:8px 14px}.loan-application-receipt .receipt-grid dd{font-size:11px}.loan-application-receipt .receipt-notice{margin:12px 14px 0}.loan-application-receipt .loan-summary{padding:12px 14px 6px}.loan-application-receipt .loan-summary th,.loan-application-receipt .loan-summary td{padding:8px 6px;font-size:10px}.loan-application-receipt .member-signatures{padding:22px 18px 24px}.loan-application-receipt .receipt-foot{padding:12px 14px;align-items:flex-start;flex-direction:column}.receipt-actions{justify-content:center}}
-        @media print{body{background:#fff!important}.public-shell{width:100%;max-width:none;margin:0}.loan-application-receipt{width:100%;max-width:none;border:0;border-radius:0;box-shadow:none}.receipt-actions{display:none!important}.loan-application-receipt .receipt-brand,.loan-application-receipt .receipt-foot{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+        @media print{body{background:#fff!important}.public-shell{width:100%;max-width:none;margin:0}.loan-application-receipt{width:100%;max-width:none;border:0;border-radius:0;box-shadow:none}.receipt-actions{display:none!important}.loan-application-receipt .receipt-image-excluded{display:none!important}.loan-application-receipt .receipt-brand,.loan-application-receipt .receipt-foot{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
     </style>
 </head>
 <body class="receipt-page">
@@ -57,9 +57,9 @@
 <main class="public-shell receipt-shell">
     <article class="public-receipt loan-application-receipt" id="publicReceipt">
         <header class="receipt-brand"><img src="{{ $logo }}" alt="সমিতির লোগো"><div><strong>সোসাইটি ওয়েলফেয়ার কো-অপারেটিভ ক্রেডিট ইউনিয়ন লিঃ</strong><span>স্থান: ঢেবাপাড়া, কাউখালী, রাঙ্গামাটি পার্বত্য জেলা</span></div></header>
-        <div class="receipt-title"><div><h1>{{ $isDisbursed ? 'লোন বিতরণের রসিদ' : 'লোন আবেদনের প্রাপ্তি স্বীকার' }}</h1><p>রসিদ নম্বর: <b>{{ $loan->receipt_number ?: $loan->loan_id }}</b></p></div><span class="status {{ $loan->status === 'rejected' ? 'rejected' : ($isDisbursed ? 'approved' : '') }}">{{ $statusText }}</span></div>
+        <div class="receipt-title"><div><h1>{{ $isDisbursed ? 'লোন বিতরণের রসিদ' : 'লোন আবেদনের প্রাপ্তি স্বীকার' }}</h1><p>রসিদ নম্বর: <b>{{ $loan->receipt_number ?: $loan->loan_id }}</b></p></div><span class="status receipt-image-excluded {{ $loan->status === 'rejected' ? 'rejected' : ($isDisbursed ? 'approved' : '') }}">{{ $statusText }}</span></div>
         <div class="receipt-notice receipt-image-excluded">{{ $loan->status === 'rejected' ? ($loan->remarks ?: 'আবেদনটি অনুমোদিত হয়নি। বিস্তারিত জানতে সমিতির সঙ্গে যোগাযোগ করুন।') : ($isDisbursed ? 'লোন আবেদন অনুমোদিত ও বিতরণ হয়েছে। এই রসিদটি আপনার লোনের তথ্য সংরক্ষণের জন্য।' : 'এই রসিদটি আপনার আবেদন জমার প্রমাণ। কমিটি যাচাই ও অনুমোদন না করা পর্যন্ত এটি লোন বিতরণের নিশ্চয়তা নয়।') }}</div>
-        <dl class="receipt-grid">
+        <dl class="receipt-grid receipt-image-excluded">
             <div><dt>আবেদনকারীর নাম</dt><dd>{{ $applicantName }}</dd></div>
             <div><dt>{{ $loan->borrower_type === 'external' ? 'আবেদনকারীর মোবাইল' : 'সদস্য আইডি' }}</dt><dd>{{ $loan->borrower_type === 'external' ? $applicantPhone : ($loan->member?->member_id ?: '—') }}</dd></div>
             <div><dt>আবেদনের ধরন</dt><dd>{{ $loan->borrower_type === 'external' ? 'বহিরাগত লোন' : 'সদস্য লোন' }}</dd></div>
@@ -74,6 +74,7 @@
         <section class="loan-summary"><h2>লোনের বিবরণ</h2><table>
             <thead><tr><th>বিবরণ</th><th>তথ্য</th><th class="amount">টাকা</th></tr></thead>
             <tbody>
+                <tr><td>আবেদনকারীর নাম</td><td colspan="2">{{ $applicantName }}</td></tr>
                 <tr><td>আবেদিত লোন</td><td>{{ $loan->created_at?->format('d/m/Y') }}</td><td class="amount">৳{{ number_format($loan->principal_amount, 2) }}</td></tr>
                 <tr><td>আনুমানিক মুনাফা ({{ number_format($loan->interest_rate, 2) }}%)</td><td>{{ $loan->duration_months }} মাস</td><td class="amount">৳{{ number_format($loanProfit, 2) }}</td></tr>
                 <tr><td>মাসিক কিস্তি</td><td>প্রতি মাসে</td><td class="amount">৳{{ number_format($loan->monthly_installment, 2) }}</td></tr>
@@ -81,7 +82,7 @@
             <tfoot><tr><td colspan="2">মোট পরিশোধযোগ্য</td><td class="amount">৳{{ number_format($loan->total_payable, 2) }}</td></tr></tfoot>
         </table></section>
         <div class="member-signatures"><div class="signature-item">আবেদনকারীর স্বাক্ষর</div><div class="signature-item"><img src="{{ asset('assets/signatures/collector-signature.png') }}" alt="আদায়কারীর স্বাক্ষর">আদায়কারীর স্বাক্ষর</div></div>
-        <footer class="receipt-foot"><span>এই রসিদটি সিস্টেমে তৈরি; আবেদন নম্বরটি সংরক্ষণ করুন।</span><b>{{ $loan->loan_id }}</b></footer>
+        <footer class="receipt-foot receipt-image-excluded"><span>এই রসিদটি সিস্টেমে তৈরি; আবেদন নম্বরটি সংরক্ষণ করুন।</span><b>{{ $loan->loan_id }}</b></footer>
     </article>
     <div class="receipt-actions">
         <a href="{{ $portalAccount ? route('external-loans.dashboard') : route('external-loans.login') }}">▦ ড্যাশবোর্ড</a>
