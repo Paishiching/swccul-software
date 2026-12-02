@@ -242,6 +242,13 @@
                                     @endif
                                     <a href="{{ ($loan->disbursementTransaction?->receipt_number || $loan->receipt_number) ? route('backend.transactions.receipt', ['receipt_number' => $loan->disbursementTransaction?->receipt_number ?? $loan->receipt_number]) : route('backend.loans.show', $loan) . '#installment-history' }}" class="btn-sm btn-view btn-invoice" title="রসিদ / ইনভয়েস" data-title-bn="রসিদ / ইনভয়েস" data-title-en="Receipts / invoices" aria-label="রসিদ / ইনভয়েস"><i class="fas fa-file-invoice-dollar"></i></a>
                                     <a href="{{ route('backend.loans.edit',$loan) }}" class="btn-sm btn-edit" title="সম্পাদনা" data-title-bn="সম্পাদনা" data-title-en="Edit"><i class="fas fa-pen"></i></a>
+                                    @if(in_array($loan->status, ['pending','rejected']) && !$loan->disbursementTransaction)
+                                        <form method="POST" action="{{ route('backend.loans.destroy',$loan) }}" style="display:inline" onsubmit="return confirm('এই ঋণটি স্থায়ীভাবে মুছে ফেলবেন?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn-sm btn-reject" title="মুছে ফেলুন" data-title-bn="মুছে ফেলুন" data-title-en="Delete"><i class="fas fa-trash"></i></button>
+                                        </form>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
@@ -315,6 +322,13 @@
                             @endif
                             <a href="{{ ($loan->disbursementTransaction?->receipt_number || $loan->receipt_number) ? route('backend.transactions.receipt', ['receipt_number' => $loan->disbursementTransaction?->receipt_number ?? $loan->receipt_number]) : route('backend.loans.show', $loan) . '#installment-history' }}" class="btn-sm btn-view btn-invoice"><i class="fas fa-file-invoice-dollar"></i> <span data-bn="ইনভয়েস" data-en="Invoices">ইনভয়েস</span></a>
                             <a href="{{ route('backend.loans.edit',$loan) }}" class="btn-sm btn-edit"><i class="fas fa-pen"></i> <span data-bn="সম্পাদনা" data-en="Edit">সম্পাদনা</span></a>
+                            @if(in_array($loan->status, ['pending','rejected']) && !$loan->disbursementTransaction)
+                                <form method="POST" action="{{ route('backend.loans.destroy',$loan) }}" style="display:inline" onsubmit="return confirm('এই ঋণটি স্থায়ীভাবে মুছে ফেলবেন?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn-sm btn-reject"><i class="fas fa-trash"></i> <span data-bn="মুছে ফেলুন" data-en="Delete">মুছে ফেলুন</span></button>
+                                </form>
+                            @endif
 
                         </div>
                     </div>

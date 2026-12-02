@@ -84,6 +84,16 @@
                         <span data-bn="সম্পাদনা" data-en="Edit">সম্পাদনা</span>
                     </a>
                 @endif
+                @if(in_array($loan->status, ['pending','rejected']) && !$loan->disbursementTransaction)
+                    <form method="POST" action="{{ route('backend.loans.destroy', $loan->id) }}" style="display:inline" onsubmit="return confirm('এই ঋণটি স্থায়ীভাবে মুছে ফেলবেন?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-reject">
+                            <i class="fas fa-trash" style="font-size:11px"></i>
+                            <span data-bn="মুছে ফেলুন" data-en="Delete">মুছে ফেলুন</span>
+                        </button>
+                    </form>
+                @endif
             </div>
         </div>
 

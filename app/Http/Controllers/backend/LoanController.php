@@ -361,6 +361,37 @@ class LoanController extends Controller
         return back()->with('success', 'ঋণ আবেদন প্রত্যাখ্যান করা হয়েছে।');
     }
 
+    // ── Delete ─────────────────────────────────────────────
+    public function destroy(Loan $loan)
+    {
+        $user = auth()->user();
+        abort_unless($user && ($user->hasRole('super-admin') || $user->can('backend.loans.approve')), 403,
+            'শুধুমাত্র সুপারঅ্যাডমিন বা অনুমোদিত কমিটি সদস্য ঋণ মুছে ফেলতে পারবেন।');
+
+        if ((float) $loan->paid_amount > 0 || $loan->disbursementTransaction()->exists()) {
+            return back()->with('error', 'এই ঋণে বিতরণ/পেমেন্ট হয়েছে, তাই মুছে ফেলা যাবে না।');
+        }
+
+        $loanId = $loan->loan_id;
+
+        DB::transaction(function () use ($loan) {
+            $paths = array_filter([
+                $loan->identity_document_path,
+                $loan->identity_document_back_path,
+                $loan->applicant_photo_path,
+            ]);
+            if ($paths) {
+                Storage::disk('local')->delete($paths);
+            }
+
+            $loan->installments()->delete();
+            $loan->delete();
+        });
+
+        return redirect()->route('backend.loans.index')
+            ->with('success', "ঋণ {$loanId} মুছে ফেলা হয়েছে।");
+    }
+
     // ── Calculate (AJAX) ───────────────────────────────────
     public function calculate(Request $request)
     {
