@@ -251,8 +251,8 @@
                                                     <td class="amount">৳{{ number_format($receiptLoan->principal_amount, 2) }}</td>
                                                 </tr>
                                                 <tr>
-                                                    <td>লাভের পরিমাণ{{ $receiptLoan->referrer ? ' · বোনাস হার' : '' }}</td>
-                                                    <td>{{ $receiptLoan->referrer ? number_format((float) $receiptLoan->referral_bonus_rate, 2) . '%' : '—' }}</td>
+                                                    <td>লাভের পরিমাণ · মুনাফার হার</td>
+                                                    <td>{{ number_format((float) $receiptLoan->interest_rate, 2) }}%</td>
                                                     <td class="amount">৳{{ number_format($profitAmount, 2) }}</td>
                                                 </tr>
                                                 <tr>
