@@ -260,16 +260,20 @@
                                                     <td>প্রতি মাসে</td>
                                                     <td class="amount">৳{{ number_format($receiptLoan->monthly_installment, 2) }}</td>
                                                 </tr>
-                                                <tr>
-                                                    <td>এ পর্যন্ত জমা</td>
-                                                    <td>—</td>
-                                                    <td class="amount">৳{{ number_format($receiptLoan->paid_amount, 2) }}</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>এখনো বাকি</td>
-                                                    <td>—</td>
-                                                    <td class="amount">৳{{ number_format($receiptLoan->remaining_amount, 2) }}</td>
-                                                </tr>
+                                                @if((float) $receiptLoan->paid_amount > 0)
+                                                    <tr>
+                                                        <td>এ পর্যন্ত জমা</td>
+                                                        <td>—</td>
+                                                        <td class="amount">৳{{ number_format($receiptLoan->paid_amount, 2) }}</td>
+                                                    </tr>
+                                                @endif
+                                                @if((float) $receiptLoan->remaining_amount > 0 && (float) $receiptLoan->paid_amount > 0)
+                                                    <tr>
+                                                        <td>এখনো বাকি</td>
+                                                        <td>—</td>
+                                                        <td class="amount">৳{{ number_format($receiptLoan->remaining_amount, 2) }}</td>
+                                                    </tr>
+                                                @endif
                                             </tbody>
                                             <tfoot><tr><td colspan="2">মোট পরিশোধযোগ্য</td><td class="amount">৳{{ number_format($receiptLoan->total_payable, 2) }}</td></tr></tfoot>
                                         </table>
